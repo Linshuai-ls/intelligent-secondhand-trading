@@ -46,7 +46,6 @@ out/
 
 # Runtime uploads, logs and diagnostics
 /files/
-/springboot/files/
 logs/
 *.log
 *.pid
