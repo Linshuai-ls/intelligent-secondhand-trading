@@ -36,7 +36,7 @@ export default {
       try {
         const r = await this.$request.get(`/guide/goods/${this.goodsId}/facts`)
         if (r.code !== '200') throw new Error(r.msg)
-        this.facts = r.data.facts; this.version = r.data.version
+        this.fields = r.data.fields || this.fields; this.options = r.data.options || this.options; this.facts = r.data.facts; this.version = r.data.version
         this.values = Object.fromEntries(Object.keys(this.fields).map(k => [k, this.facts[k] ? this.facts[k].value : '']))
       } catch (e) { this.$message.error(e.message || '商品信息加载失败') }
     },
@@ -45,7 +45,7 @@ export default {
       try {
         const r = await this.$request.put(`/guide/goods/${this.goodsId}/facts`, { version: this.version, facts: this.values })
         if (r.code !== '200') throw new Error(r.msg)
-        this.facts = r.data.facts; this.version = r.data.version; this.$message.success('补充信息已保存')
+        this.fields = r.data.fields || this.fields; this.options = r.data.options || this.options; this.facts = r.data.facts; this.version = r.data.version; this.$message.success('补充信息已保存')
       } catch (e) { this.$message.error(e.message || '保存失败，请重试') }
       finally { this.saving = false }
     }

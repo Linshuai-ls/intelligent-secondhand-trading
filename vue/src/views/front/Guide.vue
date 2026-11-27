@@ -32,7 +32,7 @@
           <el-form-item label="预算上限（元）"><el-input-number v-model="demand.maxPrice" :min="0.01" :precision="2" :controls="false" placeholder="不限预算" /></el-form-item>
           <el-form-item label="用途说明"><el-input v-model="demand.purpose" maxlength="500" placeholder="用途供需求整理参考" /></el-form-item>
           <div v-for="(c, i) in demand.criteria" :key="i" class="criterion">
-            <div class="criterion-top"><el-select v-model="c.field" placeholder="信息字段" @change="resetCriterion(c)"><el-option v-for="(label,k) in fields" :key="k" :value="k" :label="label" /></el-select><el-button type="text" @click="demand.criteria.splice(i, 1)">删除</el-button></div>
+            <div class="criterion-top"><el-select v-model="c.field" placeholder="信息字段" @change="resetCriterion(c)"><el-option v-for="(label,k) in availableFields" :key="k" :value="k" :label="label" /></el-select><el-button type="text" @click="demand.criteria.splice(i, 1)">删除</el-button></div>
             <el-select v-model="c.op"><el-option v-for="o in operators(c.field)" :key="o.value" :value="o.value" :label="o.label" /></el-select>
             <el-select v-if="options[c.field]" v-model="c.value" placeholder="请选择"><el-option v-for="v in options[c.field]" :key="v" :value="v" /></el-select>
             <el-input v-else v-model="c.value" maxlength="200" placeholder="要求值" />
@@ -75,14 +75,14 @@
 const emptyDemand = () => ({ keyword: '', category: '', purpose: '', maxPrice: undefined, criteria: [] })
 export default {
   name: 'Guide',
-  data: () => ({ explaining: null, pendingUpdate: false, suggestions: [], loadingQuestions: false, changes: [], sessions: [], sessionId: '', version: 0, messages: [], demand: emptyDemand(), text: '', draftReply: '', fields: {}, categories: [], modelAvailable: false, candidates: [], total: 0, checkedAt: '', drafting: false, confirming: false, refreshing: false, questionVisible: false, sending: false, question: {}, history: [], historyVisible: false, timer: null,
+  data: () => ({ numericFields: [], baseFields: {}, categoryFields: {}, explaining: null, pendingUpdate: false, suggestions: [], loadingQuestions: false, changes: [], sessions: [], sessionId: '', version: 0, messages: [], demand: emptyDemand(), text: '', draftReply: '', fields: {}, categories: [], modelAvailable: false, candidates: [], total: 0, checkedAt: '', drafting: false, confirming: false, refreshing: false, questionVisible: false, sending: false, question: {}, history: [], historyVisible: false, timer: null,
     options: { condition: ['全新', '九成新', '八成新', '七成及以下'], repairHistory: ['未维修', '维修过'] }
   }),
-  computed: { hasPreferences() { return this.demand.criteria.some(c => !c.required) } },
+  computed: { availableFields() { const keys = this.categoryFields[this.demand.category]; if (!keys) return this.fields; const out = { ...this.baseFields }; keys.forEach(k => { out[k] = this.fields[k] }); return out }, hasPreferences() { return this.demand.criteria.some(c => !c.required) } },
   async created() {
     try {
       const [config, categories, sessions] = await Promise.all([this.api('get', '/guide/config'), this.api('get', '/category/selectAll'), this.api('get', '/guide/sessions')])
-      this.fields = config.fields; this.modelAvailable = config.modelAvailable; this.categories = categories; this.sessions = sessions
+      this.fields = config.fields; this.baseFields = config.baseFields || config.fields; this.categoryFields = config.categoryFields || {}; this.numericFields = config.numericFields || ['usageMonths','memoryGb','storageGb','weightKg']; this.options = config.options || this.options; this.modelAvailable = config.modelAvailable; this.categories = categories; this.sessions = sessions
       if (sessions.length) { this.sessionId = sessions[0].id; await this.openSession() } else await this.createSession()
       this.timer = setInterval(() => { if (this.version && !document.hidden && !this.confirming) this.checkUpdates() }, 20000)
     } catch (e) { this.error(e) }
@@ -97,7 +97,7 @@ export default {
     async openSession() {
       try { const id = this.sessionId; const s = await this.api('get', `/guide/sessions/${id}`); if (id !== this.sessionId) return; this.version = s.version; this.demand = s.demand; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.messages = s.messages; this.draftReply = ''; this.text = ''; this.candidates = []; this.changes = []; this.suggestions = []; this.total = 0; this.checkedAt = ''; if (this.version) await this.refresh(true) } catch (e) { this.error(e) }
     },
-    operators(field) { return ['usageMonths','memoryGb','storageGb','weightKg'].includes(field) ? [{value:'GTE',label:'至少'}, {value:'LTE',label:'至多'}, {value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}] : [{value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}, {value:'CONTAINS',label:'包含'}] },
+    operators(field) { return this.numericFields.includes(field) ? [{value:'GTE',label:'至少'}, {value:'LTE',label:'至多'}, {value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}] : [{value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}, {value:'CONTAINS',label:'包含'}] },
     resetCriterion(c) { c.op = this.operators(c.field)[0].value; c.value = '' },
     addCriterion() { this.demand.criteria.push({ field: 'repairHistory', op: 'EQ', value: '', required: false, weight: 1 }) },
     async makeDraft() {

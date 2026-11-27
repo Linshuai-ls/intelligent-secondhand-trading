@@ -19,7 +19,7 @@ public class GuideController {
     public static class Answer { public String value; public boolean unknown; public int version; }
     @GetMapping("/config") public Result config() {
         Access.userId(); Map<String,Object> data = new LinkedHashMap<>();
-        data.put("fields", GuideRules.FIELDS); data.put("modelAvailable", model.available()); return Result.success(data);
+        data.put("fields", GuideRules.ALL_FIELDS); data.put("baseFields",GuideRules.FIELDS); data.put("categoryFields",GuideRules.CATEGORY_FIELDS); data.put("options",GuideRules.OPTIONS); data.put("numericFields",GuideRules.NUMERIC); data.put("modelAvailable", model.available()); return Result.success(data);
     }
     @GetMapping("/sessions") public Result sessions() { return Result.success(guide.sessions()); }
     @PostMapping("/sessions") public Result create(@RequestBody Text body) { return Result.success(guide.create(body.text)); }

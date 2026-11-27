@@ -26,7 +26,7 @@
 export default {
   data: () => ({ seller:false, items:[], fields:{}, loading:false, saving:false, visible:false, current:{}, value:'', unknown:false, version:0, existing:'',
     status:{OPEN:'等待卖家答复',ANSWERED:'已补充',UNKNOWN:'卖家暂无法确认'}, options:{condition:['全新','九成新','八成新','七成及以下'],repairHistory:['未维修','维修过']} }),
-  async created() { try { const r = await this.$request.get('/guide/config'); if (r.code === '200') this.fields = r.data.fields } catch (e) { this.$message.error('加载失败') } this.load() },
+  async created() { try { const r = await this.$request.get('/guide/config'); if (r.code === '200') { this.fields = r.data.fields; this.options = r.data.options || this.options } } catch (e) { this.$message.error('加载失败') } this.load() },
   methods: {
     async load() { this.loading=true; try { const r = await this.$request.get('/guide/inquiries', {params:{seller:this.seller}}); if(r.code!=='200') throw new Error(r.msg); this.items=r.data } catch(e){this.$message.error(e.message||'加载失败')} finally{this.loading=false} },
     async openAnswer(i) { try {const r = await this.$request.get(`/guide/goods/${i.goods_id}/facts`); if(r.code!=='200') throw new Error(r.msg); this.current=i; this.version=r.data.version; this.value=''; this.unknown=false; this.existing=r.data.facts[i.field_name] ? r.data.facts[i.field_name].value : ''; this.visible=true } catch(e){this.$message.error(e.message||'读取失败')} },

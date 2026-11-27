@@ -76,3 +76,7 @@ Desktop.ini
 *.temp
 *.orig
 *.rej
+
+# Python test runner caches
+__pycache__/
+*.pyc

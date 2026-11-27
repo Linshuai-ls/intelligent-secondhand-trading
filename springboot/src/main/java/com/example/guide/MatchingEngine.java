@@ -21,7 +21,7 @@ public class MatchingEngine {
             int total = 0, earned = 0; boolean excluded = false;
             for (Criterion rule : demand.criteria) {
                 Fact f = p.facts.get(rule.field);
-                String label = GuideRules.FIELDS.get(rule.field);
+                String label = GuideRules.ALL_FIELDS.get(rule.field);
                 if (!rule.required) total += rule.weight;
                 if (f == null || f.value == null || f.value.trim().isEmpty()) {
                     if (!c.missingFields.contains(rule.field)) c.missingFields.add(rule.field);

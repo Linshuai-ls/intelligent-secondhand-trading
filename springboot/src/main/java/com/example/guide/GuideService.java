@@ -65,7 +65,8 @@ public class GuideService {
         String text = GuideRules.text(message, 2000, "需求描述");
         if (text.isEmpty()) GuideRules.fail("请描述选购需求");
         List<Map<String,Object>> h = db.queryForList("select role,content from (select id,role,content from guide_message where session_id=? order by id desc limit 12) m order by id", id);
-        return model.extract(decode(s.get("demand"), Demand.class), h, text);
+        if (!model.available()) throw new CustomException("503", "尚未配置模型服务，可先手动填写选购条件");
+        return model.extract(decode(s.get("demand"), Demand.class), h, text, db.queryForList("select name from category order by id",String.class));
     }
     @Transactional
     public Map<String,Object> confirm(String id, int expectedVersion, Demand demand, String userText) {
@@ -150,7 +151,7 @@ public class GuideService {
             Map<String,Object> q = new LinkedHashMap<>();
             q.put("goodsId", item.product.id); q.put("goodsName", item.product.name); q.put("field", c.field); q.put("required", c.required); q.put("sessionId", id);
             String requirements = encode(demand.criteria.stream().filter(x -> x.field.equals(c.field)).collect(java.util.stream.Collectors.toList()));
-            String fallback = "您好，请确认“" + item.product.name + "”的" + GuideRules.FIELDS.get(c.field) + "，我的要求为" + c.value + "，请说明实际情况。";
+            String fallback = "您好，请确认“" + item.product.name + "”的" + GuideRules.ALL_FIELDS.get(c.field) + "，我的要求为" + c.value + "，请说明实际情况。";
             q.put("question", model.question(item.product.name, c.field, requirements, fallback)); out.add(q);
             if (out.size() == 3) return out;
         }
@@ -168,11 +169,13 @@ public class GuideService {
         return rows;
     }
     public Map<String,Object> profile(int goodsId) {
-        Map<String,Object> goods = row("select id,user_id,status from goods where id=?", goodsId);
+        Map<String,Object> goods = row("select id,user_id,status,category from goods where id=?", goodsId);
         com.example.entity.Account account = Access.account();
         if (!"通过".equals(goods.get("status")) && !"ADMIN".equals(account.getRole()) && number(goods.get("user_id")) != account.getId()) throw new CustomException("404", "商品暂未公开");
         List<Map<String,Object>> profiles = db.queryForList("select * from goods_profile where goods_id=?", goodsId);
         Map<String,Object> p = new LinkedHashMap<>(); p.put("version", profiles.isEmpty() ? 0 : profiles.get(0).get("version"));
+        p.put("fields", GuideRules.fieldsFor(String.valueOf(goods.get("category"))));
+        p.put("options",GuideRules.OPTIONS);
         p.put("facts", profiles.isEmpty() ? new LinkedHashMap<>() : facts(profiles.get(0).get("facts")));
         return p;
     }
@@ -182,7 +185,7 @@ public class GuideService {
         if (number(goods.get("user_id")) != Access.userId()) Access.denied();
         Map<String,Object> profile = profile(goodsId);
         if (number(profile.get("version")) != expectedVersion) throw new CustomException("409", "商品信息已更新，请刷新后再保存");
-        if (input == null || input.size() > GuideRules.FIELDS.size()) GuideRules.fail("请填写商品信息");
+        if (input == null || input.size() > GuideRules.ALL_FIELDS.size()) GuideRules.fail("请填写商品信息");
         @SuppressWarnings("unchecked") Map<String,Fact> facts = (Map<String,Fact>)profile.get("facts");
         for (Map.Entry<String,String> entry : input.entrySet()) setFact(facts, entry.getKey(), entry.getValue(), null);
         persistFacts(goodsId, expectedVersion + 1, facts);
@@ -247,6 +250,6 @@ public class GuideService {
         }
         db.update("update supplement_inquiry set answer=?,status=?,answered_at=? where id=?", answer, unknown ? "UNKNOWN" : "ANSWERED", DateUtil.now(), id);
         ChatInfo message = new ChatInfo(); message.setChatUserId(number(i.get("buyer_id")));
-        message.setText("【卖家已答复】" + g.get("name") + "的" + GuideRules.FIELDS.get(i.get("field_name")) + "：" + answer + "。在智能导购中刷新可查看最新结果。"); chat.add(message);
+        message.setText("【卖家已答复】" + g.get("name") + "的" + GuideRules.ALL_FIELDS.get(i.get("field_name")) + "：" + answer + "。在智能导购中刷新可查看最新结果。"); chat.add(message);
     }
 }
