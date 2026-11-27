@@ -21,6 +21,7 @@ public class CategoryService {
      * 新增
      */
     public void add(Category category) {
+        com.example.guide.Access.admin();
         categoryMapper.insert(category);
     }
 
@@ -28,6 +29,7 @@ public class CategoryService {
      * 删除
      */
     public void deleteById(Integer id) {
+        com.example.guide.Access.admin();
         categoryMapper.deleteById(id);
     }
 
@@ -35,6 +37,7 @@ public class CategoryService {
      * 批量删除
      */
     public void deleteBatch(List<Integer> ids) {
+        com.example.guide.Access.admin();
         for (Integer id : ids) {
             categoryMapper.deleteById(id);
         }
@@ -44,6 +47,7 @@ public class CategoryService {
      * 修改
      */
     public void updateById(Category category) {
+        com.example.guide.Access.admin();
         categoryMapper.updateById(category);
     }
 

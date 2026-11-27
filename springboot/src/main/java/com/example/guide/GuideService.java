@@ -104,18 +104,67 @@ public class GuideService {
         int count = candidates.size();
         if (count > 50) candidates = new ArrayList<>(candidates.subList(0, 50));
         Map<String,Object> result = new LinkedHashMap<>(); result.put("demand", demand); result.put("version", s.get("version"));
-        result.put("candidates", candidates); result.put("total", count);
+        result.put("candidates", candidates); result.put("total", count); result.put("catalogSignature", catalogSignature());
         String encoded = encode(result), fingerprint = DigestUtil.sha256Hex(encoded);
-        List<Map<String,Object>> previous = db.queryForList("select fingerprint,created_at from guide_recommendation where session_id=? order by id desc limit 1", id);
+        List<Map<String,Object>> previous = db.queryForList("select fingerprint,result,created_at from guide_recommendation where session_id=? order by id desc limit 1", id);
         boolean changed = previous.isEmpty() || !fingerprint.equals(previous.get(0).get("fingerprint"));
         if (changed) db.update("insert into guide_recommendation(session_id,demand_version,fingerprint,result,created_at) values(?,?,?,?,?)", id, s.get("version"), fingerprint, encoded, DateUtil.now());
+        Map<String,Object> old = previous.isEmpty() ? null : decode(previous.get(0).get("result"), Map.class);
+        result.put("changes", RecommendationChanges.compare(old, decode(encoded, Map.class)));
         result.put("changed", changed); result.put("checkedAt", DateUtil.now());
         return result;
+    }
+    private String catalogSignature() {
+        return DigestUtil.sha256Hex(encode(db.queryForList("select g.id,g.name,g.price,g.category,g.status,g.sale_status,p.version,case when t.goods_id is null then 0 else 1 end occupied from goods g left join goods_profile p on p.goods_id=g.id left join trade_reservation t on t.goods_id=g.id where g.user_id<>? order by g.id", Access.userId())));
+    }
+    public Map<String,Object> updateStatus(String id) {
+        Map<String,Object> s=session(id,false); Map<String,Object> result=new LinkedHashMap<>();
+        List<Map<String,Object>> records=db.queryForList("select demand_version,result from guide_recommendation where session_id=? order by id desc limit 1",id);
+        boolean pending=false;
+        if(!records.isEmpty()) {
+            Map<String,Object> stored=decode(records.get(0).get("result"),Map.class);
+            pending=number(s.get("version"))!=number(records.get(0).get("demand_version")) || !catalogSignature().equals(stored.get("catalogSignature"));
+        }
+        result.put("pending",pending);result.put("version",s.get("version"));return result;
+    }
+    public Map<String,Object> explanation(String id, int goodsId) {
+        Map<String,Object> result = recommend(id);
+        @SuppressWarnings("unchecked") List<Candidate> candidates=(List<Candidate>)result.get("candidates");
+        Candidate item=candidates.stream().filter(c -> c.product.id==goodsId).findFirst().orElseThrow(() -> new CustomException("409","商品已不在当前候选范围，请刷新"));
+        Map<String,Object> out=new LinkedHashMap<>();out.put("text",model.explain(item.product.name,item.reasons));out.put("evidence",item.reasons);out.put("productVersion",item.product.version);out.put("demandVersion",result.get("version"));return out;
+    }
+    public List<Map<String,Object>> questions(String id) {
+        Map<String,Object> result = recommend(id);
+        Demand demand = (Demand) result.get("demand");
+        @SuppressWarnings("unchecked") List<Candidate> candidates = (List<Candidate>) result.get("candidates");
+        List<Map<String,Object>> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        List<Criterion> ordered = new ArrayList<>(demand.criteria);
+        ordered.sort(Comparator.comparing(c -> !c.required));
+        for (Criterion c : ordered) for (Candidate item : candidates) {
+            String identity = item.product.id + ":" + c.field;
+            if (!item.missingFields.contains(c.field) || !seen.add(identity)) continue;
+            List<Map<String,Object>> prior = db.queryForList("select id,status,question,answer from supplement_inquiry where buyer_id=? and goods_id=? and field_name=? order by created_at desc limit 1", Access.userId(), item.product.id, c.field);
+            // 未答复或无法确认的原记录仍可查看；不反复建议同一问题。
+            if (!prior.isEmpty() && ("OPEN".equals(prior.get(0).get("status")) || "UNKNOWN".equals(prior.get(0).get("status")))) continue;
+            Map<String,Object> q = new LinkedHashMap<>();
+            q.put("goodsId", item.product.id); q.put("goodsName", item.product.name); q.put("field", c.field); q.put("required", c.required); q.put("sessionId", id);
+            String requirements = encode(demand.criteria.stream().filter(x -> x.field.equals(c.field)).collect(java.util.stream.Collectors.toList()));
+            String fallback = "您好，请确认“" + item.product.name + "”的" + GuideRules.FIELDS.get(c.field) + "，我的要求为" + c.value + "，请说明实际情况。";
+            q.put("question", model.question(item.product.name, c.field, requirements, fallback)); out.add(q);
+            if (out.size() == 3) return out;
+        }
+        return out;
     }
     public List<Map<String,Object>> history(String id) {
         session(id, false);
         List<Map<String,Object>> rows = db.queryForList("select id,demand_version,result,created_at from guide_recommendation where session_id=? order by id desc limit 30", id);
         for (Map<String,Object> r : rows) r.put("result", decode(r.get("result"), Map.class));
+        for (int i=0; i<rows.size(); i++) {
+            @SuppressWarnings("unchecked") Map<String,Object> current = (Map<String,Object>) rows.get(i).get("result");
+            @SuppressWarnings("unchecked") Map<String,Object> previous = i+1 < rows.size() ? (Map<String,Object>) rows.get(i+1).get("result") : null;
+            rows.get(i).put("changes", RecommendationChanges.compare(previous, current));
+        }
         return rows;
     }
     public Map<String,Object> profile(int goodsId) {
@@ -167,7 +216,7 @@ public class GuideService {
         if (!demand.criteria.stream().anyMatch(c -> field.equals(c.field))) GuideRules.fail("请选择当前需求涉及的信息");
         GuideRules.fact(field, ""); String q = GuideRules.text(question, 1000, "询问内容");
         if (q.isEmpty()) GuideRules.fail("请输入询问内容");
-        List<Map<String,Object>> pending = db.queryForList("select * from supplement_inquiry where session_id=? and goods_id=? and field_name=? and status='OPEN'", sessionId, goodsId, field);
+        List<Map<String,Object>> pending = db.queryForList("select * from supplement_inquiry where buyer_id=? and goods_id=? and field_name=? and status='OPEN'", Access.userId(), goodsId, field);
         if (!pending.isEmpty()) return pending.get(0);
         String id = UUID.randomUUID().toString();
         db.update("insert into supplement_inquiry(id,session_id,goods_id,buyer_id,seller_id,field_name,question,demand_version,product_version,created_at) values(?,?,?,?,?,?,?,?,?,?)", id, sessionId, goodsId, Access.userId(), g.get("user_id"), field, q, s.get("version"), profile(goodsId).get("version"), DateUtil.now());

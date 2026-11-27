@@ -44,11 +44,15 @@
       </section>
       <section class="panel results" v-loading="refreshing">
         <div class="results-heading"><h3>候选商品</h3><el-button size="small" :disabled="!version" @click="refresh(false)">刷新结果</el-button></div>
+        <el-button size="small" :loading="loadingQuestions" :disabled="!version" @click="suggestQuestions">生成询问建议</el-button>
+        <div v-for="q in suggestions" :key="q.goodsId + q.field" class="missing"><p>{{ q.goodsName }} · {{ fields[q.field] }}{{ q.required ? '（必需条件）' : '' }}</p><el-button size="mini" @click="editQuestion(q)">编辑并发送询问</el-button></div>
+        <el-alert v-if="pendingUpdate" title="商品信息已变化，推荐待更新" type="warning" :closable="false" /><p v-if="refreshing">正在核对最新商品信息并更新推荐…</p>
+        <ul v-if="changes.length"><li v-for="(change,i) in changes" :key="'change'+i">{{ change }}</li></ul>
         <p class="hint" v-if="checkedAt">核对时间：{{ checkedAt }} · 共 {{ total }} 件，最多展示前50件</p>
         <el-empty v-if="!candidates.length" :description="version ? '暂未找到商品，可放宽条件或更换关键词' : '确认条件后展示商品'" />
         <article v-for="c in candidates" :key="c.product.id" class="candidate">
           <div class="product-heading"><el-image :src="c.product.img" fit="cover"><div slot="error" class="image-placeholder"><i class="el-icon-picture-outline" /></div></el-image><div><router-link :to="'/front/goodsDetail?id=' + c.product.id">{{ c.product.name }}</router-link><p class="price">￥{{ c.product.price }}</p><small v-if="hasPreferences">偏好得分 {{ Math.round(c.score * 100) }}%</small></div></div>
-          <ul><li v-for="(r,i) in c.reasons" :key="i">{{ r }}</li></ul>
+          <el-button size="mini" :loading="explaining === c.product.id" @click="explain(c)">整理推荐说明</el-button><p v-if="c.explanation" class="hint">{{ c.explanation }}</p><ul><li v-for="(r,i) in c.reasons" :key="i">{{ r }}</li></ul>
           <div v-if="!c.reasons.length" class="hint">根据当前在售商品和更新时间排序。</div>
           <div v-if="c.missingFields.length" class="missing"><p>以下信息需要向卖家确认：</p><el-button v-for="f in c.missingFields" :key="f" size="mini" @click="ask(c.product, f)">{{ fields[f] }} · 询问</el-button></div>
         </article>
@@ -61,7 +65,7 @@
     <el-dialog title="历史推荐依据（保留当时信息）" :visible.sync="historyVisible" width="min(760px, 94vw)">
       <el-empty v-if="!history.length" description="暂无推荐记录" />
       <el-collapse><el-collapse-item v-for="h in history" :key="h.id" :title="h.created_at + ' · 需求版本 ' + h.demand_version" :name="h.id">
-        <p>预算：{{ h.result.demand.maxPrice || '不限' }}；关键词：{{ h.result.demand.keyword || '不限' }}</p>
+        <ul><li v-for="(change,i) in h.changes" :key="i">{{ change }}</li></ul><p>预算：{{ h.result.demand.maxPrice || '不限' }}；关键词：{{ h.result.demand.keyword || '不限' }}</p>
         <div v-for="c in h.result.candidates" :key="c.product.id" class="history-item"><div>{{ c.product.name }} · ￥{{ c.product.price }} · 商品信息版本 {{ c.product.version }}</div><p v-for="(r,i) in c.reasons" :key="i">{{ r }}</p></div>
       </el-collapse-item></el-collapse>
     </el-dialog>
@@ -71,7 +75,7 @@
 const emptyDemand = () => ({ keyword: '', category: '', purpose: '', maxPrice: undefined, criteria: [] })
 export default {
   name: 'Guide',
-  data: () => ({ sessions: [], sessionId: '', version: 0, messages: [], demand: emptyDemand(), text: '', draftReply: '', fields: {}, categories: [], modelAvailable: false, candidates: [], total: 0, checkedAt: '', drafting: false, confirming: false, refreshing: false, questionVisible: false, sending: false, question: {}, history: [], historyVisible: false, timer: null,
+  data: () => ({ explaining: null, pendingUpdate: false, suggestions: [], loadingQuestions: false, changes: [], sessions: [], sessionId: '', version: 0, messages: [], demand: emptyDemand(), text: '', draftReply: '', fields: {}, categories: [], modelAvailable: false, candidates: [], total: 0, checkedAt: '', drafting: false, confirming: false, refreshing: false, questionVisible: false, sending: false, question: {}, history: [], historyVisible: false, timer: null,
     options: { condition: ['全新', '九成新', '八成新', '七成及以下'], repairHistory: ['未维修', '维修过'] }
   }),
   computed: { hasPreferences() { return this.demand.criteria.some(c => !c.required) } },
@@ -80,7 +84,7 @@ export default {
       const [config, categories, sessions] = await Promise.all([this.api('get', '/guide/config'), this.api('get', '/category/selectAll'), this.api('get', '/guide/sessions')])
       this.fields = config.fields; this.modelAvailable = config.modelAvailable; this.categories = categories; this.sessions = sessions
       if (sessions.length) { this.sessionId = sessions[0].id; await this.openSession() } else await this.createSession()
-      this.timer = setInterval(() => { if (this.version && !document.hidden && !this.confirming) this.refresh(true) }, 20000)
+      this.timer = setInterval(() => { if (this.version && !document.hidden && !this.confirming) this.checkUpdates() }, 20000)
     } catch (e) { this.error(e) }
   },
   beforeDestroy() { clearInterval(this.timer) },
@@ -91,7 +95,7 @@ export default {
       try { const s = await this.api('post', '/guide/sessions', { text: '选购需求 ' + new Date().toLocaleString() }); this.sessions = await this.api('get', '/guide/sessions'); this.sessionId = s.id; await this.openSession() } catch (e) { this.error(e) }
     },
     async openSession() {
-      try { const id = this.sessionId; const s = await this.api('get', `/guide/sessions/${id}`); if (id !== this.sessionId) return; this.version = s.version; this.demand = s.demand; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.messages = s.messages; this.draftReply = ''; this.text = ''; this.candidates = []; this.total = 0; this.checkedAt = ''; if (this.version) await this.refresh(true) } catch (e) { this.error(e) }
+      try { const id = this.sessionId; const s = await this.api('get', `/guide/sessions/${id}`); if (id !== this.sessionId) return; this.version = s.version; this.demand = s.demand; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.messages = s.messages; this.draftReply = ''; this.text = ''; this.candidates = []; this.changes = []; this.suggestions = []; this.total = 0; this.checkedAt = ''; if (this.version) await this.refresh(true) } catch (e) { this.error(e) }
     },
     operators(field) { return ['usageMonths','memoryGb','storageGb','weightKg'].includes(field) ? [{value:'GTE',label:'至少'}, {value:'LTE',label:'至多'}, {value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}] : [{value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}, {value:'CONTAINS',label:'包含'}] },
     resetCriterion(c) { c.op = this.operators(c.field)[0].value; c.value = '' },
@@ -100,16 +104,23 @@ export default {
       this.drafting = true
       try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/draft`, {text: this.text}); if (id !== this.sessionId) return; this.demand = r.draft; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.draftReply = r.reply } catch (e) { this.error(e) } finally { this.drafting = false }
     },
-    applyResult(r) { this.candidates = r.candidates; this.total = r.total; this.checkedAt = r.checkedAt },
+    applyResult(r) { this.pendingUpdate = false; if (r.changed) { this.changes = r.changes || []; this.suggestions = []; } this.candidates = r.candidates; this.total = r.total; this.checkedAt = r.checkedAt },
     async confirm() {
       this.confirming = true
       try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/confirm`, {version:this.version, demand:this.demand, text:this.text}); if (id !== this.sessionId) return; this.version = r.version; this.applyResult(r); this.messages = (await this.api('get', `/guide/sessions/${id}`)).messages; this.text = ''; this.draftReply = ''; this.$message.success('已按确认条件查询') } catch (e) { this.error(e) } finally { this.confirming = false }
+    },
+    async checkUpdates() {
+      if (this.refreshing || this.confirming || this.loadingQuestions) return
+      try { const id = this.sessionId; const status = await this.api('get', `/guide/sessions/${id}/update-status`); if (id !== this.sessionId) return; if (status.version !== this.version) { this.$message.info('选购条件已在其他页面更新，请重新打开会话'); return } this.pendingUpdate = status.pending; if (status.pending) await this.refresh(true) } catch (e) { /* 保留当前结果，用户仍可手动重试 */ }
     },
     async refresh(silent) {
       if (this.refreshing || !this.version) return
       this.refreshing = true
       try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/recommend`); if (id !== this.sessionId) return; this.applyResult(r); if (r.changed && silent) this.$message.info('商品信息发生变化，已更新推荐结果') } catch (e) { if (!silent) this.error(e) } finally { this.refreshing = false }
     },
+    async explain(c) { this.explaining = c.product.id; try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/explanation`, { goodsId: c.product.id }); if (id !== this.sessionId) return; if (r.productVersion !== c.product.version || r.demandVersion !== this.version) { this.$message.info('信息发生变化，请刷新后查看'); return } this.$set(c, 'explanation', r.text) } catch (e) { this.error(e) } finally { this.explaining = null } },
+    async suggestQuestions() { this.loadingQuestions = true; try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/questions`); if (id === this.sessionId) { this.suggestions = r; if (!r.length) this.$message.info('暂无新的询问事项，已有询问可在信息补充页面查看') } } catch (e) { this.error(e) } finally { this.loadingQuestions = false } },
+    editQuestion(q) { this.question = { ...q }; this.questionVisible = true },
     ask(product, field) { this.question = { sessionId:this.sessionId, goodsId:product.id, goodsName:product.name, field, question:`您好，请问这件商品的${this.fields[field]}具体是什么情况？` }; this.questionVisible = true },
     async sendQuestion() { this.sending = true; try { await this.api('post', '/guide/inquiries', this.question); this.questionVisible = false; this.$message.success('已发送，可在信息补充页面查看答复') } catch (e) { this.error(e) } finally { this.sending = false } },
     async showHistory() { try { this.history = await this.api('get', `/guide/sessions/${this.sessionId}/history`); this.historyVisible = true } catch (e) { this.error(e) } }

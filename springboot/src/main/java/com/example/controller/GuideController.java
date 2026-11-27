@@ -27,6 +27,9 @@ public class GuideController {
     @PostMapping("/sessions/{id}/draft") public Result draft(@PathVariable String id, @RequestBody Text body) { return Result.success(guide.draft(id, body.text)); }
     @PostMapping("/sessions/{id}/confirm") public Result confirm(@PathVariable String id, @RequestBody Confirmation body) { return Result.success(guide.confirm(id, body.version, body.demand, body.text)); }
     @PostMapping("/sessions/{id}/recommend") public Result recommend(@PathVariable String id) { return Result.success(guide.recommend(id)); }
+    @GetMapping("/sessions/{id}/update-status") public Result updateStatus(@PathVariable String id) { return Result.success(guide.updateStatus(id)); }
+    @PostMapping("/sessions/{id}/explanation") public Result explanation(@PathVariable String id,@RequestBody Question body) { return Result.success(guide.explanation(id,body.goodsId)); }
+    @PostMapping("/sessions/{id}/questions") public Result questions(@PathVariable String id) { return Result.success(guide.questions(id)); }
     @GetMapping("/sessions/{id}/history") public Result history(@PathVariable String id) { return Result.success(guide.history(id)); }
     @GetMapping("/goods/{id}/facts") public Result profile(@PathVariable int id) { return Result.success(guide.profile(id)); }
     @PutMapping("/goods/{id}/facts") public Result facts(@PathVariable int id, @RequestBody Facts body) { return Result.success(guide.saveFacts(id, body.version, body.facts)); }

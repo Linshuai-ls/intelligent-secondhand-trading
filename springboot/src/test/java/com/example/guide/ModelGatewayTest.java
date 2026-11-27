@@ -33,7 +33,12 @@ class ModelGatewayTest {
             assertEquals(3000,r.draft.maxPrice.intValue());assertEquals("请确认预算",r.reply);
             content[0]="{\"reply\":\"错误内容\",\"draft\":{\"criteria\":[{\"field\":\"SQL\",\"value\":\"select * from user\"}]}}";
             CustomException invalid=assertThrows(CustomException.class,()->gateway.extract(new Demand(),Collections.emptyList(),"x"));assertEquals("502",invalid.getCode());
+            content[0]="{\"question\":\"请问电脑是否维修过？\"}";
+            assertEquals("请问电脑是否维修过？",gateway.question("电脑","repairHistory","未维修","默认问题"));
+            content[0]="{\"explanation\":\"卖家已声明未维修。\"}";
+            assertEquals("卖家已声明未维修。",gateway.explain("电脑",Collections.singletonList("卖家声明：未维修")));
             content[0]="not json";
+            assertEquals("默认问题",gateway.question("电脑","repairHistory","未维修","默认问题"));
             assertThrows(CustomException.class,()->gateway.extract(new Demand(),Collections.emptyList(),"x"));
         } finally {server.stop(0);}
     }

@@ -13,6 +13,9 @@ public interface CollectMapper {
     @Insert("insert into collect (fid, user_id, module) values  (#{fid}, #{userId}, #{module})")
     void insert(Collect collect);
 
+    @Select("select * from collect where id=#{id}")
+    Collect selectById(Integer id);
+
     @Delete("delete from collect where id = #{id}")
     void deleteById(Integer id);
 

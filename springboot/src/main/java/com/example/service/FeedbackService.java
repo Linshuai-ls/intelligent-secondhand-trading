@@ -26,6 +26,7 @@ public class FeedbackService {
      */
     public void add(Feedback feedback) {
         Account currentUser = TokenUtils.getCurrentUser();
+        feedback.setReply(null);
         feedback.setUserId(currentUser.getId());
         feedback.setCreatetime(DateUtil.now());
         feedbackMapper.insert(feedback);
@@ -35,6 +36,7 @@ public class FeedbackService {
      * 删除
      */
     public void deleteById(Integer id) {
+        selectById(id);
         feedbackMapper.deleteById(id);
     }
 
@@ -43,7 +45,8 @@ public class FeedbackService {
      */
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            feedbackMapper.deleteById(id);
+            selectById(id);
+        feedbackMapper.deleteById(id);
         }
     }
 
@@ -51,20 +54,29 @@ public class FeedbackService {
      * 修改
      */
     public void updateById(Feedback feedback) {
-        feedbackMapper.updateById(feedback);
+        com.example.guide.Access.admin();
+        Feedback old=feedbackMapper.selectById(feedback.getId());
+        if(old==null) throw new com.example.exception.CustomException("404","反馈不存在");
+        old.setReply(feedback.getReply()); feedbackMapper.updateById(old);
     }
 
     /**
      * 根据ID查询
      */
     public Feedback selectById(Integer id) {
-        return feedbackMapper.selectById(id);
+        Feedback f=feedbackMapper.selectById(id);
+        if(f==null) throw new com.example.exception.CustomException("404","反馈不存在");
+        Account a=com.example.guide.Access.account();
+        if(!"ADMIN".equals(a.getRole()) && !a.getId().equals(f.getUserId())) com.example.guide.Access.denied();
+        return f;
     }
 
     /**
      * 查询所有
      */
     public List<Feedback> selectAll(Feedback feedback) {
+        Account a=com.example.guide.Access.account();
+        if(!"ADMIN".equals(a.getRole())) feedback.setUserId(a.getId());
         return feedbackMapper.selectAll(feedback);
     }
 
@@ -74,7 +86,8 @@ public class FeedbackService {
     public PageInfo<Feedback> selectPage(Feedback feedback, Integer pageNum, Integer pageSize) {
         Account currentUser = TokenUtils.getCurrentUser();
         if (RoleEnum.USER.name().equals(currentUser.getRole())) {
-            feedback.setUserId(currentUser.getId());
+            feedback.setReply(null);
+        feedback.setUserId(currentUser.getId());
         }
         PageHelper.startPage(pageNum, pageSize);
         List<Feedback> list = feedbackMapper.selectAll(feedback);

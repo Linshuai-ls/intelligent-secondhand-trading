@@ -59,6 +59,34 @@ class TradingFlowTest {
     private String create(){JsonNode r=call(1,"POST","/guide/sessions","{\"text\":\"电脑选购\"}");ok(r);return r.path("data").path("id").asText();}
     private JsonNode checkout(int buyer) {return call(buyer,"POST","/orders/add","{\"goodsId\":100,\"addressId\":"+buyer+",\"total\":0.01,\"saleId\":3}");}
     private int orderId(){return db.queryForObject("select id from orders limit 1",Integer.class);}
+    @Test void suggestionsPrioritizeRequiredFieldsLimitThreeAndReusePending() {
+        String id=create();
+        String demand="{\"version\":0,\"demand\":{\"criteria\":[{\"field\":\"brand\",\"value\":\"A\"},{\"field\":\"repairHistory\",\"value\":\"未维修\",\"required\":true},{\"field\":\"accessories\",\"value\":\"电源\",\"required\":true},{\"field\":\"memoryGb\",\"value\":\"16\"}]}}";
+        ok(call(1,"POST","/guide/sessions/"+id+"/confirm",demand));
+        JsonNode response=call(1,"POST","/guide/sessions/"+id+"/questions","{}"); ok(response);
+        JsonNode qs=response.path("data"); assertEquals(3,qs.size());
+        assertEquals("repairHistory",qs.get(0).path("field").asText());
+        assertEquals("accessories",qs.get(1).path("field").asText());
+        assertEquals("brand",qs.get(2).path("field").asText());
+        String inquiry=qs.get(0).toString(); ok(call(1,"POST","/guide/inquiries",inquiry));
+        JsonNode next=call(1,"POST","/guide/sessions/"+id+"/questions","{}"); ok(next);
+        for(JsonNode q:next.path("data")) assertNotEquals("repairHistory",q.path("field").asText());
+        assertEquals("403",call(3,"POST","/guide/sessions/"+id+"/questions","{}").path("code").asText());
+    }
+    @Test void updateStatusAndHistoryShowSellerChangeAndRejectConflictingDemand() {
+        String id=create();
+        ok(call(1,"POST","/guide/sessions/"+id+"/confirm","{\"version\":0,\"demand\":{\"criteria\":[{\"field\":\"repairHistory\",\"value\":\"未维修\",\"required\":true}]}}"));
+        assertFalse(call(1,"GET","/guide/sessions/"+id+"/update-status",null).at("/data/pending").asBoolean());
+        ok(call(2,"PUT","/guide/goods/100/facts","{\"version\":0,\"facts\":{\"repairHistory\":\"未维修\"}}"));
+        assertTrue(call(1,"GET","/guide/sessions/"+id+"/update-status",null).at("/data/pending").asBoolean());
+        JsonNode result=call(1,"POST","/guide/sessions/"+id+"/recommend","{}");ok(result);
+        assertTrue(result.at("/data/changes").toString().contains("未填写"));
+        assertFalse(call(1,"GET","/guide/sessions/"+id+"/update-status",null).at("/data/pending").asBoolean());
+        JsonNode explanation=call(1,"POST","/guide/sessions/"+id+"/explanation","{\"goodsId\":100}");ok(explanation);
+        assertTrue(explanation.at("/data/text").asText().contains("未维修"));
+        JsonNode invalid=call(1,"POST","/guide/sessions/"+id+"/confirm","{\"version\":1,\"demand\":{\"criteria\":[{\"field\":\"memoryGb\",\"op\":\"GTE\",\"value\":\"32\",\"required\":true},{\"field\":\"memoryGb\",\"op\":\"LTE\",\"value\":\"16\",\"required\":true}]}}");
+        assertEquals("400",invalid.path("code").asText());assertEquals(1,call(1,"GET","/guide/sessions/"+id,null).at("/data/version").asInt());
+    }
     @Test void paymentApiValidatesOrderAndReturnsPageWithoutMerchantConfiguration() {
         ok(checkout(1));int id=orderId();
         JsonNode result=call(1,"POST","/orders/"+id+"/pay","{}");ok(result);

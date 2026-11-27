@@ -55,6 +55,24 @@ public final class GuideRules {
             if (c.weight != 1 && c.weight != 2) fail("偏好权重只能为1或2");
             if (!seen.add(c.field + ":" + c.op)) fail("存在重复选购条件");
         }
+        for (Criterion a : d.criteria) for (Criterion b : d.criteria) {
+            if (a == b || !a.required || !b.required || !a.field.equals(b.field)) continue;
+            boolean conflict = false;
+            if ("EQ".equals(a.op)) {
+                if (NUMERIC.contains(a.field)) {
+                    int cmp = new BigDecimal(a.value).compareTo(new BigDecimal(b.value));
+                    conflict = ("EQ".equals(b.op) && cmp != 0) || ("NEQ".equals(b.op) && cmp == 0)
+                        || ("GTE".equals(b.op) && cmp < 0) || ("LTE".equals(b.op) && cmp > 0);
+                } else conflict = ("EQ".equals(b.op) && !a.value.equalsIgnoreCase(b.value))
+                    || ("NEQ".equals(b.op) && a.value.equalsIgnoreCase(b.value))
+                    || ("CONTAINS".equals(b.op) && !a.value.toLowerCase(Locale.ROOT).contains(b.value.toLowerCase(Locale.ROOT)));
+            }
+            if ("GTE".equals(a.op) && "LTE".equals(b.op)) {
+                int cmp = new BigDecimal(a.value).compareTo(new BigDecimal(b.value));
+                conflict = cmp > 0 || (cmp == 0 && d.criteria.stream().anyMatch(c -> c.required && c.field.equals(a.field) && "NEQ".equals(c.op) && new BigDecimal(c.value).compareTo(new BigDecimal(a.value)) == 0));
+            }
+            if (conflict) throw new DemandConflictException(FIELDS.get(a.field) + "的必需条件相互矛盾，请调整后再确认");
+        }
         return d;
     }
     public static void fail(String message) { throw new CustomException("400", message); }

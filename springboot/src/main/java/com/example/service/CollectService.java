@@ -43,6 +43,9 @@ public class CollectService {
     }
 
     public void deleteById(Integer id) {
+        Collect c=collectMapper.selectById(id);
+        if(c==null) return;
+        if(c.getUserId() != com.example.guide.Access.account().getId()) com.example.guide.Access.denied();
         collectMapper.deleteById(id);
     }
 
