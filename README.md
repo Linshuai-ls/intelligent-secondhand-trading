@@ -1,4 +1,5 @@
-# second-hand
+# intelligent-secondhand-trading
+基于大语言模型与信息协同补全的智能二手交易系统
 
 Spring Boot + Vue 二手交易平台，前后端使用同一个 Git 仓库管理。
 
