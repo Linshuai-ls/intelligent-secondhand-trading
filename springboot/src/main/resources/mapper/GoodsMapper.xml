@@ -109,7 +109,9 @@
         from goods
         left join user on goods.user_id = user.id
         <where>
-            goods.status = '通过' and goods.sale_status = '上架' and goods.user_id!=#{userId}
+            goods.status = '通过' and goods.sale_status = '上架'
+            and not exists(select 1 from trade_reservation r where r.goods_id=goods.id)
+            <if test="userId != null"> and goods.user_id != #{userId}</if>
             <if test="name != null"> and goods.name like concat('%', #{name}, '%')</if>
             <if test="category != null"> and goods.category = #{category}</if>
         </where>

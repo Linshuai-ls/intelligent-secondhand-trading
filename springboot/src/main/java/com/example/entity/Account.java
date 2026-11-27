@@ -44,6 +44,7 @@ public class Account {
         this.name = name;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     public String getPassword() {
         return password;
     }
@@ -60,6 +61,7 @@ public class Account {
         this.role = role;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     public String getNewPassword() {
         return newPassword;
     }

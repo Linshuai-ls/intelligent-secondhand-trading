@@ -24,7 +24,7 @@ public class GoodsController {
     @PostMapping("/add")
     public Result add(@RequestBody Goods goods) {
         goodsService.add(goods);
-        return Result.success();
+        return Result.success(goods);
     }
 
 

@@ -46,6 +46,7 @@ public class Admin extends Account implements Serializable {
     }
 
     @Override
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     public String getPassword() {
         return password;
     }

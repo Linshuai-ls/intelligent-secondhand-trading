@@ -36,6 +36,7 @@
       </div>
 
       <div v-if="current === '商品详情'">
+        <GoodsFacts :goods-id="id" />
         <div v-html="goods.content"></div>
       </div>
 
@@ -62,10 +63,11 @@
 
 <script>
 import Comment from "@/components/Comment";
+import GoodsFacts from '@/components/GoodsFacts'
 export default {
   name: "GoodsDetail",
   components:{
-    Comment
+    Comment, GoodsFacts
   },
   data() {
     return {

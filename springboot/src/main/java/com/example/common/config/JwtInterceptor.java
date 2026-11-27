@@ -63,6 +63,7 @@ public class JwtInterceptor implements HandlerInterceptor {
                 account = userService.selectById(Integer.valueOf(userId));
             }
         } catch (Exception e) {
+            log.debug("登录身份解析失败", e);
             throw new CustomException(ResultCodeEnum.TOKEN_CHECK_ERROR);
         }
         if (ObjectUtil.isNull(account)) {
@@ -70,11 +71,19 @@ public class JwtInterceptor implements HandlerInterceptor {
         }
         try {
             // 用户密码加签验证 token
-            JWTVerifier jwtVerifier = JWT.require(Algorithm.HMAC256(account.getPassword())).build();
-            jwtVerifier.verify(token); // 验证token
+            com.example.utils.TokenUtils.verify(token, account.getPassword());
         } catch (JWTVerificationException e) {
+            log.debug("登录令牌校验失败", e);
             throw new CustomException(ResultCodeEnum.TOKEN_CHECK_ERROR);
         }
+        request.setAttribute("authenticatedAccount", account);
+        // 管理入口只允许管理员；商品、订单和私人记录另做资源归属校验。
+        String path = request.getServletPath();
+        boolean adminPath = path.startsWith("/admin/")
+                || ((path.startsWith("/category/") || path.startsWith("/notice/"))
+                    && !path.contains("/select"))
+                || (path.startsWith("/user/") && !path.equals("/user/update") && !path.startsWith("/user/selectById/"));
+        if (adminPath && !RoleEnum.ADMIN.name().equals(account.getRole())) throw new CustomException("403", "仅管理员可以操作");
         return true;
     }
 }

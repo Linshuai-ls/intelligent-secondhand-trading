@@ -45,13 +45,16 @@
         </div>
       </el-form>
     </div>
-
+    <GoodsFacts v-if="form.id" :goods-id="form.id" editable />
+    <p v-else style="color: #777">先保存商品，再补充成色、维修情况和配件等信息。</p>
   </div>
 </template>
 
 <script>
 import E from "wangeditor"
+import GoodsFacts from '@/components/GoodsFacts'
 export default {
+  components: { GoodsFacts },
   name: "AddGoods",
   data() {
     return {
@@ -108,6 +111,7 @@ export default {
             data: this.form
           }).then(res => {
             if (res.code === '200') {  // 表示成功保存
+              if (!this.form.id && res.data) this.$set(this.form, 'id', res.data.id)
               this.$message.success('发布成功')
             } else {
               this.$message.error(res.msg)  // 弹出错误的信息

@@ -10,6 +10,9 @@ import com.github.pagehelper.PageInfo;
 import javax.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import com.example.guide.Access;
+import com.example.exception.CustomException;
+import java.util.Objects;
 
 /**
  * 收货地址业务处理
@@ -24,6 +27,7 @@ public class AddressService {
      * 新增
      */
     public void add(Address address) {
+        Access.userId(); address.setId(null);
         Account currentUser = TokenUtils.getCurrentUser();
         address.setUserId(currentUser.getId());
         addressMapper.insert(address);
@@ -33,6 +37,7 @@ public class AddressService {
      * 删除
      */
     public void deleteById(Integer id) {
+        selectById(id);
         addressMapper.deleteById(id);
     }
 
@@ -41,7 +46,7 @@ public class AddressService {
      */
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            addressMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -49,6 +54,8 @@ public class AddressService {
      * 修改
      */
     public void updateById(Address address) {
+        selectById(address.getId());
+        address.setUserId(null);
         addressMapper.updateById(address);
     }
 
@@ -56,7 +63,10 @@ public class AddressService {
      * 根据ID查询
      */
     public Address selectById(Integer id) {
-        return addressMapper.selectById(id);
+        Address a = addressMapper.selectById(id);
+        if (a == null) throw new CustomException("404", "地址不存在");
+        if (!"ADMIN".equals(Access.account().getRole()) && !Objects.equals(a.getUserId(), Access.userId())) Access.denied();
+        return a;
     }
 
     /**

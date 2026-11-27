@@ -11,6 +11,19 @@ public class AliPayConfig {
     private String appPrivateKey;
     private String alipayPublicKey;
     private String notifyUrl;
+    @org.springframework.beans.factory.annotation.Value("${alipay.gateway-url:${ALIPAY_GATEWAY_URL:https://openapi.alipay.com/gateway.do}}")
+    private String gatewayUrl = "https://openapi.alipay.com/gateway.do";
+    @org.springframework.beans.factory.annotation.Value("${alipay.return-url:${ALIPAY_RETURN_URL:http://localhost:8080/front/orders}}")
+    private String returnUrl = "http://localhost:8080/front/orders";
+    @org.springframework.beans.factory.annotation.Value("${alipay.seller-id:${ALIPAY_SELLER_ID:}}")
+    private String sellerId;
+
+    public String getGatewayUrl() { return gatewayUrl; }
+    public void setGatewayUrl(String value) { gatewayUrl = value; }
+    public String getReturnUrl() { return returnUrl; }
+    public void setReturnUrl(String value) { returnUrl = value; }
+    public String getSellerId() { return sellerId; }
+    public void setSellerId(String value) { sellerId = value; }
 
     public String getAppId() {
         return appId;

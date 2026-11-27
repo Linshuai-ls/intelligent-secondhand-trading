@@ -17,6 +17,8 @@
           <el-option value="待发货"></el-option>
           <el-option value="待收货"></el-option>
           <el-option value="已完成"></el-option>
+          <el-option value="退款中"></el-option>
+          <el-option value="已退款"></el-option>
         </el-select>
         <el-button type="primary" @click="load(1)">搜索</el-button>
         <el-button type="warning" @click="reset">重置</el-button>
@@ -52,13 +54,18 @@
             <el-tag type="primary" v-if="scope.row.status === '待发货'">待发货</el-tag>
             <el-tag type="info" v-if="scope.row.status === '待收货'">待收货</el-tag>
             <el-tag type="success" v-if="scope.row.status === '已完成'">已完成</el-tag>
+            <el-tag type="warning" v-if="scope.row.status === '退款中'">退款中</el-tag>
+            <el-tag type="info" v-if="scope.row.status === '已退款'">已退款</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="saleName" label="卖家名称"></el-table-column>
         <el-table-column label="操作" align="center" width="300">
           <template v-slot="scope">
-            <el-button v-if="scope.row.status === '待支付'" size="mini" type="primary" plain @click="pay(scope.row.orderNo)">支付</el-button>
-            <el-button v-if="scope.row.status === '待支付'" size="mini" type="danger" plain @click="changeStatus(scope.row, '已取消')">取消</el-button>
+            <el-button v-if="scope.row.status === '待支付' && scope.row.userId === user.id" size="mini" type="primary" plain :loading="payingId === scope.row.id" @click="pay(scope.row)">支付</el-button>
+            <el-button v-if="scope.row.status === '待支付' && scope.row.userId === user.id" size="mini" type="danger" plain @click="changeStatus(scope.row, '已取消')">取消</el-button>
+            <el-button v-if="scope.row.status !== '待支付' && scope.row.userId === user.id" size="mini" plain @click="$router.push('/front/payment?id=' + scope.row.id)">支付记录</el-button>
+            <el-button v-if="scope.row.status === '待发货' && scope.row.userId === user.id" size="mini" type="warning" plain @click="requestRefund(scope.row)">申请退款</el-button>
+            <el-button v-if="scope.row.status === '退款中' && scope.row.saleId === user.id" size="mini" type="warning" plain @click="reviewRefund(scope.row)">处理退款</el-button>
             <el-button v-if="scope.row.status === '待发货' && scope.row.saleId === user.id" size="mini" type="info" plain @click="changeStatus(scope.row, '待收货')">发货</el-button>
             <el-button v-if="scope.row.status === '待收货' && scope.row.userId === user.id" size="mini" type="primary" plain @click="changeStatus(scope.row, '已完成')">收货</el-button>
           </template>
@@ -136,6 +143,7 @@ export default {
     return {
       url: 'selectPage',
       tableData: [],  // 所有的数据
+      payingId: null,
       pageNum: 1,   // 当前的页码
       pageSize: 10,  // 每页显示的个数
       total: 0,
@@ -154,8 +162,21 @@ export default {
     this.load(1)
   },
   methods: {
-    pay(orderNo) {
-      window.open('http://localhost:9090/alipay/pay?orderNo=' + orderNo)
+    async requestRefund(row) {
+      try {const {value}=await this.$prompt('请填写退款原因','申请退款',{inputType:'textarea',inputValidator:v=>v&&v.trim()&&v.length<=500?true:'请输入500字以内的退款原因'});const r=await this.$request.post(`/orders/${row.id}/refund/request`,{reason:value});if(r.code!=='200')throw new Error(r.msg);this.$message.success('退款申请已提交');this.load(1)}catch(e){if(e!=='cancel'&&e!=='close')this.$message.error(e.message||'申请失败')}
+    },
+    async reviewRefund(row) {
+      try {const r=await this.$request.get(`/orders/${row.id}/payment-records`);if(r.code!=='200')throw new Error(r.msg);const request=r.data.refunds.find(x=>x.status==='PENDING');if(!request)throw new Error('没有待处理的退款申请');const action=await this.$confirm('买家退款原因：'+request.reason,'处理退款',{confirmButtonText:'同意退款',cancelButtonText:'拒绝退款',distinguishCancelAndClose:true}).then(()=>true,e=>{if(e==='cancel')return false;throw e});let decision='同意退款';if(!action){const input=await this.$prompt('请填写拒绝原因','退款处理',{inputValidator:v=>v&&v.trim()&&v.length<=500?true:'请输入500字以内的处理说明'});decision=input.value}const result=await this.$request.post(`/orders/${row.id}/refund/decision`,{approved:action,decision});if(result.code!=='200')throw new Error(result.msg);this.$message.success(action?'退款已完成':'退款申请已拒绝');this.load(1)}catch(e){if(e!=='cancel'&&e!=='close')this.$message.error(e.message||'处理失败')}
+    },
+    async pay(row) {
+      if (this.payingId !== null) return
+      this.payingId = row.id
+      try {
+        const r = await this.$request.post(`/orders/${row.id}/pay`)
+        if (r.code !== '200') throw new Error(r.msg)
+        await this.$router.push(r.data.paymentUrl)
+      } catch (e) { this.$message.error(e.message || '支付页面暂时无法打开，请重试') }
+      finally { this.payingId = null }
     },
     changeStatus(row, status) {
       this.$confirm('您确认操作吗？', '确认操作', {type: "warning"}).then(response => {

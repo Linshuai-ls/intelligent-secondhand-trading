@@ -40,5 +40,15 @@ alipay:
   appPrivateKey: ${ALIPAY_APP_PRIVATE_KEY:}
   alipayPublicKey: ${ALIPAY_PUBLIC_KEY:}
   notifyUrl: ${ALIPAY_NOTIFY_URL:}
+  sellerId: ${ALIPAY_SELLER_ID:}
+  gatewayUrl: ${ALIPAY_GATEWAY_URL:https://openapi.alipay.com/gateway.do}
+  returnUrl: ${ALIPAY_RETURN_URL:http://localhost:8080/front/orders}
+
+# 模型只整理选购条件，密钥仅保存在后端。
+guide:
+  model:
+    url: ${GUIDE_MODEL_URL:https://api.deepseek.com/chat/completions}
+    key: ${GUIDE_MODEL_KEY:}
+    name: ${GUIDE_MODEL_NAME:deepseek-flash}
 
 ip: localhost

@@ -1,5 +1,6 @@
 <template>
   <div style="width: 60%; margin: 10px auto">
+    <div style="margin-bottom: 12px"><el-button size="small" @click="$router.push('/front/supplements')">查看商品信息询问与答复</el-button></div>
 
     <div style="display: flex; grid-gap: 20px">
 
@@ -181,7 +182,8 @@ export default {
         console.log("您的浏览器不支持WebSocket")
       } else {
         console.log("您的浏览器支持WebSocket")
-        let socketUrl = "ws://localhost:9090/chatServer/" + this.user.id
+        const base = new URL(this.$baseUrl || window.location.origin)
+        let socketUrl = (base.protocol === 'https:' ? 'wss://' : 'ws://') + base.host + '/chatServer/' + this.user.id + '?token=' + encodeURIComponent(this.user.token)
         if (socket != null) {
           socket.close()
           socket = null

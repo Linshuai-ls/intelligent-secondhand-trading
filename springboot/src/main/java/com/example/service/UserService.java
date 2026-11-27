@@ -77,6 +77,11 @@ public class UserService {
      * 修改
      */
     public void updateById(User user) {
+        Account current = com.example.guide.Access.account();
+        if (!RoleEnum.ADMIN.name().equals(current.getRole())) {
+            if (!java.util.Objects.equals(user.getId(), current.getId())) com.example.guide.Access.denied();
+            user.setUsername(null); user.setPassword(null); user.setRole(null);
+        }
         userMapper.updateById(user);
     }
 

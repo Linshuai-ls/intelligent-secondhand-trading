@@ -7,12 +7,14 @@
 }
 .front-header {
     display: flex;
-    height: 60px;
+    min-height: 60px;
+    flex-wrap: wrap;
+    align-items: center;
     line-height: 60px;
     background: #033fbb;
 }
 .front-header-left {
-    width: 450px;
+    width: 210px;
     display: flex;
     align-items: center;
     padding-left: 30px;
@@ -33,7 +35,18 @@
 .front-header-center {
     flex: 1;
     display: flex;
+    flex-wrap: wrap;
      align-items: center;
+}
+@media (max-width: 900px) {
+    .front-header-center { order: 3; flex-basis: 100%; justify-content: center; }
+    .front-header-right { margin-left: auto; }
+}
+@media (max-width: 500px) {
+    .front-header-left { width: 155px; padding-left: 12px; }
+    .front-header-left img { width: 30px; height: 30px; }
+    .front-header-left .title { font-size: 16px; margin-left: 6px; }
+    .front-header-right { width: 110px; padding-right: 12px; }
 }
 .front-header-right {
     width: 180px;

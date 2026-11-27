@@ -59,7 +59,7 @@ public class WebController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
         if (RoleEnum.ADMIN.name().equals(account.getRole())) {
-            adminService.register(account);
+            return Result.error("403", "管理员账号由平台管理，不开放注册");
         }/*else if (RoleEnum.HOTEL.name().equals(account.getRole())) {
             hotelService.register(account);
         }*/else if (RoleEnum.USER.name().equals(account.getRole())) {

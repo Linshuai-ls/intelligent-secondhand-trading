@@ -24,7 +24,7 @@
         <div v-else>
           <el-dropdown>
             <div class="front-header-dropdown">
-              <img :src="user.avatar" alt="" style="border-radius: 50%">
+              <img v-if="user.avatar" :src="user.avatar" alt="" style="border-radius: 50%">
               <div style="margin-left: 10px;color: #eee;cursor: pointer">
                 <span>{{ user.name }}</span><i class="el-icon-arrow-down" style="margin-left: 5px"></i>
               </div>
@@ -86,6 +86,8 @@ export default {
       user: JSON.parse(localStorage.getItem("xm-user") || '{}'),
       menus: [
         { text: '热卖专区', path: '/front/home' },
+        { text: '智能导购', path: '/front/guide' },
+        { text: '信息补充', path: '/front/supplements' },
         { text: '社区广场', path: '/front/posts' },
         { text: '求购专区', path: '/front/help' },
         { text: '系统公告', path: '/front/notice' },
@@ -132,7 +134,8 @@ export default {
  .menu{
    color: #eeeeee;
    font-size: 16px;
-   padding: 0 20px;
+   padding: 0 12px;
+   white-space: nowrap;
    cursor: pointer;
  }
   .menu:hover{

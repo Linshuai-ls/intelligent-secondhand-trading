@@ -46,12 +46,21 @@ public class ChatInfoService {
         chatInfo.setIsread("否");
         chatInfo.setTime(DateUtil.now());
         chatInfoMapper.insert(chatInfo);
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+            new org.springframework.transaction.support.TransactionSynchronization() {
+                @Override public void afterCommit() {
+                    WebSocketServer.notifyUser(chatInfo.getChatUserId());
+                    WebSocketServer.notifyUser(chatInfo.getUserId());
+                }
+            });
     }
 
     /**
      * 删除
      */
     public void deleteById(Integer id) {
+        ChatInfo info = selectById(id);
+        if (!java.util.Objects.equals(info.getUserId(), currentUserId())) com.example.guide.Access.denied();
         chatInfoMapper.deleteById(id);
     }
 
@@ -60,7 +69,7 @@ public class ChatInfoService {
      */
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            chatInfoMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -68,20 +77,26 @@ public class ChatInfoService {
      * 修改
      */
     public void updateById(ChatInfo chatInfo) {
-        chatInfoMapper.updateById(chatInfo);
+        throw new CustomException("400", "已发送的消息不能通过此接口修改");
     }
 
     /**
      * 根据ID查询
      */
     public ChatInfo selectById(Integer id) {
-        return chatInfoMapper.selectById(id);
+        ChatInfo info = chatInfoMapper.selectById(id);
+        if (info == null) throw new CustomException("404", "消息不存在");
+        int user = currentUserId();
+        if (!java.util.Objects.equals(user, info.getUserId()) && !java.util.Objects.equals(user, info.getChatUserId())) com.example.guide.Access.denied();
+        return info;
     }
 
     /**
      * 查询所有
      */
     public List<ChatInfo> selectAll(ChatInfo chatInfo) {
+        if (chatInfo == null) chatInfo = new ChatInfo();
+        chatInfo.setUserId(currentUserId());
         return chatInfoMapper.selectAll(chatInfo);
     }
 
@@ -89,6 +104,7 @@ public class ChatInfoService {
      * 分页查询
      */
     public PageInfo<ChatInfo> selectPage(ChatInfo chatInfo, Integer pageNum, Integer pageSize) {
+        chatInfo.setUserId(currentUserId());
         PageHelper.startPage(pageNum, pageSize);
         List<ChatInfo> list = chatInfoMapper.selectAll(chatInfo);
         return PageInfo.of(list);

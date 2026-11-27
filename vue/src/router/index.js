@@ -39,6 +39,8 @@ const routes = [
     component: () => import('../views/Front.vue'),
     children: [
       { path: 'home', component: () => import('../views/front/Home') },
+      { path: 'guide', component: () => import('../views/front/Guide') },
+      { path: 'supplements', component: () => import('../views/front/Supplements') },
       { path: 'person', component: () => import('../views/front/Person') },
       { path: 'goodsDetail', component: () => import('../views/front/GoodsDetail') },
       { path: 'collect', component: () => import('../views/front/Collect') },
@@ -47,6 +49,7 @@ const routes = [
       { path: 'goods', component: () => import('../views/front/Goods') },
       { path: 'address', component: () => import('../views/front/Address') },
       { path: 'orders', component: () => import('../views/front/Orders') },
+      { path: 'payment', component: () => import('../views/front/Payment') },
       { path: 'posts', component: () => import('../views/front/Posts') },
       { path: 'userPosts', component: () => import('../views/front/UserPosts') },
       { path: 'postsDetail', component: () => import('../views/front/PostsDetail') },

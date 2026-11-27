@@ -1,66 +1,50 @@
 package com.example.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.auth0.jwt.JWT;
+import com.example.entity.Account;
+import com.example.utils.TokenUtils;
 import org.springframework.stereotype.Component;
-
+import com.example.common.config.SocketConfigurator;
+import javax.annotation.Resource;
 import javax.websocket.*;
-import javax.websocket.server.PathParam;
-import javax.websocket.server.ServerEndpoint;
-import java.util.Map;
+import javax.websocket.server.*;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * websocket服务
- */
-@ServerEndpoint(value = "/chatServer/{userId}")
+/** 连接须验签；消息内容通过带权限校验的 HTTP 接口读取，不向全站广播。 */
 @Component
+@ServerEndpoint(value="/chatServer/{userId}", configurator=SocketConfigurator.class)
 public class WebSocketServer {
-    private static final Logger log = LoggerFactory.getLogger(WebSocketServer.class);
-    /**
-     * 记录当前在线连接数
-     */
     public static final Map<Integer, Session> sessionMap = new ConcurrentHashMap<>();
-
-    /**
-     * 连接建立成功调用的方法
-     */
-    @OnOpen
-    public void onOpen(Session session, @PathParam("userId") Integer userId) {
-        sessionMap.put(userId, session);
-        log.info("有新用户加入，userId={}, 当前在线人数为：{}", userId, sessionMap.size());
-    }
-
-    /**
-     * 连接关闭调用的方法
-     */
-    @OnClose
-    public void onClose(Session session, @PathParam("userId") Integer userId) {
-        sessionMap.remove(userId, session);
-        log.info("有一连接关闭，移除userId={}的用户session, 当前在线人数为：{}", userId, sessionMap.size());
-    }
-
-    /**
-     * 收到客户端消息后调用的方法
-     * 后台收到客户端发送过来的消息
-     * onMessage 是一个消息的中转站
-     * 接受 浏览器端 socket.send 发送过来的 json数据
-     *
-     */
-    @OnMessage
-    public void onMessage(String message) {
-        for (Session session : sessionMap.values()) {
-            log.info("服务端给客户端[{}]发送消息{}", session.getId(), message);
-            try {
-                session.getBasicRemote().sendText(message);
-            } catch (Exception e) {
-                log.error("Socket发送消息失败", e);
-            }
+    @Resource private UserService users;
+    @OnOpen public void open(Session session, @PathParam("userId") Integer id) throws java.io.IOException {
+        try {
+            List<String> tokens = session.getRequestParameterMap().get("token");
+            if (tokens == null || tokens.size() != 1) throw new IllegalArgumentException();
+            String token = tokens.get(0), audience = JWT.decode(token).getAudience().get(0);
+            if (!(id + "-USER").equals(audience)) throw new IllegalArgumentException();
+            Account user = users.selectById(id);
+            if (user == null) throw new IllegalArgumentException();
+            TokenUtils.verify(token, user.getPassword());
+            session.getUserProperties().put("userId", id);
+            Session old = sessionMap.put(id, session);
+            if (old != null && old.isOpen()) old.close();
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(WebSocketServer.class).debug("聊天连接校验未通过", e);
+            session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "Authentication required"));
         }
     }
-
-    @OnError
-    public void onError(Session session, Throwable error) {
-        log.error("Socket错误", error);
+    @OnClose public void close(Session session) {
+        Object id = session.getUserProperties().get("userId");
+        if (id instanceof Integer) sessionMap.remove(id, session);
+    }
+    @OnMessage public void message(String ignored) { /* 只接收服务端发出的更新通知。 */ }
+    @OnError public void error(Session session, Throwable error) {
+        org.slf4j.LoggerFactory.getLogger(WebSocketServer.class).warn("聊天连接处理失败", error);
+        if (session != null) close(session);
+    }
+    public static void notifyUser(Integer user) {
+        Session session = sessionMap.get(user);
+        if (session != null && session.isOpen()) session.getAsyncRemote().sendText("聊天消息");
     }
 }

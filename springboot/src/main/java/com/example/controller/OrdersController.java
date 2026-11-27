@@ -18,6 +18,27 @@ public class OrdersController {
 
     @Resource
     private OrdersService ordersService;
+    @Resource private com.example.service.LocalPaymentService localPayment;
+    public static class PaymentResult { public String paymentToken; public String outcome; public String paymentMethod = "ALIPAY"; }
+    public static class RefundRequest { public String reason; }
+    public static class RefundDecision { public boolean approved; public String decision; }
+
+    @PostMapping("/{id}/pay/confirm")
+    public Result completePayment(@PathVariable int id,@RequestBody PaymentResult body) {return Result.success(localPayment.complete(id,body.paymentToken,body.outcome,body.paymentMethod));}
+    @GetMapping("/{id}/payment-records")
+    public Result paymentRecords(@PathVariable int id) {return Result.success(localPayment.records(id));}
+    @PostMapping("/{id}/refund/request")
+    public Result requestRefund(@PathVariable int id,@RequestBody RefundRequest body) {localPayment.requestRefund(id,body.reason);return Result.success();}
+    @PostMapping("/{id}/refund/decision")
+    public Result decideRefund(@PathVariable int id,@RequestBody RefundDecision body) {localPayment.decideRefund(id,body.approved,body.decision);return Result.success();}
+
+    @PostMapping("/{id}/pay")
+    public Result preparePayment(@PathVariable Integer id) { return Result.success(ordersService.preparePayment(id)); }
+
+    @PostMapping("/{id}/refund")
+    public Result refund(@PathVariable Integer id) { ordersService.refund(id); return Result.success(); }
+    @PostMapping("/{id}/payment-status")
+    public Result paymentStatus(@PathVariable Integer id) { return Result.success(ordersService.paymentStatus(id)); }
 
     /**
      * 新增

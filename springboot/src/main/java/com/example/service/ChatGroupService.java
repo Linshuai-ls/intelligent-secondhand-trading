@@ -69,6 +69,7 @@ public class ChatGroupService {
      * 删除
      */
     public void deleteById(Integer id) {
+        selectById(id);
         chatGroupMapper.deleteById(id);
     }
 
@@ -77,7 +78,7 @@ public class ChatGroupService {
      */
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            chatGroupMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -85,20 +86,25 @@ public class ChatGroupService {
      * 修改
      */
     public void updateById(ChatGroup chatGroup) {
-        chatGroupMapper.updateById(chatGroup);
+        throw new CustomException("400", "聊天参与者不能修改");
     }
 
     /**
      * 根据ID查询
      */
     public ChatGroup selectById(Integer id) {
-        return chatGroupMapper.selectById(id);
+        ChatGroup g = chatGroupMapper.selectById(id);
+        if (g == null) throw new CustomException("404", "会话不存在");
+        if (!java.util.Objects.equals(g.getUserId(), currentUserId())) com.example.guide.Access.denied();
+        return g;
     }
 
     /**
      * 查询所有
      */
     public List<ChatGroup> selectAll(ChatGroup chatGroup) {
+        if (chatGroup == null) chatGroup = new ChatGroup();
+        chatGroup.setUserId(currentUserId());
         return chatGroupMapper.selectAll(chatGroup);
     }
 
@@ -106,6 +112,7 @@ public class ChatGroupService {
      * 分页查询
      */
     public PageInfo<ChatGroup> selectPage(ChatGroup chatGroup, Integer pageNum, Integer pageSize) {
+        chatGroup.setUserId(currentUserId());
         PageHelper.startPage(pageNum, pageSize);
         List<ChatGroup> list = chatGroupMapper.selectAll(chatGroup);
         return PageInfo.of(list);

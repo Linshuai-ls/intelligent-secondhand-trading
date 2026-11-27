@@ -9,5 +9,6 @@
 - `src/main/resources/db/orders.sql`：通过 `CREATE TABLE IF NOT EXISTS` 补建订单表，字段和金额精度与现有实体、Mapper 及商品表一致。
 - `src/main/resources/db/posts.sql`：检查 `information_schema.columns`，仅在缺少 `status` 字段时补建，兼容 MySQL 5.7 / 8.0。默认值为“待审核”，前台仅展示审核“通过”的帖子；已有审核状态不会在重启时被覆盖。
 - `src/main/resources/db/chat.sql`：补建双方会话和聊天消息表，会话按用户与聊天对象去重，新消息默认为未读。
+- `src/main/resources/db/guide.sql`：由 `GuideSchema` 在启动时独立执行，补建智能导购、商品补充记录及交易占用等表，兼容原有本地配置。配置与接口见[改造说明](../docs/智能导购改造说明.md)。
 
 这些脚本都可以重复执行，不删除、重建已有表，也不插入业务数据。如需手动修复，可在当前连接的数据库中执行对应脚本。无需重新导入含有 `DROP TABLE` 的原始数据库脚本。
