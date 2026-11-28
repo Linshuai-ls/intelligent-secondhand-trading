@@ -60,6 +60,17 @@ class TradingFlowTest {
     private String create(){JsonNode r=call(1,"POST","/guide/sessions","{\"text\":\"电脑选购\"}");ok(r);return r.path("data").path("id").asText();}
     private JsonNode checkout(int buyer) {return call(buyer,"POST","/orders/add","{\"goodsId\":100,\"addressId\":"+buyer+",\"total\":0.01,\"saleId\":3}");}
     private int orderId(){return db.queryForObject("select id from orders limit 1",Integer.class);}
+    @Test void historyNamesDescribeConfirmedDemandAndSurviveFollowupInstructions() {
+        String sid=create();
+        JsonNode empty=call(1,"GET","/guide/sessions",null);ok(empty);assertEquals(0,empty.path("data").size());
+        ok(call(1,"POST","/guide/sessions/"+sid+"/confirm","{\"version\":0,\"text\":\"想买HP笔记本\",\"demand\":{\"keyword\":\"HP Pavilion x360\",\"maxPrice\":2500}}"));
+        JsonNode first=call(1,"GET","/guide/sessions",null);ok(first);assertEquals("HP Pavilion x360 · 预算2500元",first.at("/data/0/title").asText());
+        ok(call(1,"POST","/guide/sessions/"+sid+"/confirm","{\"version\":1,\"text\":\"预算改成2000，其他不变\",\"demand\":{\"keyword\":\"HP Pavilion x360\",\"maxPrice\":2000}}"));
+        JsonNode updated=call(1,"GET","/guide/sessions",null);ok(updated);assertEquals("HP Pavilion x360 · 预算2000元",updated.at("/data/0/title").asText());
+        db.update("update guide_session set title=? where id=?",sid,sid);
+        assertEquals("HP Pavilion x360 · 预算2000元",call(1,"GET","/guide/sessions",null).at("/data/0/title").asText());
+        assertEquals("HP Pavilion x360 · 预算2000元",call(1,"GET","/guide/sessions/"+sid,null).at("/data/title").asText());
+    }
     @Test void removedGoodsRemainStoredButDisappearFromCatalogAndGuide() {
         db.update("update goods set archived=1 where id=100");
         assertEquals(1,db.queryForObject("select count(*) from goods where id=100",Integer.class));
@@ -72,7 +83,7 @@ class TradingFlowTest {
         String id=create();
         assertEquals(0,call(1,"GET","/guide/sessions",null).path("data").size());
         ok(call(1,"POST","/guide/sessions/"+id+"/confirm","{\"version\":0,\"text\":\"软件工程，预算100元\",\"demand\":{\"keyword\":\"软件工程\",\"maxPrice\":100,\"criteria\":[]}}"));
-        JsonNode sessions=call(1,"GET","/guide/sessions",null).path("data");assertEquals(1,sessions.size());assertEquals("软件工程，预算100元",sessions.get(0).path("title").asText());
+        JsonNode sessions=call(1,"GET","/guide/sessions",null).path("data");assertEquals(1,sessions.size());assertEquals("软件工程 · 预算100元",sessions.get(0).path("title").asText());
         db.update("update guide_session set archived=1 where id=?",id);assertEquals(0,call(1,"GET","/guide/sessions",null).path("data").size());
     }
     @Test void failedDraftReleasesSessionQuotaButRetainsUserRateAccounting() {

@@ -46,7 +46,9 @@ public class GuideService {
         return s;
     }
     public List<Map<String,Object>> sessions() {
-        return db.queryForList("select id,title,version,updated_at from guide_session where buyer_id=? and archived=0 and version>0 order by updated_at desc limit 100", Access.userId());
+        List<Map<String,Object>> saved = db.queryForList("select id,title,demand,version,updated_at from guide_session where buyer_id=? and archived=0 and version>0 order by updated_at desc limit 100", Access.userId());
+        for (Map<String,Object> item : saved) item.put("title", GuideSessionTitles.from(decode(item.remove("demand"), Demand.class)));
+        return saved;
     }
     public Map<String,Object> create(String title) {
         String id = UUID.randomUUID().toString(), now = DateUtil.now();
@@ -57,7 +59,9 @@ public class GuideService {
     public Map<String,Object> detail(String id) {
         Map<String,Object> s = session(id, false);
         s.put("modelBudget",budget.status(id));
-        s.put("demand", decode(s.get("demand"), Demand.class));
+        Demand demand = decode(s.get("demand"), Demand.class);
+        s.put("demand", demand);
+        s.put("title", number(s.get("version")) > 0 ? GuideSessionTitles.from(demand) : "新的选购需求");
         s.put("messages", db.queryForList("select role,content,created_at from (select id,role,content,created_at from guide_message where session_id=? order by id desc limit 100) m order by id", id));
         return s;
     }
@@ -79,8 +83,7 @@ public class GuideService {
         if (number(s.get("version")) != expectedVersion) throw new CustomException("409", "需求已在其他页面修改，请刷新后确认");
         GuideRules.demand(demand); String now = DateUtil.now(); int version = expectedVersion + 1;
         String text = GuideRules.text(userText, 2000, "需求描述");
-        String title=text.isEmpty()?String.join(" · ",Arrays.asList(demand.keyword.isEmpty()?demand.category:demand.keyword,demand.maxPrice==null?"选购需求":"预算"+demand.maxPrice.toPlainString()+"元")):text.replaceAll("\\s+"," ");
-        if(title.length()>60)title=title.substring(0,60);
+        String title = GuideSessionTitles.from(demand);
         db.update("update guide_session set demand=?,version=?,title=?,updated_at=? where id=?", encode(demand), version,title, now, id);
         db.update("insert into guide_demand_history(session_id,version,demand,created_at) values(?,?,?,?)", id, version, encode(demand), now);
         db.update("insert into guide_message(session_id,role,content,created_at) values(?,?,?,?)", id, "user", text.isEmpty() ? "手动调整了选购条件" : text, now);

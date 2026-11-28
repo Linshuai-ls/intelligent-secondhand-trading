@@ -41,10 +41,9 @@
             ><router-link class="register-action" to="/register">注册</router-link></template
           >
           <el-dropdown v-else trigger="click"
-            ><button class="account-action">
-              <UserAvatar :size="28" :src="user.avatar" :name="user.name || user.username" /><span>{{
-                user.name || user.username
-              }}</span
+            ><button class="account-action" aria-label="个人中心">
+              <UserAvatar :size="28" :src="user.avatar" :name="user.name || user.username" /><span
+                >个人中心</span
               ><i class="el-icon-arrow-down" /></button
             ><el-dropdown-menu slot="dropdown"
               ><el-dropdown-item v-for="item in accountMenus" :key="item.path"

@@ -6,9 +6,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.OkHttp3ClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import javax.annotation.Resource;
 import java.util.*;
 
@@ -18,6 +20,10 @@ public class ModelGateway {
     @Value("${guide.model.url:${GUIDE_MODEL_URL:}}") private String url;
     @Value("${guide.model.key:${GUIDE_MODEL_KEY:}}") private String key;
     @Value("${guide.model.name:${GUIDE_MODEL_NAME:}}") private String model;
+    @Value("${guide.model.connect-timeout-ms:5000}") private int connectTimeoutMs = 5000;
+    @Value("${guide.model.read-timeout-ms:20000}") private int readTimeoutMs = 20000;
+    @Value("${guide.model.call-timeout-ms:35000}") private int callTimeoutMs = 35000;
+    private okhttp3.OkHttpClient httpClient = ModelHttpClient.create();
     @Resource private ObjectMapper json;
     public boolean available() { return url != null && !url.trim().isEmpty() && key != null && !key.trim().isEmpty() && model != null && !model.trim().isEmpty(); }
 
@@ -26,6 +32,7 @@ public class ModelGateway {
     }
     public ModelReply extract(Demand current, List<Map<String,Object>> history, String message, List<String> categories) {
         if (!available()) throw new CustomException("503", "尚未配置模型服务，可先手动填写选购条件");
+        long started = System.nanoTime();
         try {
             String categoryHint=categories.isEmpty()?"":"category只能使用以下平台分类名称，无法确定时留空，不自行缩写分类名："+json.writeValueAsString(categories)+"。";
             String prompt = categoryHint + "你是二手平台的需求整理助手，只返回JSON，不能查询数据库、编造商品或卖家信息。"
@@ -44,8 +51,7 @@ public class ModelGateway {
             Map<String,Object> payload = new LinkedHashMap<>();
             payload.put("model", model); payload.put("messages", messages); payload.put("max_tokens", 1600);
             payload.put("response_format", Collections.singletonMap("type", "json_object"));
-            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-            factory.setConnectTimeout(5000); factory.setReadTimeout(20000);
+            OkHttp3ClientHttpRequestFactory factory = requestFactory();
             HttpHeaders headers = new HttpHeaders(); headers.setContentType(MediaType.APPLICATION_JSON); headers.setBearerAuth(key);
             ResponseEntity<String> response = new RestTemplate(factory).postForEntity(url, new HttpEntity<>(payload, headers), String.class);
             JsonNode root = json.readTree(response.getBody());
@@ -58,6 +64,17 @@ public class ModelGateway {
             reply.reply = GuideRules.text(reply.reply, 2000, "模型回复");
             if (reply.reply.isEmpty()) throw new IllegalArgumentException("empty");
             return reply;
+        } catch (ResourceAccessException e) {
+            String reason = connectionFailure(e);
+            org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理连接失败：{}；耗时={}ms", reason, (System.nanoTime()-started)/1000000);
+            String hint = reason.endsWith("TIMEOUT") ? "连接AI服务超时，请稍后重试或手动编辑条件"
+                    : "与AI服务的连接暂时中断，请稍后重试或手动编辑条件";
+            throw new CustomException("502", hint);
+        } catch (HttpStatusCodeException e) {
+            int status = e.getRawStatusCode();
+            org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理服务响应失败：HTTP {}；耗时={}ms", status, (System.nanoTime()-started)/1000000);
+            throw new CustomException("502", status == 401 || status == 403 ? "AI服务认证失败，请检查服务配置"
+                    : status == 429 ? "AI服务当前繁忙，请稍后重试或手动编辑条件" : "AI服务暂时无法响应，请稍后重试或手动编辑条件");
         } catch (CustomException e) {
             if (e instanceof DemandConflictException) throw e;
             org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理校验未通过：{}",e.getMessage());
@@ -67,6 +84,28 @@ public class ModelGateway {
             org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理请求失败：{}",e.getClass().getSimpleName());
             throw new CustomException("502", "需求整理暂时不可用，请稍后重试或手动编辑条件");
         }
+    }
+    private OkHttp3ClientHttpRequestFactory requestFactory() {
+        return new OkHttp3ClientHttpRequestFactory(httpClient.newBuilder()
+                .connectTimeout(connectTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                .readTimeout(readTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                .writeTimeout(readTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                .callTimeout(callTimeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS).build());
+    }
+    // 只记录固定原因码，不记录密钥、供应商响应正文或异常中的完整地址。
+    static String connectionFailure(Throwable failure) {
+        Throwable cause = failure;
+        while (true) {
+            if (cause instanceof java.net.SocketTimeoutException) return cause.getMessage() != null && cause.getMessage().toLowerCase(Locale.ROOT).contains("connect") ? "CONNECT_TIMEOUT" : "READ_TIMEOUT";
+            if (cause instanceof java.io.InterruptedIOException && cause.getMessage() != null && cause.getMessage().toLowerCase(Locale.ROOT).contains("timeout")) return "CALL_TIMEOUT";
+            if (cause instanceof java.net.UnknownHostException) return "DNS_FAILURE";
+            if (cause instanceof javax.net.ssl.SSLException) return "TLS_FAILURE";
+            if (cause.getCause() == null || cause.getCause() == cause) break;
+            cause = cause.getCause();
+        }
+        if (cause instanceof java.net.ConnectException) return "CONNECT_FAILURE";
+        if (cause instanceof java.net.SocketException) return "SOCKET_FAILURE";
+        return "IO_FAILURE";
     }
     /** 输入只包含已核对字段，失败时保留规则生成的问题。 */
     public String question(String name, String field, String requirements, String fallback) {
@@ -82,8 +121,7 @@ public class ModelGateway {
             payload.put("model", model); payload.put("max_tokens", 300);
             payload.put("response_format", Collections.singletonMap("type", "json_object"));
             payload.put("messages", Arrays.asList(msg("system", instruction), msg("user", json.writeValueAsString(data))));
-            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-            factory.setConnectTimeout(5000); factory.setReadTimeout(20000);
+            OkHttp3ClientHttpRequestFactory factory = requestFactory();
             HttpHeaders headers = new HttpHeaders(); headers.setContentType(MediaType.APPLICATION_JSON); headers.setBearerAuth(key);
             JsonNode choice = json.readTree(new RestTemplate(factory).postForObject(url, new HttpEntity<>(payload, headers), String.class)).path("choices").path(0);
             if (!"stop".equals(choice.path("finish_reason").asText())) return fallback;

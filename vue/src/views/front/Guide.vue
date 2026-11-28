@@ -5,10 +5,15 @@
       <el-button @click="$router.push('/front/supplements')">我的信息询问</el-button>
     </header>
     <div class="session-bar">
-      <el-select v-model="sessionId" placeholder="选择历史需求" @change="openSession"
+      <el-select
+        v-if="sessions.length"
+        :value="historySessionId"
+        aria-label="历史选购需求"
+        placeholder="查看历史需求"
+        @change="selectHistory"
         ><el-option v-for="s in sessions" :key="s.id" :value="s.id" :label="s.title" /></el-select
       ><el-button @click="createSession">新建需求</el-button
-      ><el-button v-if="sessionId" @click="showHistory">推荐记录</el-button>
+      ><el-button v-if="version" @click="showHistory">推荐记录</el-button>
     </div>
     <el-alert
       v-if="!modelAvailable"
@@ -278,6 +283,9 @@ export default {
     options: { condition: ['全新', '九成新', '八成新', '七成及以下'], repairHistory: ['未维修', '维修过'] },
   }),
   computed: {
+    historySessionId() {
+      return this.sessions.some((s) => s.id === this.sessionId) ? this.sessionId : ''
+    },
     visibleChanges() {
       return this.changes.filter((c) => c !== '首次记录推荐依据')
     },
@@ -341,6 +349,10 @@ export default {
     clearInterval(this.timer)
   },
   methods: {
+    selectHistory(id) {
+      this.sessionId = id
+      this.openSession()
+    },
     historyTitle(h) {
       const d = h.result.demand || {}
       return (
@@ -349,7 +361,12 @@ export default {
       )
     },
     async api(method, url, data) {
-      const r = await this.$request({ method, url, data })
+      const r = await this.$request({
+        method,
+        url,
+        data,
+        timeout: /\/(draft|questions|explain)$/.test(url) ? 45000 : 30000,
+      })
       if (r.code !== '200') throw new Error(r.msg)
       return r.data
     },

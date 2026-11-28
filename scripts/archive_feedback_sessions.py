@@ -19,7 +19,10 @@ try:
   saved=[]
   for sid in ids:
    c.execute('SELECT * FROM guide_session WHERE id=%s FOR UPDATE',(sid,));row=c.fetchone()
-   assert row and row['buyer_id']==1 and row['title'] in ['新的选购需求','软件工程、价格低于100']
+   assert row and row['buyer_id']==1
+   if row['title'] not in ['新的选购需求','软件工程、价格低于100']:
+    c.execute("SELECT COUNT(*) AS total FROM guide_message WHERE session_id=%s AND role='user' AND content=%s",(sid,'软件工程、价格低于100'))
+    assert c.fetchone()['total']>0, '明确测试ID还需匹配本次验收原句，避免归档其他需求'
    saved.append(row)
   backup=chat/'开发环境/本地配置/变更备份'/('反馈验收会话_'+datetime.datetime.now().strftime('%Y%m%d_%H%M%S')+'.json')
   backup.write_text(json.dumps(saved,ensure_ascii=False,indent=2),encoding='utf-8')

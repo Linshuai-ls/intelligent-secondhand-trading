@@ -21,6 +21,12 @@
     </properties>
 
     <dependencies>
+        <!-- 复用现有依赖树中的版本，支持模型域名多地址连接回退。 -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>3.14.9</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

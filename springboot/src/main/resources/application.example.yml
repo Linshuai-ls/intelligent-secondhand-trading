@@ -50,5 +50,8 @@ guide:
     url: ${GUIDE_MODEL_URL:https://api.deepseek.com/chat/completions}
     key: ${GUIDE_MODEL_KEY:}
     name: ${GUIDE_MODEL_NAME:deepseek-flash}
+    connect-timeout-ms: 5000
+    read-timeout-ms: 20000
+    call-timeout-ms: 35000
 
 ip: localhost
