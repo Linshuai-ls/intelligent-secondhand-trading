@@ -49,6 +49,21 @@ const pages = [
   ['public', 'login', '登录'],
   ['public', 'register', '注册'],
 ]
+const contentFile = process.env.SCREENSHOT_CONTENT_FILE
+if (contentFile) {
+  const data = JSON.parse(fs.readFileSync(contentFile, 'utf8'))
+  for (const page of pages) {
+    if (page[0] === 'front' && page[1] === 'guide')
+      page[1] = 'guide?session=' + encodeURIComponent(data.buyer_guide_session)
+    if (page[0] === 'front' && page[1] === 'goodsDetail?id=173' && data.products && data.products.length)
+      page[1] = 'goodsDetail?id=' + data.products[0].id
+    if (page[0] === 'front' && page[1] === 'payment?id=3') {
+      const order = (data.orders || []).find((o) => o.key === 'order:buyer:已退款')
+      if (order) page[1] = 'payment?id=' + order.id
+    }
+    if (page[0] === 'front' && ['userPosts', 'userHelp'].includes(page[1])) page[3] = 'buyer'
+  }
+}
 fs.mkdirSync(out, { recursive: true })
 ;(async () => {
   const browser = await chromium.launch({

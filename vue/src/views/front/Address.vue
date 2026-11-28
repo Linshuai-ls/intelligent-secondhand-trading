@@ -165,6 +165,7 @@ export default {
   gap: 20px;
 }
 .address-card {
+  font-size: 14px;
   display: flex;
   flex-direction: column;
   min-width: 0;
