@@ -60,10 +60,12 @@ public class ModelGateway {
             return reply;
         } catch (CustomException e) {
             if (e instanceof DemandConflictException) throw e;
-            throw new CustomException("502", "需求整理暂时失败，请重试；已确认条件保持不变");
+            org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理校验未通过：{}",e.getMessage());
+            throw new CustomException("502", "这次需求未能整理成功，请重试或手动编辑条件");
         } catch (Exception e) {
             // 不向客户端回显模型地址、密钥或供应商原始报错。
-            throw new CustomException("502", "需求整理暂时失败，请重试或直接编辑右侧选购条件；已确认的需求保持不变");
+            org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理请求失败：{}",e.getClass().getSimpleName());
+            throw new CustomException("502", "需求整理暂时不可用，请稍后重试或手动编辑条件");
         }
     }
     /** 输入只包含已核对字段，失败时保留规则生成的问题。 */

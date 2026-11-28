@@ -27,6 +27,10 @@ public class GuideCallBudget {
   if(used>=max)throw new CustomException("429",message);
   db.update("update guide_model_budget set used=used+1 where budget_key=?",key);
  }
+ @Transactional(propagation=Propagation.REQUIRES_NEW)
+ public void releaseSession(String session,String kind){
+  db.update("update guide_model_budget set used=case when used>0 then used-1 else 0 end where budget_key=?","SESSION:"+session+":"+kind);
+ }
  public Map<String,Object> status(String session){
   Map<String,Object> out=new LinkedHashMap<>();
   for(String kind:Arrays.asList("DRAFT","QUESTION","EXPLAIN")){

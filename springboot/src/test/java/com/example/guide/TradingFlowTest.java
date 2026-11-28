@@ -60,6 +60,26 @@ class TradingFlowTest {
     private String create(){JsonNode r=call(1,"POST","/guide/sessions","{\"text\":\"电脑选购\"}");ok(r);return r.path("data").path("id").asText();}
     private JsonNode checkout(int buyer) {return call(buyer,"POST","/orders/add","{\"goodsId\":100,\"addressId\":"+buyer+",\"total\":0.01,\"saleId\":3}");}
     private int orderId(){return db.queryForObject("select id from orders limit 1",Integer.class);}
+    @Test void removedGoodsRemainStoredButDisappearFromCatalogAndGuide() {
+        db.update("update goods set archived=1 where id=100");
+        assertEquals(1,db.queryForObject("select count(*) from goods where id=100",Integer.class));
+        assertEquals("404",call(1,"GET","/goods/selectById/100",null).path("code").asText());
+        assertEquals(0,call(1,"GET","/goods/selectFrontPage",null).path("data").path("total").asInt());
+        assertEquals(0,call(2,"GET","/goods/selectPage",null).path("data").path("total").asInt());
+        String id=create();JsonNode result=call(1,"POST","/guide/sessions/"+id+"/confirm","{\"version\":0,\"demand\":{\"maxPrice\":3000,\"criteria\":[]}}");ok(result);assertEquals(0,result.path("data").path("total").asInt());
+    }
+    @Test void draftSessionsAreHiddenAndConfirmedSessionsHaveReadableTitles() {
+        String id=create();
+        assertEquals(0,call(1,"GET","/guide/sessions",null).path("data").size());
+        ok(call(1,"POST","/guide/sessions/"+id+"/confirm","{\"version\":0,\"text\":\"软件工程，预算100元\",\"demand\":{\"keyword\":\"软件工程\",\"maxPrice\":100,\"criteria\":[]}}"));
+        JsonNode sessions=call(1,"GET","/guide/sessions",null).path("data");assertEquals(1,sessions.size());assertEquals("软件工程，预算100元",sessions.get(0).path("title").asText());
+        db.update("update guide_session set archived=1 where id=?",id);assertEquals(0,call(1,"GET","/guide/sessions",null).path("data").size());
+    }
+    @Test void failedDraftReleasesSessionQuotaButRetainsUserRateAccounting() {
+        String id=create();callBudget.acquire(1,id,"DRAFT");callBudget.releaseSession(id,"DRAFT");
+        assertEquals(0,((Map<?,?>)callBudget.status(id).get("DRAFT")).get("used"));
+        assertEquals(1,db.queryForObject("select sum(used) from guide_model_budget where budget_key like 'DAY:1:%'",Integer.class));
+    }
     @Test void catalogFiltersPricesBeforePaginationAndSortsResults() {
         for(int i=1;i<=3;i++) db.update("insert into goods(id,name,price,category,user_id,status,sale_status,date,read_count) values(?,? ,?,'图书与学习用品',2,'通过','上架','2026-11-28',0)",100+i,"筛选图书"+i,i*100);
         JsonNode low=call(1,"GET","/goods/selectFrontPage?name=筛选图书&minPrice=100&maxPrice=200&sort=价格升序&pageNum=1&pageSize=1",null);ok(low);

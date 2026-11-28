@@ -12,6 +12,7 @@ class CategoryFieldsTest {
   Demand d=new Demand();d.category="图书与学习用品";Criterion c=new Criterion();c.field="voltage";c.value="220";d.criteria.add(c);
   assertThrows(RuntimeException.class,()->GuideRules.demand(d));
  }
+ @Test void usesBroadCategoriesForLegacyProductNames(){assertEquals("运动与户外",CategoryCatalog.normalize("篮球"));assertEquals("电脑与配件",CategoryCatalog.normalize("笔记本平板"));assertEquals("家具",CategoryCatalog.normalize("家具"));}
  @Test void supportsBookAndPhoneCriteria(){
   Demand d=new Demand();d.category="图书与学习用品";Criterion c=new Criterion();c.field="missingPages";c.value="无缺页";c.required=true;d.criteria.add(c);
   assertDoesNotThrow(()->GuideRules.demand(d));

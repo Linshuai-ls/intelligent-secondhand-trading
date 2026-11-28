@@ -91,3 +91,6 @@ playwright-report/
 test-results/
 **/real-model.properties
 **/credentials.json
+
+# Upload directories in backend working directories
+**/files/

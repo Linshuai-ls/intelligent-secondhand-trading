@@ -33,10 +33,9 @@
           >
           <el-dropdown v-else trigger="click"
             ><button class="account-action">
-              <el-avatar :size="28" :src="user.avatar">{{
-                (user.name || user.username || '我').slice(0, 1)
-              }}</el-avatar
-              ><span>{{ user.name || user.username }}</span
+              <UserAvatar :size="28" :src="user.avatar" :name="user.name || user.username" /><span>{{
+                user.name || user.username
+              }}</span
               ><i class="el-icon-arrow-down" /></button
             ><el-dropdown-menu slot="dropdown"
               ><el-dropdown-item v-for="item in accountMenus" :key="item.path"
@@ -60,8 +59,10 @@
   </div>
 </template>
 <script>
+import UserAvatar from '@/components/market/UserAvatar'
 export default {
   name: 'FrontLayout',
+  components: { UserAvatar },
   data: () => ({
     top: '',
     user: JSON.parse(localStorage.getItem('xm-user') || '{}'),

@@ -41,7 +41,7 @@ def run(item):
  else:steps=[(first,3000,{}),('用途是日常使用，不增加任何性能、配件或成色条件，预算和类别保持。',3000,{'_empty':True}),('取消预算上限，商品类别保持，不增加其他条件。',None,{'_empty':True})]
  try:
   for n,(text,budget,checks) in enumerate(steps,1):
-   start=time.perf_counter();draft=api(actor,'POST','/guide/sessions/'+sid+'/draft',{'text':text});r={'round':n,'input':text,'draft':draft['draft'],'reply':draft['reply'],'elapsed_ms':round((time.perf_counter()-start)*1000,2),'passed':False};res['rounds'].append(r)
+   res['attempted_model_requests']=res.get('attempted_model_requests',0)+1;start=time.perf_counter();draft=api(actor,'POST','/guide/sessions/'+sid+'/draft',{'text':text});r={'round':n,'input':text,'draft':draft['draft'],'reply':draft['reply'],'elapsed_ms':round((time.perf_counter()-start)*1000,2),'passed':False};res['rounds'].append(r)
    checks=dict(checks);empty=checks.pop('_empty',False);check(draft['draft'],cat,budget,checks)
    if empty:assert not draft['draft'].get('criteria'), '用途导致凭空增加条件'
    confirmed=api(actor,'POST','/guide/sessions/'+sid+'/confirm',{'version':version,'demand':draft['draft'],'text':text});version=confirmed['version'];r['passed']=True
@@ -53,6 +53,6 @@ if len(sys.argv)>1:
  selected={int(x) for x in sys.argv[1:]};items=[x for x in items if x[0]+1 in selected]
 with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:results=list(pool.map(run,items))
 attempts=sum(api(actors[(int(x['id'].split('-')[1])-1)%len(actors)],'GET','/guide/sessions/'+x['session_id'])['modelBudget']['DRAFT']['used'] for x in results)
-report={'cases':len(results),'passed':sum(x['passed'] for x in results),'failed':sum(not x['passed'] for x in results),'successful_model_responses':sum(len(x['rounds']) for x in results),'budget_counted_attempts':attempts,'results':results,'provider':'用户已配置的DeepSeek','automatic_model_retries':False,'scope':'独立三轮条件提取评估；失败用例复测单独保留，不覆盖首轮结果，不验证推荐满意度'}
+report={'cases':len(results),'passed':sum(x['passed'] for x in results),'failed':sum(not x['passed'] for x in results),'successful_model_responses':sum(len(x['rounds']) for x in results),'model_requests':sum(x.get('attempted_model_requests',0) for x in results),'session_quota_used':attempts,'results':results,'provider':'用户已配置的DeepSeek','automatic_model_retries':False,'scope':'独立三轮条件提取评估；失败用例复测单独保留，不覆盖首轮结果，不验证推荐满意度'}
 filename=os.environ.get('MODEL_REPORT_NAME') or ('真实模型失败用例复测.json' if len(sys.argv)>1 else '真实模型多轮评估.json');assert pathlib.Path(filename).name==filename
 (data/'测试运行'/filename).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print('REAL_MODEL_RESULT',report['passed'],report['failed'],attempts,flush=True)

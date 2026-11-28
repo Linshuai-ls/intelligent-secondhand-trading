@@ -46,7 +46,7 @@ public class GuideService {
         return s;
     }
     public List<Map<String,Object>> sessions() {
-        return db.queryForList("select id,title,version,updated_at from guide_session where buyer_id=? order by updated_at desc limit 100", Access.userId());
+        return db.queryForList("select id,title,version,updated_at from guide_session where buyer_id=? and archived=0 and version>0 order by updated_at desc limit 100", Access.userId());
     }
     public Map<String,Object> create(String title) {
         String id = UUID.randomUUID().toString(), now = DateUtil.now();
@@ -69,16 +69,20 @@ public class GuideService {
         List<Map<String,Object>> h = db.queryForList("select role,content from (select id,role,content from guide_message where session_id=? order by id desc limit 12) m order by id", id);
         if (!model.available()) throw new CustomException("503", "尚未配置模型服务，可先手动填写选购条件");
         budget.acquire(Access.userId(),id,"DRAFT");
-        return model.extract(decode(s.get("demand"), Demand.class), h, text, db.queryForList("select name from category order by id",String.class));
+        try {
+            return model.extract(decode(s.get("demand"), Demand.class), h, text, db.queryForList("select name from category order by id",String.class));
+        } catch(RuntimeException e) {budget.releaseSession(id,"DRAFT");throw e;}
     }
     @Transactional
     public Map<String,Object> confirm(String id, int expectedVersion, Demand demand, String userText) {
         Map<String,Object> s = session(id, true);
         if (number(s.get("version")) != expectedVersion) throw new CustomException("409", "需求已在其他页面修改，请刷新后确认");
         GuideRules.demand(demand); String now = DateUtil.now(); int version = expectedVersion + 1;
-        db.update("update guide_session set demand=?,version=?,updated_at=? where id=?", encode(demand), version, now, id);
-        db.update("insert into guide_demand_history(session_id,version,demand,created_at) values(?,?,?,?)", id, version, encode(demand), now);
         String text = GuideRules.text(userText, 2000, "需求描述");
+        String title=text.isEmpty()?String.join(" · ",Arrays.asList(demand.keyword.isEmpty()?demand.category:demand.keyword,demand.maxPrice==null?"选购需求":"预算"+demand.maxPrice.toPlainString()+"元")):text.replaceAll("\\s+"," ");
+        if(title.length()>60)title=title.substring(0,60);
+        db.update("update guide_session set demand=?,version=?,title=?,updated_at=? where id=?", encode(demand), version,title, now, id);
+        db.update("insert into guide_demand_history(session_id,version,demand,created_at) values(?,?,?,?)", id, version, encode(demand), now);
         db.update("insert into guide_message(session_id,role,content,created_at) values(?,?,?,?)", id, "user", text.isEmpty() ? "手动调整了选购条件" : text, now);
         db.update("insert into guide_message(session_id,role,content,created_at) values(?,?,?,?)", id, "assistant", "选购条件已确认，已根据当前在售商品重新筛选。", now);
         return recommend(id);
@@ -98,7 +102,7 @@ public class GuideService {
         Demand demand = decode(s.get("demand"), Demand.class);
         // 参数化 SQL 查询真实商品，模型无法传入 SQL、表名或商品ID。
         List<Product> products = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("select g.*,p.facts,p.version,p.updated_at from goods g left join goods_profile p on p.goods_id=g.id where g.status='通过' and g.sale_status='上架' and g.user_id<>? and not exists(select 1 from trade_reservation t where t.goods_id=g.id)");
+        StringBuilder sql = new StringBuilder("select g.*,p.facts,p.version,p.updated_at from goods g left join goods_profile p on p.goods_id=g.id where g.archived=0 and g.status='通过' and g.sale_status='上架' and g.user_id<>? and not exists(select 1 from trade_reservation t where t.goods_id=g.id)");
         List<Object> args = new ArrayList<>(); args.add(Access.userId());
         if (!demand.keyword.isEmpty()) { sql.append(" and g.name like ? escape '!' "); args.add("%" + demand.keyword.replace("!","!!").replace("%","!%").replace("_","!_") + "%"); }
         if (!demand.category.isEmpty()) { sql.append(" and g.category=?"); args.add(demand.category); }

@@ -14,6 +14,24 @@ public class GuideSchema implements ApplicationRunner {
     @Resource private DataSource dataSource;
     @Override public void run(ApplicationArguments args) {
         new ResourceDatabasePopulator(new ClassPathResource("db/guide.sql")).execute(dataSource);
+        try(java.sql.Connection connection=dataSource.getConnection()) {
+            boolean found=false;
+            try(java.sql.ResultSet cols=connection.getMetaData().getColumns(connection.getCatalog(),null,"goods","archived")) {
+                while(cols.next())if("archived".equalsIgnoreCase(cols.getString("COLUMN_NAME")))found=true;
+            }
+            if(!found)try(java.sql.Statement statement=connection.createStatement()) {
+                statement.execute("ALTER TABLE goods ADD COLUMN archived INT NOT NULL DEFAULT 0");
+            }
+        }catch(java.sql.SQLException e){throw new IllegalStateException("商品归档字段迁移失败",e);}
+        try (java.sql.Connection connection=dataSource.getConnection()) {
+            boolean found=false;
+            try(java.sql.ResultSet cols=connection.getMetaData().getColumns(connection.getCatalog(),null,"guide_session","archived")) {
+                while(cols.next())if("archived".equalsIgnoreCase(cols.getString("COLUMN_NAME")))found=true;
+            }
+            if(!found)try(java.sql.Statement statement=connection.createStatement()) {
+                statement.execute("ALTER TABLE guide_session ADD COLUMN archived INT NOT NULL DEFAULT 0");
+            }
+        } catch(java.sql.SQLException e) {throw new IllegalStateException("需求归档字段迁移失败",e);}
         // 对已经初始化的本机库做增量迁移，保留旧付款记录。
         try (java.sql.Connection connection = dataSource.getConnection()) {
             boolean found = false;

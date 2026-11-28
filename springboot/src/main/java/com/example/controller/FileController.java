@@ -68,9 +68,16 @@ public class FileController {
         OutputStream os;
         try {
             if (StrUtil.isNotEmpty(flag)) {
-                response.addHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(flag, "UTF-8"));
-                response.setContentType("application/octet-stream");
-                byte[] bytes = FileUtil.readBytes(filePath + flag);
+                java.nio.file.Path root=java.nio.file.Paths.get(filePath).toAbsolutePath().normalize();
+                java.nio.file.Path file=root.resolve(flag).normalize();
+                if(!file.startsWith(root)||!java.nio.file.Files.isRegularFile(file)){response.sendError(404);return;}
+                String extension=flag.substring(flag.lastIndexOf('.')+1).toLowerCase(java.util.Locale.ROOT);
+                java.util.Map<String,String> types=new java.util.HashMap<>();
+                types.put("jpg","image/jpeg");types.put("jpeg","image/jpeg");types.put("png","image/png");types.put("gif","image/gif");types.put("webp","image/webp");types.put("svg","image/svg+xml");
+                String type=types.getOrDefault(extension,"application/octet-stream");
+                response.addHeader("Content-Disposition",(types.containsKey(extension)?"inline":"attachment")+";filename="+URLEncoder.encode(flag,"UTF-8"));
+                response.setContentType(type);
+                byte[] bytes = java.nio.file.Files.readAllBytes(file);
                 os = response.getOutputStream();
                 os.write(bytes);
                 os.flush();

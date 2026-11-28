@@ -22,6 +22,7 @@ public class CategoryService {
      */
     public void add(Category category) {
         com.example.guide.Access.admin();
+        validate(category);
         categoryMapper.insert(category);
     }
 
@@ -48,6 +49,7 @@ public class CategoryService {
      */
     public void updateById(Category category) {
         com.example.guide.Access.admin();
+        validate(category);
         categoryMapper.updateById(category);
     }
 
@@ -56,6 +58,15 @@ public class CategoryService {
      */
     public Category selectById(Integer id) {
         return categoryMapper.selectById(id);
+    }
+    private void validate(Category category) {
+        String name=category.getName()==null?"":category.getName().trim();
+        if(name.isEmpty()||name.length()>80)throw new com.example.exception.CustomException("400","请填写商品大类名称");
+        String broad=com.example.guide.CategoryCatalog.normalize(name);
+        if(!broad.equals(name))throw new com.example.exception.CustomException("400",name+"应归入“"+broad+"”，分类请使用大类名称");
+        category.setName(name);
+        for(Category existing:categoryMapper.selectAll(null))if(name.equals(existing.getName())&&!java.util.Objects.equals(existing.getId(),category.getId()))
+            throw new com.example.exception.CustomException("409","该分类已存在");
     }
 
     /**

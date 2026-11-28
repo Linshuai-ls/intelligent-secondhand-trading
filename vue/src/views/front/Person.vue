@@ -7,13 +7,12 @@
       <el-form :model="user" label-width="80px" style="padding-right: 20px">
         <div style="margin: 15px; text-align: center">
           <el-upload
-              class="avatar-uploader"
-              :action="$baseUrl + '/files/upload'"
-              :show-file-list="false"
-              :on-success="handleAvatarSuccess"
+            class="avatar-uploader"
+            :action="$baseUrl + '/files/upload'"
+            :show-file-list="false"
+            :on-success="handleAvatarSuccess"
           >
-            <img v-if="user.avatar" :src="user.avatar" class="avatar" />
-            <i v-else class="el-icon-plus avatar-uploader-icon"></i>
+            <UserAvatar :src="user.avatar" :name="user.name" :size="110" />
           </el-upload>
         </div>
         <el-form-item label="用户名" prop="username">
@@ -33,7 +32,13 @@
         </div>
       </el-form>
     </el-card>
-    <el-dialog title="修改密码" :visible.sync="dialogVisible" width="30%" :close-on-click-modal="false" destroy-on-close>
+    <el-dialog
+      title="修改密码"
+      :visible.sync="dialogVisible"
+      width="30%"
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
       <el-form :model="user" label-width="80px" style="padding-right: 20px" :rules="rules" ref="formRef">
         <el-form-item label="原始密码" prop="password">
           <el-input show-password v-model="user.password" placeholder="原始密码"></el-input>
@@ -54,7 +59,9 @@
 </template>
 
 <script>
+import UserAvatar from '@/components/market/UserAvatar'
 export default {
+  components: { UserAvatar },
   data() {
     const validatePassword = (rule, value, callback) => {
       if (value === '') {
@@ -70,25 +77,17 @@ export default {
       dialogVisible: false,
 
       rules: {
-        password: [
-          { required: true, message: '请输入原始密码', trigger: 'blur' },
-        ],
-        newPassword: [
-          { required: true, message: '请输入新密码', trigger: 'blur' },
-        ],
-        confirmPassword: [
-          { validator: validatePassword, required: true, trigger: 'blur' },
-        ],
-      }
+        password: [{ required: true, message: '请输入原始密码', trigger: 'blur' }],
+        newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }],
+        confirmPassword: [{ validator: validatePassword, required: true, trigger: 'blur' }],
+      },
     }
   },
-  created() {
-
-  },
+  created() {},
   methods: {
     update() {
       // 保存当前的用户信息到数据库
-      this.$request.put('/user/update', this.user).then(res => {
+      this.$request.put('/user/update', this.user).then((res) => {
         if (res.code === '200') {
           // 成功更新
           this.$message.success('保存成功')
@@ -113,7 +112,7 @@ export default {
     save() {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
-          this.$request.put('/updatePassword', this.user).then(res => {
+          this.$request.put('/updatePassword', this.user).then((res) => {
             if (res.code === '200') {
               // 成功更新
               this.$message.success('修改密码成功')
@@ -124,8 +123,8 @@ export default {
           })
         }
       })
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -144,7 +143,7 @@ export default {
   border-radius: 50%;
 }
 /deep/.avatar-uploader .el-upload:hover {
-  border-color: #409EFF;
+  border-color: #409eff;
 }
 .avatar-uploader-icon {
   font-size: 28px;

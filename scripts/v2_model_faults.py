@@ -37,8 +37,8 @@ try:
    time.sleep(1)
  sid=request('POST','/guide/sessions',{'text':'模型故障注入'})['id'];request('POST','/guide/sessions/'+sid+'/confirm',{'version':0,'demand':{'maxPrice':100,'criteria':[]}})
  for name in ['invalid','field','timeout']:
-  mode[0]=name;start=time.perf_counter();request('POST','/guide/sessions/'+sid+'/draft',{'text':'预算100元'},'502');state=request('GET','/guide/sessions/'+sid);assert state['version']==1 and state['demand']['maxPrice']==100
-  results.append({'fault':name,'passed':True,'elapsed_ms':round((time.perf_counter()-start)*1000,2),'confirmed_demand_preserved':True});print('FAULT',name,'通过',flush=True)
+  mode[0]=name;start=time.perf_counter();request('POST','/guide/sessions/'+sid+'/draft',{'text':'预算100元'},'502');state=request('GET','/guide/sessions/'+sid);assert state['version']==1 and state['demand']['maxPrice']==100;assert state['modelBudget']['DRAFT']['used']==0
+  results.append({'fault':name,'passed':True,'elapsed_ms':round((time.perf_counter()-start)*1000,2),'confirmed_demand_preserved':True,'session_quota_preserved':True});print('FAULT',name,'通过',flush=True)
  mode[0]='valid';draft=request('POST','/guide/sessions/'+sid+'/draft',{'text':'预算100元'});assert draft['draft']['maxPrice']==100;results.append({'fault':'恢复后重试','passed':True})
  (t.data/'测试运行/模型故障注入结果.json').write_text(json.dumps({'results':results,'real_provider_called':False},ensure_ascii=False,indent=2),encoding='utf-8')
 except Exception as e:

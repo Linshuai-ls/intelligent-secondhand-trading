@@ -4,6 +4,7 @@
       <el-image class="product-photo" :src="product.img || product.goodsImg" fit="cover" lazy>
         <div slot="error" class="photo-empty"><i class="el-icon-picture-outline" /></div>
       </el-image>
+      <div v-else class="product-photo photo-empty"><i class="el-icon-picture-outline" /></div>
       <div class="product-copy">
         <span v-if="product.category" class="product-category">{{ product.category }}</span>
         <h3>{{ product.name || product.goodsName }}</h3>

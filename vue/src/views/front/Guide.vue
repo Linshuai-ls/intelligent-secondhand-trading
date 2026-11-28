@@ -5,7 +5,7 @@
       <el-button @click="$router.push('/front/supplements')">我的信息询问</el-button>
     </header>
     <div class="session-bar">
-      <el-select v-model="sessionId" placeholder="历史选购需求" @change="openSession"
+      <el-select v-model="sessionId" placeholder="选择历史需求" @change="openSession"
         ><el-option v-for="s in sessions" :key="s.id" :value="s.id" :label="s.title" /></el-select
       ><el-button @click="createSession">新建需求</el-button
       ><el-button v-if="sessionId" @click="showHistory">推荐记录</el-button>
@@ -17,12 +17,13 @@
       :closable="false"
       show-icon
     />
-    <div v-if="sessionId" class="guide-layout">
+    <div class="guide-layout">
       <section class="panel conversation">
         <div class="results-heading">
           <h3>说说你的需求</h3>
           <small v-if="modelBudget.DRAFT" class="hint">剩余 {{ modelBudget.DRAFT.remaining }} 次</small>
         </div>
+        <el-alert v-if="draftError" class="draft-error" :title="draftError" type="error" :closable="false" />
         <div class="messages">
           <div v-if="!messages.length" class="empty-copy">
             <i class="el-icon-chat-line-round" />
@@ -203,20 +204,30 @@
         ><el-button type="primary" :loading="sending" @click="sendQuestion">确认发送</el-button></span
       ></el-dialog
     >
-    <el-dialog title="推荐记录" :visible.sync="historyVisible" width="min(760px,94vw)"
-      ><el-empty v-if="!history.length" description="暂无记录" /><el-collapse
-        ><el-collapse-item
-          v-for="h in history"
-          :key="h.id"
-          :title="h.created_at + ' · 需求版本 ' + h.demand_version"
-          :name="h.id"
-          ><ul>
+    <el-dialog title="推荐记录" :visible.sync="historyVisible" width="min(800px,94vw)"
+      ><el-empty v-if="!history.length" description="暂无记录" />
+      <section v-for="h in history" :key="h.id" class="history-record">
+        <header>
+          <strong>{{ historyTitle(h) }}</strong
+          ><small>{{ h.created_at }} · {{ h.result.candidates.length }} 件商品</small>
+        </header>
+        <div v-if="!h.result.candidates.length" class="hint">当时没有符合条件的商品</div>
+        <div class="history-products">
+          <ProductCard v-for="c in h.result.candidates" :key="c.product.id" :product="c.product" compact
+            ><RecommendationEvidence :reasons="c.reasons" />
+            <p v-if="c.missingFields.length" class="hint">
+              当时待确认：{{ c.missingFields.map((f) => fields[f] || f).join('、') }}
+            </p></ProductCard
+          >
+        </div>
+        <details v-if="h.changes.length">
+          <summary>查看变化</summary>
+          <ul>
             <li v-for="(change, i) in h.changes" :key="i">{{ change }}</li>
           </ul>
-          <div v-for="c in h.result.candidates" :key="c.product.id" class="history-item">
-            <div>{{ c.product.name }} · ¥{{ c.product.price }}</div>
-            <RecommendationEvidence :reasons="c.reasons" /></div></el-collapse-item></el-collapse
-    ></el-dialog>
+        </details>
+      </section></el-dialog
+    >
   </main>
 </template>
 <script>
@@ -229,6 +240,8 @@ export default {
   components: { ProductCard, RecommendationEvidence },
   data: () => ({
     conditionsVisible: false,
+    draftError: '',
+    creatingSession: null,
     confirmedDemand: null,
     examples: ['预算100元，找一本无缺页的教材', '预算2000元，想买未维修的手机'],
     modelBudget: {},
@@ -313,10 +326,10 @@ export default {
       this.modelAvailable = config.modelAvailable
       this.categories = categories
       this.sessions = sessions
-      if (sessions.length || this.$route.query.session) {
-        this.sessionId = this.$route.query.session || sessions[0].id
+      if (this.$route.query.session) {
+        this.sessionId = this.$route.query.session
         await this.openSession()
-      } else await this.createSession()
+      }
       this.timer = setInterval(() => {
         if (this.version && !document.hidden && !this.confirming) this.checkUpdates()
       }, 20000)
@@ -328,6 +341,13 @@ export default {
     clearInterval(this.timer)
   },
   methods: {
+    historyTitle(h) {
+      const d = h.result.demand || {}
+      return (
+        [d.keyword || d.category, d.maxPrice ? '预算 ¥' + d.maxPrice : ''].filter(Boolean).join(' · ') ||
+        '本次推荐'
+      )
+    },
     async api(method, url, data) {
       const r = await this.$request({ method, url, data })
       if (r.code !== '200') throw new Error(r.msg)
@@ -336,16 +356,36 @@ export default {
     error(e) {
       this.$message.error(e.message || '请求失败，请重试')
     },
-    async createSession() {
+    createSession() {
+      this.sessionId = ''
+      this.version = 0
+      this.demand = emptyDemand()
+      this.confirmedDemand = null
+      this.messages = []
+      this.candidates = []
+      this.changes = []
+      this.suggestions = []
+      this.total = 0
+      this.checkedAt = ''
+      this.text = ''
+      this.draftReply = ''
+      this.draftError = ''
+      this.modelBudget = {}
+      this.pendingUpdate = false
+      this.history = []
+      this.historyVisible = false
+    },
+    async ensureSession() {
+      if (this.sessionId) return this.sessionId
+      if (!this.creatingSession)
+        this.creatingSession = this.api('post', '/guide/sessions', { text: '新的选购需求' })
       try {
-        const s = await this.api('post', '/guide/sessions', {
-          text: '选购需求 ' + new Date().toLocaleString(),
-        })
-        this.sessions = await this.api('get', '/guide/sessions')
+        const s = await this.creatingSession
         this.sessionId = s.id
-        await this.openSession()
-      } catch (e) {
-        this.error(e)
+        this.modelBudget = s.modelBudget || {}
+        return s.id
+      } finally {
+        this.creatingSession = null
       }
     },
     async openSession() {
@@ -360,6 +400,7 @@ export default {
         if (this.demand.maxPrice == null) this.demand.maxPrice = undefined
         this.messages = s.messages
         this.draftReply = ''
+        this.draftError = ''
         this.text = ''
         this.candidates = []
         this.changes = []
@@ -399,9 +440,11 @@ export default {
       })
     },
     async makeDraft() {
+      if (this.drafting || this.confirming) return
+      this.draftError = ''
       this.drafting = true
       try {
-        const id = this.sessionId
+        const id = await this.ensureSession()
         const r = await this.api('post', `/guide/sessions/${id}/draft`, { text: this.text })
         if (id !== this.sessionId) return
         this.demand = r.draft
@@ -409,10 +452,14 @@ export default {
         this.draftReply = r.reply
         this.conditionsVisible = true
       } catch (e) {
-        this.error(e)
+        this.draftError =
+          (e.response && e.response.data && e.response.data.msg) ||
+          (e.code === 'ECONNABORTED' ? '整理超时，请重试或手动编辑条件' : e.message || '整理失败，请重试')
+        this.error(new Error(this.draftError))
       } finally {
         this.drafting = false
         try {
+          if (!this.sessionId) return
           const s = await this.api('get', `/guide/sessions/${this.sessionId}`)
           this.modelBudget = s.modelBudget || {}
         } catch (e) {
@@ -433,7 +480,7 @@ export default {
     async confirm() {
       this.confirming = true
       try {
-        const id = this.sessionId
+        const id = await this.ensureSession()
         const r = await this.api('post', `/guide/sessions/${id}/confirm`, {
           version: this.version,
           demand: this.demand,
@@ -445,6 +492,7 @@ export default {
         this.conditionsVisible = false
         this.applyResult(r)
         this.messages = (await this.api('get', `/guide/sessions/${id}`)).messages
+        this.sessions = await this.api('get', '/guide/sessions')
         this.text = ''
         this.draftReply = ''
         this.$message.success('已更新商品结果')
@@ -804,5 +852,36 @@ export default {
   .candidate-grid {
     grid-template-columns: 1fr;
   }
+}
+.history-record {
+  padding: 16px 0;
+  border-bottom: 1px solid #e4ebe1;
+}
+.history-record header {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.history-record small {
+  color: #87927e;
+  font-size: 12px;
+}
+.history-products {
+  display: grid;
+  gap: 14px;
+}
+.history-record details {
+  font-size: 12px;
+  color: #74876b;
+  margin-top: 14px;
+}
+.history-record li {
+  line-height: 1.8;
+}
+.draft-error {
+  margin-top: 14px;
 }
 </style>

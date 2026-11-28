@@ -23,7 +23,7 @@
           <p class="detail-stats">{{ goods.readCount || 0 }} 次浏览 · {{ goods.collectCount || 0 }} 人收藏</p>
           <div class="detail-price">¥{{ Number(goods.price).toFixed(2) }}</div>
           <div class="seller-line">
-            <el-avatar :size="36">{{ (goods.userName || '卖家').slice(0, 1) }}</el-avatar>
+            <UserAvatar :size="36" :name="goods.userName" />
             <div>
               {{ goods.userName }}<small>{{ goods.address || '未填写发货地' }}</small>
             </div>
@@ -87,14 +87,12 @@
   </main>
 </template>
 <script>
+import UserAvatar from '@/components/market/UserAvatar'
 import Comment from '@/components/Comment'
 import GoodsFacts from '@/components/GoodsFacts'
 export default {
   name: 'GoodsDetail',
-  components: {
-    Comment,
-    GoodsFacts,
-  },
+  components: { UserAvatar, Comment, GoodsFacts },
   data() {
     return {
       user: JSON.parse(localStorage.getItem('xm-user') || '{}'),

@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS goods_fact_history (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS guide_session (
  id VARCHAR(36) NOT NULL PRIMARY KEY, buyer_id INT NOT NULL, title VARCHAR(120) NOT NULL,
- demand LONGTEXT NOT NULL, version INT NOT NULL DEFAULT 0, created_at VARCHAR(32) NOT NULL,
+ demand LONGTEXT NOT NULL, version INT NOT NULL DEFAULT 0, archived INT NOT NULL DEFAULT 0, created_at VARCHAR(32) NOT NULL,
  updated_at VARCHAR(32) NOT NULL, KEY idx_guide_buyer(buyer_id,updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS guide_demand_history (

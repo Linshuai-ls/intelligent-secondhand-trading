@@ -50,7 +50,7 @@ async function capture(page, name) {
     .waitFor({ state: 'hidden', timeout: 8000 })
     .catch(() => {})
   await page.waitForLoadState('networkidle')
-  for (const el of await page.locator('.product-photo').all()) {
+  for (const el of await page.locator('.product-photo.el-image:visible').all()) {
     await el.scrollIntoViewIfNeeded()
     await el
       .locator('img')
@@ -130,7 +130,7 @@ async function capture(page, name) {
       p = await bc.newPage(),
       sp = await sc.newPage()
     for (const page of [p, sp]) page.on('pageerror', (e) => errors.push(e.message))
-    await p.goto('http://127.0.0.1:8082/front/guide')
+    await p.goto('http://127.0.0.1:8082/front/guide?session=' + session.id)
     await p.getByRole('button', { name: '编辑选购条件', exact: true }).click()
     await p.getByRole('button', { name: '确认条件并查询商品' }).waitFor()
     await p.locator('.conditions input').nth(0).fill(title)
@@ -164,7 +164,7 @@ async function capture(page, name) {
     await p.waitForFunction(() => !document.querySelector('.candidate .missing'))
     checks.push({ name: '买家询问、卖家补充、推荐更新', passed: true })
     await p.getByRole('button', { name: '推荐记录', exact: true }).click()
-    await p.locator('.el-collapse-item').first().waitFor()
+    await p.locator('.history-record .product-card').first().waitFor()
     checks.push({ name: '推荐依据历史记录', passed: true })
     await p.locator('.el-dialog:visible .el-dialog__headerbtn').click()
     await p.locator('.el-dialog__wrapper:visible').waitFor({ state: 'hidden' })
