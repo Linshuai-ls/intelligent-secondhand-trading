@@ -19,6 +19,7 @@ import java.util.Objects;
  **/
 @Service
 public class AddressService {
+    @Resource private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Resource
     private AddressMapper addressMapper;
@@ -26,25 +27,34 @@ public class AddressService {
     /**
      * 新增
      */
+    @org.springframework.transaction.annotation.Transactional
     public void add(Address address) {
         Access.userId(); address.setId(null);
         validate(address);
         Account currentUser = TokenUtils.getCurrentUser();
         address.setUserId(currentUser.getId());
+        lock(currentUser.getId());
+        boolean first=db.queryForObject("select count(*) from address where user_id=?",Integer.class,currentUser.getId())==0;
+        address.setIsDefault(first || Integer.valueOf(1).equals(address.getIsDefault())?1:0);
+        if(address.getIsDefault()==1)db.update("update address set is_default=0 where user_id=?",currentUser.getId());
         addressMapper.insert(address);
     }
 
     /**
      * 删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteById(Integer id) {
-        selectById(id);
+        Address original=selectById(id);
+        Access.userId();lock(original.getUserId());
         addressMapper.deleteById(id);
+        if(Integer.valueOf(1).equals(original.getIsDefault()))db.update("update address set is_default=1 where id=(select x.id from (select min(id) id from address where user_id=?) x)",original.getUserId());
     }
 
     /**
      * 批量删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
             deleteById(id);
@@ -54,8 +64,12 @@ public class AddressService {
     /**
      * 修改
      */
+    @org.springframework.transaction.annotation.Transactional
     public void updateById(Address address) {
-        selectById(address.getId());
+        Address original=selectById(address.getId());
+        Access.userId();lock(original.getUserId());
+        if(Integer.valueOf(1).equals(address.getIsDefault()))db.update("update address set is_default=0 where user_id=?",original.getUserId());
+        else address.setIsDefault(original.getIsDefault());
         validate(address);
         address.setUserId(null);
         addressMapper.updateById(address);
@@ -94,6 +108,10 @@ public class AddressService {
         List<Address> list = addressMapper.selectAll(address);
         return PageInfo.of(list);
     }
+
+    private void lock(int userId){db.queryForObject("select id from user where id=? for update",Integer.class,userId);}
+    @org.springframework.transaction.annotation.Transactional
+    public void setDefault(int id){Address a=selectById(id);Access.userId();lock(a.getUserId());db.update("update address set is_default=0 where user_id=?",a.getUserId());db.update("update address set is_default=1 where id=?",id);}
 
     private void validate(Address a){
         if(a.getName()==null||a.getName().trim().isEmpty()||a.getName().length()>50)throw new CustomException("400","请填写1至50字收货人姓名");

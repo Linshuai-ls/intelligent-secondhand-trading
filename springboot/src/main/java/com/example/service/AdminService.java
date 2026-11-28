@@ -22,6 +22,7 @@ import java.util.List;
  **/
 @Service
 public class AdminService {
+    @Resource private com.example.admin.RoleAccess roleAccess;
     @Resource private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Resource
@@ -50,12 +51,16 @@ public class AdminService {
     /**
      * 删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteById(Integer id) {
         com.example.guide.Access.admin();
+        if(db.queryForObject("select count(*) from app_account_role ar join app_role r on r.id=ar.role_id where ar.account_type='ADMIN' and ar.account_id=? and r.code='SUPER_ADMIN'",Integer.class,id)>0)throw new CustomException("409","请先转移系统管理员角色，再删除账号");
         if(java.util.Objects.equals(id,com.example.guide.Access.account().getId()))throw new CustomException("409","不能删除当前登录管理员");
         if(db.queryForObject("select count(*) from admin",Integer.class)<=1)throw new CustomException("409","至少保留一名管理员");
 
         adminMapper.deleteById(id);
+        db.update("delete from app_account_role where account_type='ADMIN' and account_id=?",id);
+        db.update("delete from app_account_status where account_type='ADMIN' and account_id=?",id);
     }
 
     /**
@@ -72,6 +77,10 @@ public class AdminService {
      * 修改
      */
     public void updateById(Admin admin) {
+        com.example.entity.Account current=com.example.guide.Access.account();
+        if(!java.util.Objects.equals(current.getId(),admin.getId()))roleAccess.require("security");
+        else {admin.setUsername(null);admin.setRole(null);admin.setPassword(null);}
+        admin.setRole(null);
         adminMapper.updateById(admin);
     }
 
@@ -109,6 +118,7 @@ public class AdminService {
         if (!account.getPassword().equals(dbAdmin.getPassword())) {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
+        roleAccess.enabled(dbAdmin);
         // 生成token
         String tokenData = dbAdmin.getId() + "-" + RoleEnum.ADMIN.name();
         String token = TokenUtils.createToken(tokenData, dbAdmin.getPassword());

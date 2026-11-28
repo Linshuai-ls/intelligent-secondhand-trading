@@ -1,5 +1,6 @@
 server:
-  port: 9090
+  port: ${SERVER_PORT:9090}
+  forward-headers-strategy: framework
 
 # 数据库配置
 spring:
@@ -18,15 +19,15 @@ spring:
       encoding: UTF-8
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
+      max-file-size: 10MB
+      max-request-size: 12MB
 
 # 配置mybatis实体和xml映射
 mybatis:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: com.example.entity
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
     map-underscore-to-camel-case: true
 
 # 分页
@@ -55,3 +56,8 @@ guide:
     call-timeout-ms: 35000
 
 ip: localhost
+
+# Public API origin (include /api when reverse-proxied); files persist outside build output.
+app:
+  public-base-url: ${PUBLIC_API_URL:}
+  upload-dir: ${UPLOAD_DIR:files}

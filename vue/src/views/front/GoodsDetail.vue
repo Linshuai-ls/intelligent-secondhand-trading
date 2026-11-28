@@ -167,6 +167,8 @@ export default {
         .get('/address/selectAll')
         .then((res) => {
           this.addressList = res.data || []
+          const selected = this.addressList.find((a) => a.isDefault === 1)
+          if (!this.form.addressId && selected) this.$set(this.form, 'addressId', selected.id)
         })
         .catch(() => this.$message.error('地址加载失败'))
     },

@@ -46,6 +46,7 @@ public class WebController {
         }*/else if (RoleEnum.USER.name().equals(account.getRole())) {
             account = userService.login(account);
         }
+        if(!RoleEnum.ADMIN.name().equals(account.getRole())&&!RoleEnum.USER.name().equals(account.getRole()))return Result.error("400","登录身份无效");
         return Result.success(account);
     }
 

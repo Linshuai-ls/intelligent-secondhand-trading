@@ -19,7 +19,11 @@
             ><span>{{ row.phone }}</span>
           </div>
           <p>{{ row.address }}</p>
+          <el-tag v-if="row.isDefault === 1" size="small" effect="plain">默认地址</el-tag>
           <footer>
+            <el-button v-if="row.isDefault !== 1" type="text" :disabled="saving" @click="setDefault(row)"
+              >设为默认</el-button
+            >
             <el-button type="text" @click="edit(row)">编辑</el-button
             ><el-button type="text" :disabled="deleting" @click="remove([row.id])">删除</el-button>
           </footer>
@@ -84,6 +88,20 @@ export default {
     this.load(1)
   },
   methods: {
+    async setDefault(row) {
+      if (this.saving) return
+      this.saving = true
+      try {
+        const r = await this.$request.put(`/address/${row.id}/default`)
+        if (r.code !== '200') throw new Error(r.msg)
+        this.$message.success('默认地址已更新')
+        await this.load()
+      } catch (e) {
+        this.$message.error(e.message)
+      } finally {
+        this.saving = false
+      }
+    },
     edit(row) {
       this.form = row
         ? { id: row.id, name: row.name, phone: row.phone, address: row.address }
@@ -169,6 +187,9 @@ export default {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+.address-card > .el-tag {
+  align-self: flex-start;
 }
 .address-card-top {
   display: flex;

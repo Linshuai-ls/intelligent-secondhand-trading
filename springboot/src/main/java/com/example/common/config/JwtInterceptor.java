@@ -31,6 +31,7 @@ public class JwtInterceptor implements HandlerInterceptor {
 
     @Resource
     private AdminService adminService;
+    @Resource private com.example.admin.RoleAccess roleAccess;
    /* @Resource
     private BusinessService businessService;*/
     @Resource
@@ -38,6 +39,7 @@ public class JwtInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if("GET".equals(request.getMethod()) && request.getServletPath().startsWith("/files/"))return true;
         // 1. 从http请求的header中获取token
         String token = request.getHeader(Constants.TOKEN);
         if (ObjectUtil.isEmpty(token)) {
@@ -84,6 +86,7 @@ public class JwtInterceptor implements HandlerInterceptor {
                     && !path.contains("/select"))
                 || (path.startsWith("/user/") && !path.equals("/user/update") && !path.startsWith("/user/selectById/"));
         if (adminPath && !RoleEnum.ADMIN.name().equals(account.getRole())) throw new CustomException("403", "仅管理员可以操作");
+        roleAccess.check(account, path);
         return true;
     }
 }

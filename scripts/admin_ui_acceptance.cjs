@@ -69,11 +69,7 @@ fs.mkdirSync(out, { recursive: true })
     }
     current = 'goods-detail'
     await p.goto('http://localhost:8080/goods')
-    await p
-      .locator('.title-button')
-      .filter({ hasText: /Kosdeg/i })
-      .first()
-      .click()
+    await p.locator('.title-button').first().click()
     await p.getByText('审核记录', { exact: true }).waitFor()
     await p.waitForLoadState('networkidle')
     assert(await p.getByText('商品属性', { exact: true }).count())
@@ -102,8 +98,17 @@ fs.mkdirSync(out, { recursive: true })
       await p.screenshot({ path: path.join(out, current + '.png'), fullPage: true })
       checks.push(current)
     }
-    current='admin-front-view';await p.goto('http://localhost:8080/front/home');await p.waitForLoadState('networkidle');assert.equal(await p.getByRole('button',{name:'发布',exact:true}).count(),0);assert.equal(await p.locator('.site-nav').getByText('智能导购',{exact:true}).count(),0);checks.push('管理员前台浏览不展示买卖操作');
-    current='admin-private-route';await p.goto('http://localhost:8080/front/guide');await p.waitForURL('**/home');assert(await p.locator('.admin-page-heading').count());checks.push('管理员进入用户专属页面返回控制台');
+    current = 'admin-front-view'
+    await p.goto('http://localhost:8080/front/home')
+    await p.waitForLoadState('networkidle')
+    assert.equal(await p.getByRole('button', { name: '发布', exact: true }).count(), 0)
+    assert.equal(await p.locator('.site-nav').getByText('智能导购', { exact: true }).count(), 0)
+    checks.push('管理员前台浏览不展示买卖操作')
+    current = 'admin-private-route'
+    await p.goto('http://localhost:8080/front/guide')
+    await p.waitForURL('**/home')
+    assert(await p.locator('.admin-page-heading').count())
+    checks.push('管理员进入用户专属页面返回控制台')
   } catch (e) {
     errors.push(current + ': ' + e.stack)
   } finally {

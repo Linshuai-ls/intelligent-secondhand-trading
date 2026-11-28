@@ -1,0 +1,7 @@
+# Keep signed/checksummed public data byte-identical on Windows and Linux.
+data/*.json text eol=lf
+data/*.sql text eol=lf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary

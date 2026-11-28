@@ -10,10 +10,10 @@
         :default-openeds="['trade', 'content', 'users', 'system']"
         :collapse="collapsed"
       >
-        <el-menu-item index="/home"
+        <el-menu-item v-if="can('/home')" index="/home"
           ><i class="el-icon-data-board" /><span slot="title">工作台</span></el-menu-item
         >
-        <el-submenu v-for="group in groups" :key="group.key" :index="group.key"
+        <el-submenu v-for="group in visibleGroups" :key="group.key" :index="group.key"
           ><template slot="title"
             ><i :class="group.icon" /><span>{{ group.name }}</span></template
           ><el-menu-item v-for="item in group.items" :key="item.path" :index="item.path">{{
@@ -68,11 +68,13 @@
 </template>
 <script>
 import UserAvatar from '@/components/market/UserAvatar'
+import { allowed } from '@/utils/adminAccess'
 export default {
   components: { UserAvatar },
   data: () => ({
     collapsed: window.innerWidth < 960,
     revision: 0,
+    permissions: [],
     user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
     groups: [
       {
@@ -106,6 +108,7 @@ export default {
           { path: '/user', name: '用户资料' },
           { path: '/address', name: '收货地址' },
           { path: '/admin', name: '管理员' },
+          { path: '/roles', name: '角色与权限' },
         ],
       },
       {
@@ -120,7 +123,17 @@ export default {
       },
     ],
   }),
+  created() {
+    this.$request.get('/admin/access/me').then((r) => {
+      if (r.code === '200') this.permissions = r.data.permissions
+    })
+  },
   computed: {
+    visibleGroups() {
+      return this.groups
+        .map((g) => ({ ...g, items: g.items.filter((i) => this.can(i.path)) }))
+        .filter((g) => g.items.length)
+    },
     currentGroup() {
       return (
         this.groups.find((g) => g.items.some((i) => i.path === this.$route.path)) || { name: '平台概览' }
@@ -133,6 +146,9 @@ export default {
     },
   },
   methods: {
+    can(path) {
+      return allowed(path, this.permissions)
+    },
     updateUser() {
       this.user = JSON.parse(localStorage.getItem('xm-user') || '{}')
     },

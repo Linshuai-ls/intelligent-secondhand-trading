@@ -22,6 +22,7 @@ import java.util.List;
  **/
 @Service
 public class UserService {
+    @Resource private com.example.admin.RoleAccess roleAccess;
     @Resource private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Resource
@@ -35,6 +36,7 @@ public class UserService {
     /**
      * 新增
      */
+    @org.springframework.transaction.annotation.Transactional
     public void add(User user) {
         user.setId(null);
         if(user.getUsername()==null||user.getUsername().trim().isEmpty())throw new CustomException("400","请填写登录账号");
@@ -58,11 +60,13 @@ public class UserService {
         }
         user.setRole(RoleEnum.USER.name());
         userMapper.insert(user);
+        db.update("insert into app_account_role(account_type,account_id,role_id) select 'USER',?,id from app_role where code='MEMBER'",user.getId());
     }
 
     /**
      * 删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteById(Integer id) {
         com.example.guide.Access.admin();
         for(String sql:java.util.Arrays.asList("select count(*) from goods where user_id=?","select count(*) from orders where user_id=? or sale_id=?","select count(*) from posts where user_id=?","select count(*) from help where user_id=?","select count(*) from guide_session where buyer_id=?","select count(*) from chat_info where user_id=? or chat_user_id=?","select count(*) from feedback where user_id=?")) {
@@ -71,6 +75,8 @@ public class UserService {
         }
 
         userMapper.deleteById(id);
+        db.update("delete from app_account_role where account_type='USER' and account_id=?",id);
+        db.update("delete from app_account_status where account_type='USER' and account_id=?",id);
     }
 
     /**
@@ -92,6 +98,7 @@ public class UserService {
             if (!java.util.Objects.equals(user.getId(), current.getId())) com.example.guide.Access.denied();
             user.setUsername(null); user.setPassword(null); user.setRole(null);
         }
+        user.setRole(null); // 身份不通过资料编辑修改，管理权限统一由角色分配维护。
         userMapper.updateById(user);
     }
 
@@ -129,6 +136,7 @@ public class UserService {
         if (!account.getPassword().equals(dbUser.getPassword())) {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
+        roleAccess.enabled(dbUser);
         // 生成token
         String tokenData = dbUser.getId() + "-" + RoleEnum.USER.name();
         String token = TokenUtils.createToken(tokenData, dbUser.getPassword());

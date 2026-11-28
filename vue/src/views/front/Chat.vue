@@ -235,7 +235,7 @@ export default {
         console.log('您的浏览器不支持WebSocket')
       } else {
         console.log('您的浏览器支持WebSocket')
-        const base = new URL(this.$baseUrl || window.location.origin)
+        const base = new URL(this.$baseUrl || window.location.origin, window.location.origin)
         let socketUrl =
           (base.protocol === 'https:' ? 'wss://' : 'ws://') +
           base.host +

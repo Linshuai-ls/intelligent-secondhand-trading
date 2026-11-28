@@ -1,0 +1,1150 @@
+{
+  "sources": [
+    "https://github.com/amazon-science/esci-data",
+    "https://huggingface.co/datasets/crossingminds/shopping-queries-image-dataset"
+  ],
+  "note": "Source identifiers and photo URLs are retained. Original images retain their respective rights. Synthetic CNY prices, used conditions and interactions were added for this project. No original personal uploads, private credentials or model keys are included.",
+  "assets": [
+    {
+      "file": "c63c10de97dd72b376b380db.jpg",
+      "sha256": "c63c10de97dd72b376b380db32f5bf53afde25dddce412511712fa42a024b8f9",
+      "source_id": "B07FT8ZBMR",
+      "source_url": "https://m.media-amazon.com/images/I/61UnJsvqtGL._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "c75b11a2ea6ae849a61864a2.jpg",
+      "sha256": "c75b11a2ea6ae849a61864a2567adea40ab9dbba894a60ce0a1ffd341f2ef775",
+      "source_id": "B07Q14RQ16",
+      "source_url": "https://m.media-amazon.com/images/I/417e0qHF6oS._AC_SX355_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "a26dd67d038721dbc2daeef4.jpg",
+      "sha256": "a26dd67d038721dbc2daeef4e73d76448e9193e44dc226fa4e65fe81cdf23552",
+      "source_id": "B083Z8JXW6",
+      "source_url": "https://m.media-amazon.com/images/I/71ZsZOtmQ4L._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "c2834f0416e4daa570ac0ccb.jpg",
+      "sha256": "c2834f0416e4daa570ac0ccbfde0b7d62789cc4dd04d607541c358be26a5464e",
+      "source_id": "B08B3X4L95",
+      "source_url": "https://m.media-amazon.com/images/I/51j-c0cQh3L._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "6345c800c711aff28e859885.jpg",
+      "sha256": "6345c800c711aff28e859885a2930fa2c3917478120876aefbd22430494ccf01",
+      "source_id": "B081721LTM",
+      "source_url": "https://m.media-amazon.com/images/I/51fXuiChdJL._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "01b0a737b744343040d63182.jpg",
+      "sha256": "01b0a737b744343040d6318239662fb4eb05b0f089792e866f6f5fe5b11c8e08",
+      "source_id": "B07KP6JFB3",
+      "source_url": "https://m.media-amazon.com/images/I/618livipO5L._AC_SX466_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "26f5aba204e2e831ccb7dae2.jpg",
+      "sha256": "26f5aba204e2e831ccb7dae295987d46193f855b630f2db584fb918056331c53",
+      "source_id": "B07XPH822S",
+      "source_url": "https://m.media-amazon.com/images/I/51GcNDubePL._AC_SX425_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "b07baf566acc3fac5e443d0c.jpg",
+      "sha256": "b07baf566acc3fac5e443d0ceb4964d12dd175421b5a3b0f1c8cc161e7f4a50d",
+      "source_id": "B07YCR3CR6",
+      "source_url": "https://m.media-amazon.com/images/I/51ybB1dlgAL._AC_SX679_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "61cdaefbb4e8716077ad8209.jpg",
+      "sha256": "61cdaefbb4e8716077ad82093cd1af918148299ea5bdd3b4b760779f8d2f538c",
+      "source_id": "B00WAK82XK",
+      "source_url": "https://m.media-amazon.com/images/I/51nJoadBAEL._AC_SX425_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "e7c7cfdf3b1f4dfdae4034c0.jpg",
+      "sha256": "e7c7cfdf3b1f4dfdae4034c065dde575beced9df70a468e60ff871b3e8c57c91",
+      "source_id": "B07BHDMHR1",
+      "source_url": "https://m.media-amazon.com/images/I/61FRUed8mlL._AC_SY445_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "7043057446107693c998513b.jpg",
+      "sha256": "7043057446107693c998513becbc1ce4eca02d15a69584680279150747b24063",
+      "source_id": "0970352549",
+      "source_url": "https://m.media-amazon.com/images/I/81K6L9pUyAL._SY385_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "b405c10c5b87a74e365253f4.jpg",
+      "sha256": "b405c10c5b87a74e365253f4bc5c30697f42746efafeb4ed831491a40c236045",
+      "source_id": "1623367530",
+      "source_url": "https://m.media-amazon.com/images/I/91ORfH9CrzL._SY385_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "c3491471b6952ba61c67c8e6.jpg",
+      "sha256": "c3491471b6952ba61c67c8e69b99c9df8104570eed07be250607d424911d67d6",
+      "source_id": "0829920455",
+      "source_url": "https://m.media-amazon.com/images/I/71BN9-YG1iL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "718d6fd6ced0580721eaa055.jpg",
+      "sha256": "718d6fd6ced0580721eaa055dd40809c16a1f3c404c0ed20bd819808347bdaac",
+      "source_id": "1476756074",
+      "source_url": "https://m.media-amazon.com/images/I/713bhljjCdL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "afaadd93833f4436b94ee75e.jpg",
+      "sha256": "afaadd93833f4436b94ee75e5faa793314bee5175ffad781d03188f372086da7",
+      "source_id": "1982156945",
+      "source_url": "https://m.media-amazon.com/images/I/71CXxL5kXHL._SY385_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "5a5ffa2ac786e2f11ddba67d.jpg",
+      "sha256": "5a5ffa2ac786e2f11ddba67d7469764eff3344ffe802957b8f8f615ac25de92f",
+      "source_id": "B019XKRMM6",
+      "source_url": "https://m.media-amazon.com/images/I/41LFZ++wVcL._AC_SX679_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "692990ec4ff5b63595035fec.jpg",
+      "sha256": "692990ec4ff5b63595035fec653c44f016949e7103be7b64d1ac1689aecff831",
+      "source_id": "B085DH53MT",
+      "source_url": "https://m.media-amazon.com/images/I/7182rirZuJL._AC_SX425_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "6da6ce9c99f72a04ca4385c8.jpg",
+      "sha256": "6da6ce9c99f72a04ca4385c845b01fa9fb108f7dc2ef081af3d2418556c6ed31",
+      "source_id": "B072J8XD3D",
+      "source_url": "https://m.media-amazon.com/images/I/41Roo-0lR6L._AC_SY450_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "44f9e65eca21d1de48f7bdf9.jpg",
+      "sha256": "44f9e65eca21d1de48f7bdf93db2116685ed5300c5c93267b150e7a2b691527a",
+      "source_id": "B081NSBY94",
+      "source_url": "https://m.media-amazon.com/images/I/61wJ24HRpYL._AC_SY450_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "515c57a81ea371f1ac23e6f3.jpg",
+      "sha256": "515c57a81ea371f1ac23e6f3e9b5e8fc07b797deb7259a1d1c3bcb6b1ba53511",
+      "source_id": "B01A3N5ZM6",
+      "source_url": "https://m.media-amazon.com/images/I/9115EpYRSrL._AC_SX679_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "13bda7cd28894e5b55336664.jpg",
+      "sha256": "13bda7cd28894e5b55336664dfddc504ee09b1cb9cfafc6f7a38c0e78c07351a",
+      "source_id": "B078NN17K3",
+      "source_url": "https://m.media-amazon.com/images/I/81VXacdKaVL._AC_SY450_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "5edf526e8d9e28ca05648aa5.jpg",
+      "sha256": "5edf526e8d9e28ca05648aa5bfb92f8ac90d6f0669063e8391e218883e7418c1",
+      "source_id": "B00FRD0PNC",
+      "source_url": "https://m.media-amazon.com/images/I/71R9aqSWN9L._AC_SX679_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "854177f5a805baa313036355.jpg",
+      "sha256": "854177f5a805baa313036355d71561c5b26840ffcb33667e60129af6046a5b92",
+      "source_id": "B00004S576",
+      "source_url": "https://m.media-amazon.com/images/I/61MN5FH-JVL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "5851a29833bf7e96857a0b94.jpg",
+      "sha256": "5851a29833bf7e96857a0b946e10ee0513cab4d1e273615c4fa9888900c372c9",
+      "source_id": "B07DR5QRY8",
+      "source_url": "https://m.media-amazon.com/images/I/81xXh6P2RDL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "8d03b8a019a49bf14e5f5dce.jpg",
+      "sha256": "8d03b8a019a49bf14e5f5dce3785163876724b310524ed3c8d909f050eb48220",
+      "source_id": "B07KN71YLS",
+      "source_url": "https://m.media-amazon.com/images/I/51rD6Y9rc1S._AC_SY450_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "16718a3a22b80a80ccced6c3.jpg",
+      "sha256": "16718a3a22b80a80ccced6c34f8fc21cb61038356cb7e91fa725aabb01dff513",
+      "source_id": "B08QCHXBZJ",
+      "source_url": "https://m.media-amazon.com/images/I/71KH8fGrEPS._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "aaacb847feeb03b33b972f36.jpg",
+      "sha256": "aaacb847feeb03b33b972f36b75dfffacc7b280857ae68a0e715deba6636731d",
+      "source_id": "B08X6XH4R4",
+      "source_url": "https://m.media-amazon.com/images/I/81QwY5hZXvS._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "260bcce3175e73af013be474.jpg",
+      "sha256": "260bcce3175e73af013be4743e04489b3b681e18853bf624d78a9fe814be5488",
+      "source_id": "B08XB9WVJW",
+      "source_url": "https://m.media-amazon.com/images/I/61ZC0zabTtL._AC_SX425_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "62cc74d7249b2379b2ed787f.jpg",
+      "sha256": "62cc74d7249b2379b2ed787f82f73883ff7ab0b792e3fcdb0e56bb57567f7b85",
+      "source_id": "B07DKHFB15",
+      "source_url": "https://m.media-amazon.com/images/I/71CmXgTgUcL._AC_SX355_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "ecfec19b58eec73f1746d47d.jpg",
+      "sha256": "ecfec19b58eec73f1746d47d98030bf179af0f209e1062847e57bfacb1e7952f",
+      "source_id": "B08V4Q7KXJ",
+      "source_url": "https://m.media-amazon.com/images/I/81qmA6AcV2L._AC_SX425_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "d090efcff42af9d850c41bec.jpg",
+      "sha256": "d090efcff42af9d850c41bec2c81fc22849301b3308ed3a31dc04895596313da",
+      "source_id": "B07BPPGDWH",
+      "source_url": "https://m.media-amazon.com/images/I/81B1UO-919L._AC_UX385_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "ceca3043a1fec0985403056a.jpg",
+      "sha256": "ceca3043a1fec0985403056a3e3be740cfd8c46cb0dd0883d826762ca226fb51",
+      "source_id": "B01LYEADSJ",
+      "source_url": "https://m.media-amazon.com/images/I/81lN-xUd8oL._AC_SX425_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "4005d8ddfce91a06d21a229f.jpg",
+      "sha256": "4005d8ddfce91a06d21a229f9da699b1cc5ce00b5b01bab9bb92b98dde551160",
+      "source_id": "B07TXBB49X",
+      "source_url": "https://m.media-amazon.com/images/I/81Xrg4lbuWL._AC_SX425_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "542844ea7b516cbafe48e898.jpg",
+      "sha256": "542844ea7b516cbafe48e898c396a3c1f2cc75da6420c18ce0ce128a1db2cfdf",
+      "source_id": "B07VP217RJ",
+      "source_url": "https://m.media-amazon.com/images/I/91qeN3LYkqL._AC_SX466_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "308df557326b075c5333e267.jpg",
+      "sha256": "308df557326b075c5333e26733ccf3b6d8e2b467e324902890bfaffc456f862c",
+      "source_id": "B005EPRM4I",
+      "source_url": "https://m.media-amazon.com/images/I/71SkkhtgQrL._AC_SX679_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "d47551d29b5924d7484959cf.jpg",
+      "sha256": "d47551d29b5924d7484959cff003c41462d77fb7338e122a79fc66e8d6bddde5",
+      "source_id": "B08RTLZDBJ",
+      "source_url": "https://m.media-amazon.com/images/I/A13usaonutL._CLa%7C2140%2C2000%7C81RA0HyCcfL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_SX466_.png",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "499bc93102e5d9cd0b94d8fa.jpg",
+      "sha256": "499bc93102e5d9cd0b94d8fa6108e9b0ffe89fc912b7ee6f4863cf09c8bf0ac9",
+      "source_id": "B07P8WX8ZH",
+      "source_url": "https://m.media-amazon.com/images/I/A1ntnF3PJOL._CLa%7C2140%2C2000%7C91vfxsHtfwL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_SX466_.png",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "d8269c7014a5584989c9dfe0.jpg",
+      "sha256": "d8269c7014a5584989c9dfe0d2efdf0b1e48ad0b88b9a43e752b849054123103",
+      "source_id": "B07HGP2W5J",
+      "source_url": "https://m.media-amazon.com/images/I/71sP9zCk9LL._AC_SX466_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "e93f962eb4b80738accbb673.jpg",
+      "sha256": "e93f962eb4b80738accbb673803212c0ed35124ac81f3b1d84dd68d851eac329",
+      "source_id": "B082P2JMG2",
+      "source_url": "https://m.media-amazon.com/images/I/71NOVwFowVL._SX679_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "8179b7e1e017390f4e21baf3.jpg",
+      "sha256": "8179b7e1e017390f4e21baf353a52d97593f722fd6817a0212daf455291dab95",
+      "source_id": "B012OV0QTW",
+      "source_url": "https://m.media-amazon.com/images/I/913sL+OvALL._AC_SY445_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "2420a3c9a58736647e77242d.jpg",
+      "sha256": "2420a3c9a58736647e77242dbe97109aa4a47821c82a3341ad28da63b3905fea",
+      "source_id": "B01LPO6WF6",
+      "source_url": "https://m.media-amazon.com/images/I/915OKRsVRZL._SX342_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "2395f0d8a65546cea5d1ae00.jpg",
+      "sha256": "2395f0d8a65546cea5d1ae004135de6c66b6fcdea6fe1445361415d44836fb29",
+      "source_id": "B085DDXXNG",
+      "source_url": "https://m.media-amazon.com/images/I/71ZqLfAvr7L._SX385_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "2ad42d4747192fe9b5eec858.jpg",
+      "sha256": "2ad42d4747192fe9b5eec858e43d0ca8acdb04a7d28b190916b0352e2baa6f64",
+      "source_id": "B07HFMJ4R5",
+      "source_url": "https://m.media-amazon.com/images/I/71QpSBZtkqL._SY445_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "4d88d56354729d232ab20983.jpg",
+      "sha256": "4d88d56354729d232ab209839c4edac9b7214bc1ed2085018af3cb93c2cd1f35",
+      "source_id": "B00VEPK97Y",
+      "source_url": "https://m.media-amazon.com/images/I/61r-z88ertL._SX342_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "fe86e0953353fc5da3ff3434.jpg",
+      "sha256": "fe86e0953353fc5da3ff3434af4aca52bed4a41ec9b6165081c554820e3e988b",
+      "source_id": "B003VUO6LU",
+      "source_url": "https://m.media-amazon.com/images/I/91MhwfzwYnL._SX425_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "08ebe6b4ef46798f186a0184.jpg",
+      "sha256": "08ebe6b4ef46798f186a018449b67b922e3145c063e9469c6cca9adc9963654c",
+      "source_id": "B00EAR76YM",
+      "source_url": "https://m.media-amazon.com/images/I/81wmARfc6XL._AC_SX679_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "ff731f27a495a9d6541acb9a.jpg",
+      "sha256": "ff731f27a495a9d6541acb9ad64470351010749f6de1bf6c0c84edd917c5c0e5",
+      "source_id": "B07HHT38DR",
+      "source_url": "https://m.media-amazon.com/images/I/71LA1nSMSNL._AC_SX425_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "52ccc82c6359647ea8e0fbaa.jpg",
+      "sha256": "52ccc82c6359647ea8e0fbaac7a483e2a1dbed5dc6e79e129d186454c2b9ffc4",
+      "source_id": "B00XMH71ZA",
+      "source_url": "https://m.media-amazon.com/images/I/71oq6P8PEKL._AC_SX679_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "87bac4521923cd2925420da9.jpg",
+      "sha256": "87bac4521923cd2925420da90cd01a29fb1c32fb6cb6b927f8e7892f7ebe25c5",
+      "source_id": "B084PYJVHX",
+      "source_url": "https://m.media-amazon.com/images/I/51lVTSJGdlL._AC_SX679_PIbundle-10,TopRight,0,0_SH20_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "ede109be2881c6a3f244d2ab.jpg",
+      "sha256": "ede109be2881c6a3f244d2abf8ee99eef8d2d996be678d2006ab296fde65e8f0",
+      "source_id": "B07KLTHFD4",
+      "source_url": "https://m.media-amazon.com/images/I/81h1vVk1XwL._AC_SX425_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "c12830e9994010fbc46d07c3.jpg",
+      "sha256": "c12830e9994010fbc46d07c389782c02e74f7e2360f18265db0e0800faa1d6bf",
+      "source_id": "B08DWD38VX",
+      "source_url": "https://m.media-amazon.com/images/I/71UnbkzLquL._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "3e390df6f865c22ca07cc432.jpg",
+      "sha256": "3e390df6f865c22ca07cc4328bf6711a9c837e2d2f0faebddcb7210e632ac529",
+      "source_id": "B074JL6RY2",
+      "source_url": "https://m.media-amazon.com/images/I/61oexffZy3L._AC_SY879_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "8120422f3a9b59afddde3654.jpg",
+      "sha256": "8120422f3a9b59afddde3654965b3506453996cd24ea5f8683b4e6ab13db1305",
+      "source_id": "0375813616",
+      "source_url": "https://m.media-amazon.com/images/I/81mdAC70F5L._SY385_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "f02632b93c844d35531323f0.jpg",
+      "sha256": "f02632b93c844d35531323f004c91140083591b9daa1f421896b08f9e88e90b6",
+      "source_id": "B07NWXJKDX",
+      "source_url": "https://m.media-amazon.com/images/I/61KQa2EDSvL._AC_SX466_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "2c51bacc35251c33e229163d.jpg",
+      "sha256": "2c51bacc35251c33e229163d2f186cc9df21edc87f6d9f340ec6efa179d02750",
+      "source_id": "B077K9YW7D",
+      "source_url": "https://m.media-amazon.com/images/I/61aLDv6kZ4S._AC_SX679_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "7438439d3ebd21d9d7700afc.jpg",
+      "sha256": "7438439d3ebd21d9d7700afc0a8e887ec0c69bb314be756504ec127e06039fe4",
+      "source_id": "B07FM3V9QD",
+      "source_url": "https://m.media-amazon.com/images/I/71dEWRfSS0L._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "30c0cd5645e491b0fc717ce0.jpg",
+      "sha256": "30c0cd5645e491b0fc717ce0b0cd6199688185a4a478455ec9537248bf0ad786",
+      "source_id": "B088ZSMVYD",
+      "source_url": "https://m.media-amazon.com/images/I/71YU9tTb9CL._AC_SX575_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "0a1e5062581e5c3e889d12ff.jpg",
+      "sha256": "0a1e5062581e5c3e889d12ffcba703a4b9124792cb961937c86db18fea0023bb",
+      "source_id": "B00FS4DU0K",
+      "source_url": "https://m.media-amazon.com/images/I/A13hv9z4ygL._AC_SX466_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "a483b4bb94d916a1e6f8b213.jpg",
+      "sha256": "a483b4bb94d916a1e6f8b2133fd8fc957c664c89de58eaa77baac7cfaf6ad6c0",
+      "source_id": "B07CPQNZCL",
+      "source_url": "https://m.media-amazon.com/images/I/913iVHSSu9L._AC_SX679_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "ae8b6490567cb2c74702dd9b.jpg",
+      "sha256": "ae8b6490567cb2c74702dd9bbdc9dc82874e5cc3775ee84aa216047658742eb9",
+      "source_id": "B07RQNF69Y",
+      "source_url": "https://m.media-amazon.com/images/I/818De2xm6FL._AC_SX679_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "194c230887b4aa0be90a63c3.jpg",
+      "sha256": "194c230887b4aa0be90a63c3cc7ce2cd4143421c7f6293b8318489e8bba85b7c",
+      "source_id": "B086383HC7",
+      "source_url": "https://m.media-amazon.com/images/I/61qIQqN3blS._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "4e83109f983a52eb49849e02.jpg",
+      "sha256": "4e83109f983a52eb49849e02ab0ede93394860d16d410d5cf6feb492161588fb",
+      "source_id": "B07GSL21XV",
+      "source_url": "https://m.media-amazon.com/images/I/61PBkx5SMhL._AC_SX522_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "50d87abe92e37098c5907c9a.jpg",
+      "sha256": "50d87abe92e37098c5907c9ae73da1f09eae23724c0905b158cdb6b0cb2f071c",
+      "source_id": "0684825864",
+      "source_url": "https://m.media-amazon.com/images/I/71o1b3RdmSL._SY385_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "13a6e372a9458c63d1a85427.jpg",
+      "sha256": "13a6e372a9458c63d1a8542793c7b2cdf88978f082ea2af58e1cbcfb663a3cb5",
+      "source_id": "B07DD3W154",
+      "source_url": "https://m.media-amazon.com/images/I/81SuShz41dS._AC_SY450_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "fc1ba2f5cab36752e759ca3b.jpg",
+      "sha256": "fc1ba2f5cab36752e759ca3b1850980c38538ea6eebc4f6dba46d35b00a47f70",
+      "source_id": "B098L6P1T9",
+      "source_url": "https://m.media-amazon.com/images/I/61aknv1aaBL._AC_SX679_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "8de10f61a5b28353854d4ea9.jpg",
+      "sha256": "8de10f61a5b28353854d4ea9f53403297b28828b4e2bcbbfde82b5759a8788c9",
+      "source_id": "B01ICHJIM8",
+      "source_url": "https://m.media-amazon.com/images/I/51V5budxXHL._AC_SX425_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "402aa3f3b33aaeb9c095d857.jpg",
+      "sha256": "402aa3f3b33aaeb9c095d85713e35f7624bc6869e4d4a6ef3e97c87ca68ac8eb",
+      "source_id": "B07D56RJRB",
+      "source_url": "https://m.media-amazon.com/images/I/71xFh-PVeUL._AC_SX569_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "fde2f6a7b7f2e6e615e1c53b.jpg",
+      "sha256": "fde2f6a7b7f2e6e615e1c53b85d4a8aef96deee6cd7b0d64db81b6e82339e812",
+      "source_id": "B07P7V9GWY",
+      "source_url": "https://m.media-amazon.com/images/I/61tkg259lvL._AC_SY575_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "e8598bd00a1adbf0b9a3a76f.jpg",
+      "sha256": "e8598bd00a1adbf0b9a3a76f908f03239edab42ad9f555fb78fcc81f9dbb7d6d",
+      "source_id": "B01FSTYBSO",
+      "source_url": "https://m.media-amazon.com/images/I/91EfJJgbZLL._AC_SX679_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "daf57cfacd7775cc173c595b.jpg",
+      "sha256": "daf57cfacd7775cc173c595b64c4316c5a0fb22a9d8ba8a94a920ffa290dca80",
+      "source_id": "B0784TNLTZ",
+      "source_url": "https://m.media-amazon.com/images/I/71GZVX2Im2L._AC_SX425_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "fdf2fb0e9a446c8f2b854b14.jpg",
+      "sha256": "fdf2fb0e9a446c8f2b854b14165d6e308d4069a5fec7bf8f46418dd1eaad99aa",
+      "source_id": "B07YF41Y6H",
+      "source_url": "https://m.media-amazon.com/images/I/61CltMS60lL._AC_SX425_PIbundle-2,TopRight,0,0_SH20_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "df9dcfd1c7a1282213eead71.jpg",
+      "sha256": "df9dcfd1c7a1282213eead71179c30640fd88aec23d9cce920d636cde97eb09d",
+      "source_id": "B087KPPYKS",
+      "source_url": "https://m.media-amazon.com/images/I/81T2hqIGyJL._AC_SX679_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "196827b8dc6957da1f37a6f3.jpg",
+      "sha256": "196827b8dc6957da1f37a6f35f9b10b46230b1f2e698f568c093c8137d84f34d",
+      "source_id": "076115728X",
+      "source_url": "https://m.media-amazon.com/images/I/71oWs3tcRIL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "6ab88b2d8e16c3a76d78b0ce.jpg",
+      "sha256": "6ab88b2d8e16c3a76d78b0ce93cb4babc581f6e851f063e99497e1657c9b8b6f",
+      "source_id": "B07HRHM8F3",
+      "source_url": "https://m.media-amazon.com/images/I/7103IOsMmIL._AC_SX466_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "340aa9c8d78a4bda4f3a0079.jpg",
+      "sha256": "340aa9c8d78a4bda4f3a0079e096c1da4063235b228acf35fb8d155474370e2a",
+      "source_id": "B07KXBX32V",
+      "source_url": "https://m.media-amazon.com/images/I/41g5yM9lGPL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "3667d8c9d600071c72824544.jpg",
+      "sha256": "3667d8c9d600071c728245447168f06c7f5ebecbd11bbbacc33f18d29dfd5f87",
+      "source_id": "B07P4CCFKZ",
+      "source_url": "https://m.media-amazon.com/images/I/81-5esQxRkL._AC_SX425_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "8b888c940221cc6d31e40c64.jpg",
+      "sha256": "8b888c940221cc6d31e40c642c400c6a237e4860782dc313597ec97d8ca8317a",
+      "source_id": "B07P1XSFXH",
+      "source_url": "https://m.media-amazon.com/images/I/51Pfd33seZL._AC_SX679_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "9aeadbc22bffdda43099ff41.jpg",
+      "sha256": "9aeadbc22bffdda43099ff41f107214dd7e2ab8234823364fe0f4701b9ee892a",
+      "source_id": "B01FY6FKTU",
+      "source_url": "https://m.media-amazon.com/images/I/61Kojj9lCeL._AC_SX342_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "ec27a64f9cb7d95c8586a732.jpg",
+      "sha256": "ec27a64f9cb7d95c8586a73271a2c6c0205a2f9d94332800e3954891c90d815a",
+      "source_id": "B001GQP5SO",
+      "source_url": "https://m.media-amazon.com/images/I/71iMI7rQJ3L._AC_SX679_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "57e7bb549ddf0f1e8871dd67.jpg",
+      "sha256": "57e7bb549ddf0f1e8871dd67b388c18e5816a83778da12f66ec58eb3c850a835",
+      "source_id": "B0713YPPPB",
+      "source_url": "https://m.media-amazon.com/images/I/914no9F+X1L._AC_SX679_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "6eb36642f582b6f9bb0c7f30.jpg",
+      "sha256": "6eb36642f582b6f9bb0c7f300c2852a65befcc42f9434258f0955873ac51f008",
+      "source_id": "B088K58CFV",
+      "source_url": "https://m.media-amazon.com/images/I/71ePFmtOIuL._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "49d61b258edb8fdd888d6793.jpg",
+      "sha256": "49d61b258edb8fdd888d67935fcacd879ad896cb1ea9384e6c5f51f51a15193e",
+      "source_id": "B07ZQSQXCW",
+      "source_url": "https://m.media-amazon.com/images/I/81LmL94PUvS._AC_SX679_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "8e6f9ccd4a1ea67e98c9a22a.jpg",
+      "sha256": "8e6f9ccd4a1ea67e98c9a22a65f2250e794642906fe641ede199ea44839c5789",
+      "source_id": "0448143437",
+      "source_url": "https://m.media-amazon.com/images/I/91A3S+osJML._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "74af13f5f7ce3b242e6a5cc4.jpg",
+      "sha256": "74af13f5f7ce3b242e6a5cc4dbc03bb7327653bfe12dda66f6c151245846dc92",
+      "source_id": "B079MFYL6X",
+      "source_url": "https://m.media-amazon.com/images/I/71o53boVN6L._AC_SX466_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "36a17f3f003e6bff6f53585f.jpg",
+      "sha256": "36a17f3f003e6bff6f53585f0cf581f3b056397ab6ee1b444ec9ab6967c67aac",
+      "source_id": "B00AEUF4NO",
+      "source_url": "https://m.media-amazon.com/images/I/81eDJMMAwjL._AC_SY450_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "72e41733e5ba89608f31fb3e.jpg",
+      "sha256": "72e41733e5ba89608f31fb3e626f5ac87298a755865e5822ff3246323a2fc20e",
+      "source_id": "B00FS3VJAO",
+      "source_url": "https://m.media-amazon.com/images/I/716tq9Y8WOL._AC_SX425_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "147ab65b5fea13ecd5c52dfb.jpg",
+      "sha256": "147ab65b5fea13ecd5c52dfbfa56f07ae4d6d194290a037ce1becb5ab0d651fd",
+      "source_id": "B00ZQUVKNU",
+      "source_url": "https://m.media-amazon.com/images/I/61WpNOyjdIL._AC_SX679_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "f03e19d1b696f65ec67500af.jpg",
+      "sha256": "f03e19d1b696f65ec67500af0a4500a20f330c4d9832e312370d1618b411e213",
+      "source_id": "B07BCV58PB",
+      "source_url": "https://m.media-amazon.com/images/I/41t5Ha1Z70L._CLa%7C768%2C844%7C51bjRumdbpL.png%7C0%2C0%2C768%2C844%2B0.0%2C44.0%2C768.0%2C800.0_AC_SX522_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "9e76f5c0d1799a7a38d43ceb.jpg",
+      "sha256": "9e76f5c0d1799a7a38d43ceba0fad1d040ac385455f5a37fa7f764f17e68304f",
+      "source_id": "B07WQJF7M6",
+      "source_url": "https://m.media-amazon.com/images/I/71J7swtwUPL._SX342_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "f023d5ec9420277a056c7445.jpg",
+      "sha256": "f023d5ec9420277a056c7445561489279416b0ba23f74d8db59887f25125eb24",
+      "source_id": "B00I7KUD5C",
+      "source_url": "https://m.media-amazon.com/images/I/71iKkzSCC2L._AC_SX425_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "45e79e422fbbaa02f02eb21b.jpg",
+      "sha256": "45e79e422fbbaa02f02eb21b1fabefa694c8d1fa9c528cb4d77f4e358da7b1f8",
+      "source_id": "B08YMW8YY4",
+      "source_url": "https://m.media-amazon.com/images/I/61A41EY-Q+L._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "c61d6a96a71dced4fa66dff0.jpg",
+      "sha256": "c61d6a96a71dced4fa66dff0fad71886573cb810ca326a4f7701f704111b7efa",
+      "source_id": "B07WLNZB78",
+      "source_url": "https://m.media-amazon.com/images/I/7164g5gbIFL._AC_SX425_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "d80fea73e29727d26505d509.jpg",
+      "sha256": "d80fea73e29727d26505d5092817aba8d7a04e8f3675ae2d5dec770dd89439d4",
+      "source_id": "1933771976",
+      "source_url": "https://m.media-amazon.com/images/I/91FpVvkuiLL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "1400eb14db75e28c0243b0c5.jpg",
+      "sha256": "1400eb14db75e28c0243b0c586543a878db24d021b2621c35f949c5106c0298d",
+      "source_id": "B01N3CYD5Y",
+      "source_url": "https://m.media-amazon.com/images/I/61JBcyxst5L._AC_SX679_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "3fdd875f296d0b77d09f4313.jpg",
+      "sha256": "3fdd875f296d0b77d09f43131613ecae04f1255e741de5bb945941a7abac2472",
+      "source_id": "B07BXV6P6V",
+      "source_url": "https://m.media-amazon.com/images/I/71j6WGMeSjL._AC_SX679_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "f28b8a4f0c9c7da5ce810502.jpg",
+      "sha256": "f28b8a4f0c9c7da5ce8105023248c256dc063815c2b4ed2103da8fc400480522",
+      "source_id": "B01HDRGGBY",
+      "source_url": "https://m.media-amazon.com/images/I/71ms-3zTxwL._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "061f9a339446a7fa448333d1.jpg",
+      "sha256": "061f9a339446a7fa448333d1bcbfef067504f5d8342cd22c5737d15a30275065",
+      "source_id": "B00Q8JT9H2",
+      "source_url": "https://m.media-amazon.com/images/I/81QRBpddOHL._AC_SX679_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "6a8cd8842607b3d069a63109.jpg",
+      "sha256": "6a8cd8842607b3d069a63109bcb2a4847a8c5a0b1bdd0b4dd95745a5f6afd368",
+      "source_id": "B075CWCCBL",
+      "source_url": "https://m.media-amazon.com/images/I/51kLWivETSL._AC_SX466_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "825b08affdb1525ab03a135e.jpg",
+      "sha256": "825b08affdb1525ab03a135e5fcb16bc79752bd3e75ce05579c249878fa5e358",
+      "source_id": "B00AHG55DY",
+      "source_url": "https://m.media-amazon.com/images/I/81nNGXWq9OL._AC_SX679_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "8e38e15fc8fff3207b5eafbe.jpg",
+      "sha256": "8e38e15fc8fff3207b5eafbec0f3688947b450937131d64bdd6edfcd73bb30e9",
+      "source_id": "B07VCGX7V5",
+      "source_url": "https://m.media-amazon.com/images/I/61qMSbjXhhL._AC_SX466_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "578f6f6b30d6fe581ce36ce2.jpg",
+      "sha256": "578f6f6b30d6fe581ce36ce22dffe096f063ceb68fb85bdbcc5712ced4bbd143",
+      "source_id": "B07T443QPD",
+      "source_url": "https://m.media-amazon.com/images/I/71vDBsMpRCL._AC_SX466_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "6668e18c75e29fd76b4a035b.jpg",
+      "sha256": "6668e18c75e29fd76b4a035ba826a195c03c315b08194b7c46bee858c31fa817",
+      "source_id": "B071H9KKKF",
+      "source_url": "https://m.media-amazon.com/images/I/416WTxpN43L._AC_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "68b22f3606d3653e89addeb8.jpg",
+      "sha256": "68b22f3606d3653e89addeb8821beac0aab4708a9ffb34eed8d6d9cdffaa25ab",
+      "source_id": "0997658827",
+      "source_url": "https://m.media-amazon.com/images/I/61U0x2kBBbL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "da6c60885f100a8919b1504c.jpg",
+      "sha256": "da6c60885f100a8919b1504c878cf854e19cf3ca110035a50903d3cf29e7af3e",
+      "source_id": "B0001FTVEK",
+      "source_url": "https://m.media-amazon.com/images/I/71MJ+LuOjDS._AC_SX425_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "b52575a3dc4c985829f3fcd8.jpg",
+      "sha256": "b52575a3dc4c985829f3fcd8e81d3bc19b3e2f1c55666a117666ea1aa8ac08fb",
+      "source_id": "B07BNVSFQS",
+      "source_url": "https://m.media-amazon.com/images/I/61BNQneHoUL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "a2c3efec855b8e0199a6576d.jpg",
+      "sha256": "a2c3efec855b8e0199a6576d2d5846505d8c455d81fcf7854506a8211f2a3eb5",
+      "source_id": "B07P3H4P1D",
+      "source_url": "https://m.media-amazon.com/images/I/71AJqajjGnL._AC_SX522_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "065ba553a93a45780df7ff29.jpg",
+      "sha256": "065ba553a93a45780df7ff294dc6a6ca46d213f68055002af6e07bb7792fd24f",
+      "source_id": "B00Z77AMOA",
+      "source_url": "https://m.media-amazon.com/images/I/61+TG6x0vBL._AC_SX425_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "c12d878809693f2d7a434089.jpg",
+      "sha256": "c12d878809693f2d7a43408986386e51ad3749f11f59a35f273340b784685e63",
+      "source_id": "B07GRHGGMW",
+      "source_url": "https://m.media-amazon.com/images/I/712NQJB3ElL._AC_SX466_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "e16627d81fe6e05859649d05.jpg",
+      "sha256": "e16627d81fe6e05859649d0552efdf81f1b944e6e19e7aa6a9b934894930eca8",
+      "source_id": "B00004W60G",
+      "source_url": "https://m.media-amazon.com/images/I/81SMbraTPyL._AC_SX425_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "f33ad7fe4f605600a6e1c60e.jpg",
+      "sha256": "f33ad7fe4f605600a6e1c60eac02c2d259a4f5c53c0e5c4895ce00a8c1285d8d",
+      "source_id": "B08HHW6T4W",
+      "source_url": "https://m.media-amazon.com/images/I/71M7GZRLmcS._AC_SX425_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "5259c687a1a784097e27026c.jpg",
+      "sha256": "5259c687a1a784097e27026c8f1e9bebc097ac39edeacc94cbed78d82b7939c1",
+      "source_id": "B088KR8FZR",
+      "source_url": "https://m.media-amazon.com/images/I/61LkVTgdMoL._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "47e81a63208123e149cf5e08.jpg",
+      "sha256": "47e81a63208123e149cf5e082ceba524c04c6cd1bcc265ace2e22e7a75bae396",
+      "source_id": "B07TW8YYCT",
+      "source_url": "https://m.media-amazon.com/images/I/61rQJn0R8FL._AC_SX679_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "4a09913154e2f150034f01a4.jpg",
+      "sha256": "4a09913154e2f150034f01a4c6ab9439b29f6d92bcd2594b6217e372b358c4d0",
+      "source_id": "144083363X",
+      "source_url": "https://m.media-amazon.com/images/I/715smfs7eqL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "bb5dd962e3b4fed742016919.jpg",
+      "sha256": "bb5dd962e3b4fed7420169194890a2d0f0c6cee3c9b2a2743d78cf2e2cdd471f",
+      "source_id": "B07K3FN5MR",
+      "source_url": "https://m.media-amazon.com/images/I/61pWBRbG98L._AC_SX425_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "1e869144078667cd92e80997.jpg",
+      "sha256": "1e869144078667cd92e809970acef615f9b1773138bc56fb6f7d88221b48f67b",
+      "source_id": "B01MQLIJ14",
+      "source_url": "https://m.media-amazon.com/images/I/71AY8zBnaNL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "9ba4d016e8ed2fd73f6c8b7b.jpg",
+      "sha256": "9ba4d016e8ed2fd73f6c8b7b8e47f9eec29ede0eda1f6655b968eb707ea9443d",
+      "source_id": "B07HRM5Y8F",
+      "source_url": "https://m.media-amazon.com/images/I/71Uy9XmtMWL._AC_SX425_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "720f24f25ed7e534d717c362.jpg",
+      "sha256": "720f24f25ed7e534d717c3624772dba2bf6977192941ece5a7a2831a99b87951",
+      "source_id": "B08B3WN7F3",
+      "source_url": "https://m.media-amazon.com/images/I/410AXrNg+PS._AC_SX425_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "5c2bf5f248fb7183e0d1d904.jpg",
+      "sha256": "5c2bf5f248fb7183e0d1d904d479533e77ac93fe3d0202f5da5f401eabd11329",
+      "source_id": "B08CC2472H",
+      "source_url": "https://m.media-amazon.com/images/I/A1KHvCGeH6L._CLa%7C2140%2C2000%7C5194AAvFcEL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_SX466_.png",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "b29f9a213677dcb15bbb5de0.jpg",
+      "sha256": "b29f9a213677dcb15bbb5de071d56d2a1498895fc7613777a62b83a0c084aeee",
+      "source_id": "B00ZJBSBD8",
+      "source_url": "https://m.media-amazon.com/images/I/916+qBxniaL._SX425_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "3220e2352781dbd93a9af3a3.jpg",
+      "sha256": "3220e2352781dbd93a9af3a3a1a774a85aa2936dd2bba1460676967ec51af75b",
+      "source_id": "B08BZDFQSQ",
+      "source_url": "https://m.media-amazon.com/images/I/71Ogzg6-oIL._AC_SX679_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "1e321e969a93513dee9526a7.jpg",
+      "sha256": "1e321e969a93513dee9526a7123772dc9015157a9019284f2af1a4627899edb8",
+      "source_id": "B072M34RQC",
+      "source_url": "https://m.media-amazon.com/images/I/71trhuzbhML._AC_SY450_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "768d2c1b2c399dfa386c95ca.jpg",
+      "sha256": "768d2c1b2c399dfa386c95cadaff1b43cd6c5c4194e8ef464a3b924e574dc17a",
+      "source_id": "B07NWKP41X",
+      "source_url": "https://m.media-amazon.com/images/I/613O8S0pDzL._AC_SX385_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "29093b91989bb725fb91d463.jpg",
+      "sha256": "29093b91989bb725fb91d463dfc1cb09ecce39dcc49fc33a8da5c43f62aba366",
+      "source_id": "0312186886",
+      "source_url": "https://m.media-amazon.com/images/I/81OgOib-P1L._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "ad3e0536736594771a3bf815.jpg",
+      "sha256": "ad3e0536736594771a3bf81548771d4b3d4c36a5ca1e6e8f7a3add35a0480ae8",
+      "source_id": "B01J9SSS6Q",
+      "source_url": "https://m.media-amazon.com/images/I/81Hxy9oc7eL._AC_SX385_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "ea53229173140ce3721559d2.jpg",
+      "sha256": "ea53229173140ce3721559d285bca32f0e760bf14d68980a6508165a5e61c1a6",
+      "source_id": "B07L69RL4B",
+      "source_url": "https://m.media-amazon.com/images/I/71GZiLcM0bL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "8f41d6493367d63e855ae978.jpg",
+      "sha256": "8f41d6493367d63e855ae9782f7cc2e255578ec0eb3a33f026035f90fa6f733c",
+      "source_id": "B0946R37GV",
+      "source_url": "https://m.media-amazon.com/images/I/A1HDd2V+gjL._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "2a8e79668bd8bc46e701d979.jpg",
+      "sha256": "2a8e79668bd8bc46e701d979432c2f2f53ce146316867f33c5d5d9bd2cf84be3",
+      "source_id": "B079M4TLNT",
+      "source_url": "https://m.media-amazon.com/images/I/81+rkjEEZUL._AC_SX425_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "5c30ab389dbbba77f4d7954d.jpg",
+      "sha256": "5c30ab389dbbba77f4d7954df8b9810e15148691b152a5e44bebbc3b5665b6d5",
+      "source_id": "B083YRSC52",
+      "source_url": "https://m.media-amazon.com/images/I/81s-miOCEaL._AC_SY550_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "c0cfff711ce924ad429b462f.jpg",
+      "sha256": "c0cfff711ce924ad429b462f3ce88bb492a4f47fd903b9529907aa4beb99fbea",
+      "source_id": "B01MY13UKE",
+      "source_url": "https://m.media-amazon.com/images/I/51h2SAQXqJL._SX522_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "84e33692193bb4060765afb5.jpg",
+      "sha256": "84e33692193bb4060765afb5d92579522c7decde38eca139855094782b5b44ce",
+      "source_id": "B000E1PU5A",
+      "source_url": "https://m.media-amazon.com/images/I/71MgX-iTxtL._AC_SX425_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "6ef9b40fe2912fa0eb87b7cb.jpg",
+      "sha256": "6ef9b40fe2912fa0eb87b7cbfafa9aa4358a5d21711e9ad17c38dc59891257df",
+      "source_id": "B07B8YBX7V",
+      "source_url": "https://m.media-amazon.com/images/I/61A+6f7a1oL._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "742306fa50422ca91b0dbab8.jpg",
+      "sha256": "742306fa50422ca91b0dbab8cca2b775bbe103acbf27139ad25d5674c5ffb53b",
+      "source_id": "B07NXB6CC6",
+      "source_url": "https://m.media-amazon.com/images/I/61Qw3pQmxKL._AC_SY445_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "e13bf72e7f9ca4dc1e674699.jpg",
+      "sha256": "e13bf72e7f9ca4dc1e67469989efe218df509d93055a17b2bb1ae8115a0c13d0",
+      "source_id": "1442375426",
+      "source_url": "https://m.media-amazon.com/images/I/81d2Gmv2zYL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "ccf000ce5d805a522aec5043.jpg",
+      "sha256": "ccf000ce5d805a522aec5043e45ceaa2985fdf637eeea811b9ef1041bcba12f6",
+      "source_id": "B06W5DMVJB",
+      "source_url": "https://m.media-amazon.com/images/I/51+DVlj4QAL._AC_SX569_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "e3c5fb468d7a5c536cbf4e17.jpg",
+      "sha256": "e3c5fb468d7a5c536cbf4e17e582a3a5c9200f53265db4bbcd62397e8c868077",
+      "source_id": "B078JSH1KB",
+      "source_url": "https://m.media-amazon.com/images/I/81t8YTpxMWL._AC_SX679_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "e4db7ca7eea6fd7bd95b303e.jpg",
+      "sha256": "e4db7ca7eea6fd7bd95b303e31c7b55e36d65a5e684fe430048712de48f24435",
+      "source_id": "B08LL3QFXQ",
+      "source_url": "https://m.media-amazon.com/images/I/71IaF0v9n6L._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "c8417b083b2750c774f97264.jpg",
+      "sha256": "c8417b083b2750c774f972640d25e8023d44b40ea71351fe69a47ba1f531308f",
+      "source_id": "B07529Y82K",
+      "source_url": "https://m.media-amazon.com/images/I/81x7sRQslOL._AC_SX425_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "4bf26fe334d94dc97c0875b3.jpg",
+      "sha256": "4bf26fe334d94dc97c0875b32ec0c4e03c68d5a9ca315161ac18be102f4b2267",
+      "source_id": "B000PHI5CS",
+      "source_url": "https://m.media-amazon.com/images/I/61uEfhdxWnL._AC_SX385_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "dfadf676bac0b3fa2885e6e1.jpg",
+      "sha256": "dfadf676bac0b3fa2885e6e1096ddc1c5d8f9e9b2f7a9684759ac79b830d2b8e",
+      "source_id": "B00J48C36S",
+      "source_url": "https://m.media-amazon.com/images/I/710SNSvPT0L._SX342_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "2be5710987506fef56a828d2.jpg",
+      "sha256": "2be5710987506fef56a828d233732859462900d9ab47f99af24c458b9aa9cfc7",
+      "source_id": "B07NSQDLSL",
+      "source_url": "https://m.media-amazon.com/images/I/81g7mzFStlL._AC_SY450_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "e75c954219ebbe6bc617497a.jpg",
+      "sha256": "e75c954219ebbe6bc617497a53ab71358afea22847178ebc7a2900413500db31",
+      "source_id": "B006JH8T3S",
+      "source_url": "https://m.media-amazon.com/images/I/61szFYY6QPL._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "51550c1994ee620814ccc9c9.jpg",
+      "sha256": "51550c1994ee620814ccc9c9dcbac8e1f91a72b87e26f0eb315145b293e142c7",
+      "source_id": "B07HFK5PQQ",
+      "source_url": "https://m.media-amazon.com/images/I/61vb6O8Hl6L._AC_SX385_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "9ce45bef0ea83e0a4a9160a8.jpg",
+      "sha256": "9ce45bef0ea83e0a4a9160a8391319690c0d857d4603f0e48d149065f47720ea",
+      "source_id": "1565238974",
+      "source_url": "https://m.media-amazon.com/images/I/91-ckJe1G5L._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "ae3a307d7f396214070bce3d.jpg",
+      "sha256": "ae3a307d7f396214070bce3db45dfd10bec5338b1b41cf8d91d539133a2785b1",
+      "source_id": "B07NXDPLJ9",
+      "source_url": "https://m.media-amazon.com/images/I/710uvtxci3L._AC_SX425_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "1914edca0a21b3b99eb62b8b.jpg",
+      "sha256": "1914edca0a21b3b99eb62b8ba23dfe8ca0daee6466c35fc419db2bc2f8bec91e",
+      "source_id": "B07TV8QY93",
+      "source_url": "https://m.media-amazon.com/images/I/519yHiZqGdL._AC_SX425_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "c715a335a1a5906b3f697646.jpg",
+      "sha256": "c715a335a1a5906b3f697646bdac2046947ff7053ae6b4c0a5cae2ee425f35a5",
+      "source_id": "B00CHV2P6W",
+      "source_url": "https://m.media-amazon.com/images/I/61IKzjs2mmL._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "14e4849300c8c6356ca50572.jpg",
+      "sha256": "14e4849300c8c6356ca50572e86076ade0a897d172e01dcf20226e49a1ecfa77",
+      "source_id": "B00C0OZGP8",
+      "source_url": "https://m.media-amazon.com/images/I/71LtZTpAqQL._AC_SY395_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "72448d666ffd43d59d99ff82.jpg",
+      "sha256": "72448d666ffd43d59d99ff826b5226ba1174fd5daef95a9a83948407d9204da3",
+      "source_id": "B014LQMRK4",
+      "source_url": "https://m.media-amazon.com/images/I/61K-1b+WLdL._AC_SX569_.jpg",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "e5db7ed5a252460fab1e390d.jpg",
+      "sha256": "e5db7ed5a252460fab1e390d70c520134f176570f2b747e07c8e8afaa9835518",
+      "source_id": "B00U26V4VQ",
+      "source_url": "https://m.media-amazon.com/images/I/81+okm4IpfL._AC_SX425_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "c4a46e82c89e299124814037.jpg",
+      "sha256": "c4a46e82c89e29912481403799a62ccf7cdc1ee75e5c642c4cb6d04d42aec68c",
+      "source_id": "B079ZL8FS3",
+      "source_url": "https://m.media-amazon.com/images/I/91QPAsIGImL._AC_SY879_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "68282d61963a5c80c443faa1.jpg",
+      "sha256": "68282d61963a5c80c443faa1addc5118650aedd09e240c0df21f46e091dd502c",
+      "source_id": "B092RX3H5N",
+      "source_url": "https://m.media-amazon.com/images/I/61nH2oT1ujL._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "cbc19ede72722f34fdb67ba9.jpg",
+      "sha256": "cbc19ede72722f34fdb67ba91a55a12f1cf04268a55a45620a0ab1fb8076df79",
+      "source_id": "B07RX8TP36",
+      "source_url": "https://m.media-amazon.com/images/I/41bZjvKdM5L._AC_SY445_.jpg",
+      "category": "手机与平板"
+    },
+    {
+      "file": "6cc43772b0da224e16fb687e.jpg",
+      "sha256": "6cc43772b0da224e16fb687e1b712e2a08c5b5ed29e60cd0fc4efa411b541a83",
+      "source_id": "1465479783",
+      "source_url": "https://m.media-amazon.com/images/I/91kViAtcyFL._SY466_.jpg",
+      "category": "图书与学习用品"
+    },
+    {
+      "file": "ae9066a787c0cb66891b30b3.jpg",
+      "sha256": "ae9066a787c0cb66891b30b3bbc2330bc051c0f736e3bfd77071b7ee94e85373",
+      "source_id": "B00OA1AAB4",
+      "source_url": "https://m.media-amazon.com/images/I/71CbCZZqYVL._AC_SX425_.jpg",
+      "category": "数码影音"
+    },
+    {
+      "file": "be4643ad1baf1fac71ce92e6.jpg",
+      "sha256": "be4643ad1baf1fac71ce92e6a36c8ca40d26eb7624e8d8006f69b36186eca31f",
+      "source_id": "B01CG0BHU8",
+      "source_url": "https://m.media-amazon.com/images/I/81VzbgSlG1L._AC_SX679_.jpg",
+      "category": "家用电器"
+    },
+    {
+      "file": "a692e9f3fea74d1ba315fdd6.jpg",
+      "sha256": "a692e9f3fea74d1ba315fdd6c59bc4ef932298b47ffa4681598e1d03ebd71f21",
+      "source_id": "B07Z8X9QTB",
+      "source_url": "https://m.media-amazon.com/images/I/61Vb2lyHC-L._AC_SX679_.jpg",
+      "category": "家具"
+    },
+    {
+      "file": "9b582847ef254c7a2727610e.jpg",
+      "sha256": "9b582847ef254c7a2727610e1fc0b40c2a056dd7f33e726b939cf830bc27899a",
+      "source_id": "B08BXS9QTY",
+      "source_url": "https://m.media-amazon.com/images/I/61Aqv6OwnYL._AC_SX679_.jpg",
+      "category": "运动与户外"
+    },
+    {
+      "file": "27c606422019fd2952a1e1a9.jpg",
+      "sha256": "27c606422019fd2952a1e1a9f9c92ad76b4030ae620a2e48ef6517808a3fdc84",
+      "source_id": "B08YYL4YWB",
+      "source_url": "https://m.media-amazon.com/images/I/B1Uem6hZZ7S._CLa%7C2140%2C2000%7C71oL9jg9EPL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_SX466_.png",
+      "category": "服饰与鞋包"
+    },
+    {
+      "file": "888fcc267e4cb22590bd8f0d.jpg",
+      "sha256": "888fcc267e4cb22590bd8f0d9a03f7808031af41e05b0192597ac442447e41f5",
+      "source_id": "B081J81CNP",
+      "source_url": "https://m.media-amazon.com/images/I/61XSA3HZ6YL._SX385_.jpg",
+      "category": "兴趣与娱乐"
+    },
+    {
+      "file": "ae1cacbc1a2aad87f55dbe54.jpg",
+      "sha256": "ae1cacbc1a2aad87f55dbe54fdbaaa0caf032a87d09232d1cd046c657aa20e5a",
+      "source_id": "B07RYRSZPY",
+      "source_url": "https://m.media-amazon.com/images/I/71+9y0aPO3L._AC_SX679_.jpg",
+      "category": "家居日用"
+    },
+    {
+      "file": "6bf6263b7d4ac3d36d8f3db1.jpg",
+      "sha256": "6bf6263b7d4ac3d36d8f3db15a3682ee7f76ce2786485e1939506a3043ce4b6d",
+      "source_id": "B07XJZ3W4Z",
+      "source_url": "https://m.media-amazon.com/images/I/71OGxxhDLLL._AC_SX425_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "990494b2b0ee318cabb130df.jpg",
+      "sha256": "990494b2b0ee318cabb130df91caf3a555b6f22cb0f8b68c931db15ce131f654",
+      "source_id": "B06XSQ5QN8",
+      "source_url": "https://m.media-amazon.com/images/I/81CaEZBGwXL._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    },
+    {
+      "file": "4a6becf44751058f30f96a02.jpg",
+      "sha256": "4a6becf44751058f30f96a029e253cc7308b3bcda3b1e1de3727d5d215e12d4a",
+      "source_id": "B07X379CZ9",
+      "source_url": "https://m.media-amazon.com/images/I/61R-AJNTskL._AC_SX679_.jpg",
+      "category": "电脑与配件"
+    }
+  ]
+}

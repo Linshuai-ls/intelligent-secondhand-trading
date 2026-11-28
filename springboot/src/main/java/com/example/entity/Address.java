@@ -10,6 +10,9 @@ public class Address implements Serializable {
 
     /** ID */
     private Integer id;
+    private Integer isDefault;
+    public Integer getIsDefault(){return isDefault;}
+    public void setIsDefault(Integer value){isDefault=value;}
     /** 联系人 */
     private String name;
     /** 联系地址 */

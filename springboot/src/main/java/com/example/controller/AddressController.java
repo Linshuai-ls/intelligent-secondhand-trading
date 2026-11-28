@@ -17,6 +17,7 @@ public class AddressController {
 
     @Resource
     private AddressService addressService;
+    @PutMapping("/{id}/default") public Result setDefault(@PathVariable int id){addressService.setDefault(id);return Result.success();}
 
     /**
      * 新增

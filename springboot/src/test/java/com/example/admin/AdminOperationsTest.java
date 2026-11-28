@@ -22,8 +22,10 @@ class AdminOperationsTest {
  @MockBean PaymentGateway payment;
  Map<Integer,String> tokens=new HashMap<>();
  @BeforeEach void seed(){
+  db.update("delete from app_account_role");db.update("delete from app_account_status");db.update("delete from app_role where builtin=0");
   for(String t:Arrays.asList("admin_review_log","admin_operation_log","guide_call_log","trade_reservation","goods_profile","goods","posts","help","feedback","orders","address","comment","category","circles","admin","user"))db.update("delete from "+t);
   db.update("insert into admin(id,username,password,name,role) values(1,'administrator','unit-password','管理员','ADMIN')");
+  db.update("insert into app_account_role(account_type,account_id,role_id) select 'ADMIN',1,id from app_role where code='SUPER_ADMIN'");
   for(int id=1;id<=2;id++)db.update("insert into user(id,username,password,name,role) values(?,?,?,?,?)",id,"person"+id,"unit-password","成员"+id,"USER");
   db.update("insert into goods(id,name,price,category,user_id,status,sale_status,archived) values(100,'学习电脑',2200,'电脑与配件',2,'待审核','上架',0)");
   db.update("insert into goods(id,name,price,category,user_id,status,sale_status,archived) values(101,'阅读图书',60,'图书与学习用品',2,'通过','上架',0)");
@@ -110,4 +112,44 @@ class AdminOperationsTest {
   ok(call(1,"POST","/feedback/add","{\"title\":\"图片问题\",\"content\":\"请协助检查图片\",\"phone\":\"13000000000\",\"userId\":2,\"reply\":\"伪造回复\"}"));
   assertEquals(1,db.queryForObject("select user_id from feedback limit 1",Integer.class));assertNull(db.queryForObject("select reply from feedback limit 1",String.class));
  }
+
+ @Test void defaultAddressesAreOwnedAndRemainUnique(){
+  ok(call(1,"POST","/address/add","{\"name\":\"林晓\",\"phone\":\"13900000001\",\"address\":\"广东省深圳市南山区学府路18号\"}"));
+  int first=call(1,"GET","/address/selectAll",null).at("/data/0/id").asInt();
+  assertEquals(1,call(1,"GET","/address/selectAll",null).at("/data/0/isDefault").asInt());
+  ok(call(1,"POST","/address/add","{\"name\":\"林晓\",\"phone\":\"13900000001\",\"address\":\"广东省深圳市南山区学府路20号\"}"));
+  int second=db.queryForObject("select max(id) from address",Integer.class);
+  assertEquals("403",call(2,"PUT","/address/"+second+"/default",null).path("code").asText());
+  ok(call(1,"PUT","/address/"+second+"/default",null));
+  assertEquals(second,call(1,"GET","/address/selectAll",null).at("/data/0/id").asInt());
+  assertEquals(1,db.queryForObject("select count(*) from address where user_id=1 and is_default=1",Integer.class));
+  ok(call(1,"DELETE","/address/delete/"+second,null));
+  assertEquals(first,call(1,"GET","/address/selectAll",null).at("/data/0/id").asInt());
+  assertEquals(1,db.queryForObject("select is_default from address where id=?",Integer.class,first));
+ }
+ @Test void rolesEnforceBackendPermissionsAndCannotBeBypassed(){
+  assertEquals("403",call(1,"GET","/admin/access/roles",null).path("code").asText());
+  ok(call(0,"POST","/admin/access/roles","{\"name\":\"商品审核员\",\"permissions\":[\"goods\"]}"));
+  int role=db.queryForObject("select id from app_role where name='商品审核员'",Integer.class);
+  db.update("insert into admin(id,username,password,name,role) values(2,'reviewer','unit-password','审核员','ADMIN')");
+  ok(call(0,"PUT","/admin/access/accounts","{\"accountType\":\"ADMIN\",\"id\":2,\"enabled\":true,\"roleIds\":["+role+"]}"));
+  JsonNode login=call(-1,"POST","/login","{\"username\":\"reviewer\",\"password\":\"unit-password\",\"role\":\"ADMIN\"}");ok(login);tokens.put(3,login.at("/data/token").asText());
+  ok(call(3,"GET","/admin/ops/resources/goods",null));
+  assertEquals("403",call(3,"GET","/user/selectAll",null).path("code").asText());
+  assertEquals("403",call(3,"GET","/admin/access/roles",null).path("code").asText());
+  assertEquals("403",call(3,"PUT","/admin/update","{\"id\":1,\"name\":\"篡改\"}").path("code").asText());
+  assertEquals("409",call(0,"DELETE","/admin/access/roles/"+role,null).path("code").asText());
+  assertEquals("400",call(0,"POST","/admin/access/roles","{\"name\":\"无效\",\"permissions\":[\"*\"]}").path("code").asText());
+ }
+ @Test void disabledAccountsRejectLoginAndExistingToken(){
+  ok(call(0,"PUT","/admin/access/accounts","{\"accountType\":\"USER\",\"id\":1,\"enabled\":false,\"roleIds\":[]}"));
+  assertEquals("403",call(1,"GET","/address/selectAll",null).path("code").asText());
+  assertEquals("403",call(-1,"POST","/login","{\"username\":\"person1\",\"password\":\"unit-password\",\"role\":\"USER\"}").path("code").asText());
+  assertEquals("409",call(0,"PUT","/admin/access/accounts","{\"accountType\":\"ADMIN\",\"id\":1,\"enabled\":false}").path("code").asText());
+ }
+ @Test void anonymousFileWritesAreRejected(){
+  assertNotEquals("200",call(-1,"DELETE","/files/unowned.png",null).path("code").asText());
+  assertEquals("403",call(1,"DELETE","/files/unowned.png",null).path("code").asText());
+ }
+
 }

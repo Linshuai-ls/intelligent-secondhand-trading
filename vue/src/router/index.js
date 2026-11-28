@@ -1,5 +1,7 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
+import { allowed, moduleForPath } from '@/utils/adminAccess'
+import axios from 'axios'
 Vue.use(VueRouter)
 
 // 解决导航栏或者底部导航tabBar中的vue-router在3.0版本以上频繁点击菜单报错的问题。
@@ -14,6 +16,7 @@ const routes = [
     name: 'Manager',
     component: () => import('../views/Manager.vue'),
     children: [
+      { path: 'roles', meta: { name: '角色与权限' }, component: () => import('../views/manager/RoleAccess') },
       {
         path: '403',
         name: 'NoAuth',
@@ -174,7 +177,7 @@ const router = new VueRouter({
   routes,
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   let user = JSON.parse(localStorage.getItem('xm-user') || '{}')
   if (to.path.startsWith('/front/') && !user.id) {
     next('/login')
@@ -212,6 +215,26 @@ router.beforeEach((to, from, next) => {
     } else if (user.role !== 'ADMIN') {
       next('/front/home')
     } else {
+      try {
+        const { data } = await axios.get((process.env.VUE_APP_BASEURL || '') + '/admin/access/me', {
+          headers: { token: user.token },
+        })
+        if (data.code !== '200') {
+          next('/login')
+          return
+        }
+        if (to.path !== '/403' && !allowed(to.path, data.data.permissions)) {
+          next(
+            to.path === '/home'
+              ? Object.keys(moduleForPath).find((p) => allowed(p, data.data.permissions)) || '/403'
+              : '/403'
+          )
+          return
+        }
+      } catch (e) {
+        next('/login')
+        return
+      }
       next()
     }
   } else {

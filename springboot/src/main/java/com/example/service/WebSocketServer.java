@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WebSocketServer {
     public static final Map<Integer, Session> sessionMap = new ConcurrentHashMap<>();
     @Resource private UserService users;
+    @Resource private com.example.admin.RoleAccess roleAccess;
     @OnOpen public void open(Session session, @PathParam("userId") Integer id) throws java.io.IOException {
         try {
             List<String> tokens = session.getRequestParameterMap().get("token");
@@ -26,6 +27,7 @@ public class WebSocketServer {
             Account user = users.selectById(id);
             if (user == null) throw new IllegalArgumentException();
             TokenUtils.verify(token, user.getPassword());
+            roleAccess.enabled(user);
             session.getUserProperties().put("userId", id);
             Session old = sessionMap.put(id, session);
             if (old != null && old.isOpen()) old.close();
