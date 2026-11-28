@@ -1,120 +1,88 @@
 <template>
-  <div class="container">
-    <div style="width: 500px;">
-      <img src="~@/assets/imgs/bg.jpg" alt="" style="width: 100%; margin-top: -150px">
-    </div>
-    <div style="flex: 1; background-color: #f8f8f8">
-      <div style="height: 50px; display: flex; align-items: center; background-color: white; padding-left: 20px">
-        <img src="~@/assets/imgs/logo1.png" alt="" style="width: 40px">
-        <span style="font-size: 24px; margin-left: 5px">二手交易网</span>
-      </div>
-      <div style="height: calc(100vh - 50px); display: flex; align-items: center; justify-content: center">
-        <div style="width: 400px; padding: 40px; background-color: white; border-radius: 5px;">
-          <div style="display: flex; margin-bottom: 50px; font-size: 24px">
-            <div style="border-bottom: 2px solid orangered; padding-bottom: 10px">登录</div>
-            <a style="color: #333" href="/register"><div style="margin-left: 10px;">注册</div></a>
-          </div>
-          <el-form :model="form" :rules="rules" ref="formRef">
-            <el-form-item prop="username">
-              <el-input size="medium" prefix-icon="el-icon-user" placeholder="请输入账号" v-model="form.username"></el-input>
-            </el-form-item>
-            <el-form-item prop="password">
-              <el-input size="medium" prefix-icon="el-icon-lock" placeholder="请输入密码" show-password  v-model="form.password"></el-input>
-            </el-form-item>
-            <el-form-item>
-              <div style="display: flex; align-items: center">
-                <div style="flex: 1">
-                  <el-input size="medium" v-model="code" placeholder="请输入验证码"></el-input>
-                </div>
-                <Identify @click.native="refreshCode" :identify-code="identifyCode"/>
-              </div>
-            </el-form-item>
-            <el-form-item prop="role">
-              <el-select v-model="form.role" style="width: 100%">
-                <el-option label="管理员" value="ADMIN"></el-option>
-                <el-option label="用户" value="USER"></el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button size="medium" style="width: 100%; background-color: orangered; border-color: orangered; color: white" @click="login">登 录</el-button>
-            </el-form-item>
-          </el-form>
-        </div>
-      </div>
-    </div>
-  </div>
+  <AuthLayout title="登录">
+    <el-alert
+      v-if="error"
+      class="auth-error"
+      :title="error"
+      type="error"
+      show-icon
+      :closable="false"
+      role="alert"
+    />
+    <el-form
+      ref="formRef"
+      class="auth-form"
+      :model="form"
+      :rules="rules"
+      label-position="top"
+      @submit.native.prevent="login"
+    >
+      <el-form-item label="账号" prop="username" for="login-username"
+        ><el-input
+          id="login-username"
+          v-model.trim="form.username"
+          label="账号"
+          placeholder="输入账号"
+          prefix-icon="el-icon-user"
+          autocomplete="username"
+          autocapitalize="none"
+          :disabled="submitting"
+      /></el-form-item>
+      <el-form-item label="密码" prop="password" for="login-password"
+        ><AuthPassword v-model="form.password" input-id="login-password" :disabled="submitting"
+      /></el-form-item>
+      <el-form-item label="登录身份" prop="role"
+        ><el-radio-group v-model="form.role" class="auth-role" :disabled="submitting" aria-label="登录身份"
+          ><el-radio-button label="USER">用户</el-radio-button
+          ><el-radio-button label="ADMIN">管理员</el-radio-button></el-radio-group
+        ></el-form-item
+      >
+      <el-button class="auth-submit" type="primary" native-type="submit" :loading="submitting"
+        >登录</el-button
+      >
+    </el-form>
+    <p class="auth-switch">还没有账号？<router-link to="/register">注册</router-link></p>
+  </AuthLayout>
 </template>
-
 <script>
-import Identify from "@/components/Identify";
+import AuthLayout from '@/components/market/AuthLayout'
+import AuthPassword from '@/components/market/AuthPassword'
 export default {
-  name: "Login",
-  components: {Identify},
-  data() {
-    return {
-      form: { role: 'ADMIN' },
-      code: '',
-      // 图片验证码
-      identifyCode: '',
-      // 验证码规则
-      identifyCodes: '3456789ABCDEFGHGKMNPQRSTUVWXY',
-      rules: {
-        username: [
-          { required: true, message: '请输入账号', trigger: 'blur' },
-        ],
-        password: [
-          { required: true, message: '请输入密码', trigger: 'blur' },
-        ]
-      }
-    }
-  },
-  created() {
-    this.refreshCode()
-  },
+  name: 'Login',
+  components: { AuthLayout, AuthPassword },
+  data: () => ({
+    form: { username: '', password: '', role: 'USER' },
+    submitting: false,
+    error: '',
+    rules: {
+      username: [{ required: true, message: '输入账号', trigger: 'blur' }],
+      password: [{ required: true, message: '输入密码', trigger: 'blur' }],
+    },
+  }),
   methods: {
-    login() {
-      this.$refs['formRef'].validate((valid) => {
-        if (valid) {
-          // 验证通过
-          this.$request.post('/login', this.form).then(res => {
-            if (res.code === '200') {
-              let user = res.data
-              localStorage.setItem("xm-user", JSON.stringify(res.data))  // 存储用户数据
-              if (user.role === 'USER') {
-                location.href = '/front/home'
-              } else {
-                location.href = '/home'
-              }
-              this.$message.success('登录成功')
-            } else {
-              this.$message.error(res.msg)
-            }
-          })
+    async login() {
+      if (this.submitting) return
+      this.submitting = true
+      this.error = ''
+      try {
+        const valid = await this.$refs.formRef.validate().catch(() => false)
+        if (!valid) return
+        const r = await this.$request.post('/login', { ...this.form })
+        if (r.code !== '200') {
+          this.error = r.msg || '登录失败，请检查账号、密码和身份'
+          return
         }
-      })
-    },
-    // 切换验证码
-    refreshCode() {
-      this.identifyCode = ''
-      this.makeCode(this.identifyCodes, 4)
-    },
-    // 生成随机验证码
-    makeCode(o, l) {
-      for (let i = 0; i < l; i++) {
-        this.identifyCode += this.identifyCodes[Math.floor(Math.random() * (this.identifyCodes.length))]
+        localStorage.setItem('xm-user', JSON.stringify(r.data))
+        await this.$router.push(r.data.role === 'USER' ? '/front/home' : '/home')
+      } catch (e) {
+        this.error =
+          e.code === 'ECONNABORTED'
+            ? '请求超时，请重试'
+            : (e.response && e.response.data && e.response.data.msg) || '暂时无法登录，请稍后重试'
+      } finally {
+        this.submitting = false
       }
     },
-  }
+  },
 }
 </script>
-
-<style scoped>
-.container {
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-}
-a {
-  color: #2a60c9;
-}
-</style>

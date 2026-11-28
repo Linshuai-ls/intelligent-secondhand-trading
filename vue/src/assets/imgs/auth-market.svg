@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="460" viewBox="0 0 580 460" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="100" y1="50" x2="480" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#edf3e5"/><stop offset="1" stop-color="#dfe9da"/></linearGradient>
+    <linearGradient id="box" x1="213" y1="265" x2="385" y2="395" gradientUnits="userSpaceOnUse"><stop stop-color="#dfbd8d"/><stop offset="1" stop-color="#c99d68"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="170%" height="190%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#426341" flood-opacity=".10"/></filter>
+  </defs>
+  <path d="M71 175C61 99 145 41 239 49c78-31 180-3 210 68 81 16 101 100 63 157 14 77-64 133-152 123-58 38-146 23-182-16-98 12-152-50-131-113-24-32-7-71 24-93Z" fill="url(#paper)"/>
+  <ellipse cx="295" cy="410" rx="216" ry="17" fill="#d2dece" opacity=".6"/>
+  <path d="M119 208c-36 25-46 63-22 91m374-74c30 28 31 66 4 89" stroke="#a3b69a" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 9"/>
+  <circle cx="87" cy="128" r="7" fill="#d6b27a"/><circle cx="500" cy="125" r="5" fill="#94ae8c"/><circle cx="461" cy="374" r="6" fill="#d6b27a"/>
+  <path d="m169 29 2 8 8 2-8 2-2 8-2-8-8-2 8-2Zm352 237 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z" fill="#90a884"/>
+  <!-- Camera: a distinct illustrated item, with a warm leather strap. -->
+  <g transform="translate(75 78) rotate(-10 80 85)" filter="url(#shadow)">
+    <rect width="162" height="170" rx="19" fill="#fffefa" stroke="#d9e1d2"/>
+    <rect x="13" y="13" width="136" height="115" rx="12" fill="#ecf0e4"/>
+    <path d="M38 62c-19-30-10-43 3-39 14 5 0 24 5 39" stroke="#c99b66" stroke-width="6" stroke-linecap="round"/>
+    <rect x="31" y="55" width="102" height="57" rx="11" fill="#4c6d54"/>
+    <path d="m55 55 8-12h30l8 12" fill="#4c6d54"/><rect x="41" y="65" width="18" height="10" rx="3" fill="#c1cfaf"/>
+    <circle cx="89" cy="84" r="25" fill="#ccd5bc"/><circle cx="89" cy="84" r="18" fill="#263f35"/><circle cx="89" cy="84" r="11" fill="#718c76"/><circle cx="84" cy="79" r="4" fill="#e5ecdc"/>
+    <rect x="16" y="141" width="72" height="6" rx="3" fill="#a7b99b"/><rect x="16" y="153" width="43" height="5" rx="2.5" fill="#d9e3d1"/>
+    <circle cx="138" cy="146" r="8" fill="#e4ece0"/><path d="m134 146 3 3 5-6" stroke="#72946d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Headphones: separate floating product card. -->
+  <g transform="translate(353 72) rotate(10 78 85)" filter="url(#shadow)">
+    <rect width="156" height="169" rx="19" fill="#fffefa" stroke="#d9e1d2"/>
+    <rect x="13" y="13" width="130" height="115" rx="12" fill="#f1ebdf"/>
+    <path d="M46 86V68c0-44 63-44 63 0v18" stroke="#d8c39e" stroke-width="17" stroke-linecap="round"/>
+    <path d="M46 86V68c0-44 63-44 63 0v18" stroke="#6e8068" stroke-width="9" stroke-linecap="round"/>
+    <rect x="32" y="69" width="24" height="39" rx="10" fill="#425f49"/><rect x="99" y="69" width="24" height="39" rx="10" fill="#425f49"/>
+    <rect x="38" y="75" width="10" height="27" rx="5" fill="#9bad8b"/><rect x="108" y="75" width="8" height="27" rx="4" fill="#9bad8b"/>
+    <rect x="16" y="141" width="66" height="6" rx="3" fill="#a7b99b"/><rect x="16" y="153" width="39" height="5" rx="2.5" fill="#d9e3d1"/>
+    <path d="m130 142 4-4 4 4v10h-8Z" fill="#d5b17e"/>
+  </g>
+  <!-- Parcel: softly shaded three dimensional box, no invented labels. -->
+  <g filter="url(#shadow)">
+    <path d="m208 276 100-49 108 46-105 52Z" fill="#ecd3aa"/>
+    <path d="m208 276 103 49v91l-103-49Z" fill="url(#box)"/>
+    <path d="m311 325 105-52v92l-105 51Z" fill="#c29a69"/>
+    <path d="m256 252 103 49 15-8-103-48Z" fill="#fff6de"/><path d="m359 301 15-8v43l-15 8Z" fill="#ead3ac"/>
+    <path d="m311 325 105-52M311 325v91" stroke="#b78e5b" stroke-width="2"/>
+    <path d="m250 315 28 13v30l-28-13Z" fill="#f4e6cc"/>
+    <path d="m256 327 15 7m-15 1 10 5" stroke="#a78e6c" stroke-width="2" stroke-linecap="round"/>
+    <path d="m359 367 16-8m-11 1v15m-9-9 8-7 9-1" stroke="#8d704e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Books on a small shelf. -->
+  <g transform="translate(94 285)">
+    <rect x="0" y="1" width="25" height="98" rx="4" fill="#618360"/><path d="M6 12h13M6 22h13M6 80h13" stroke="#b7c9a9" stroke-width="2"/>
+    <rect x="29" y="15" width="22" height="84" rx="4" fill="#d4ae7a"/><path d="M35 26h10M35 80h10" stroke="#f0ddbc" stroke-width="2"/>
+    <path d="m56 6 23-5 21 94-23 5Z" fill="#b0c39f"/><path d="m63 18 12-3m4 64 12-3" stroke="#eaf0de" stroke-width="2"/>
+    <rect x="-10" y="100" width="120" height="9" rx="4.5" fill="#a8b99b"/>
+  </g>
+  <!-- Potted plant and a small confirmation mark. -->
+  <g transform="translate(458 286)">
+    <path d="M13 74c-1-31 10-42 11-70M14 65C4 47-5 43-7 28m22 29c14-15 22-28 24-42" stroke="#77936d" stroke-width="3" stroke-linecap="round"/>
+    <path d="M23 29C5 22 10 6 25 0c5 14 8 20-2 29ZM6 52C-14 47-18 31-10 19 5 24 13 39 6 52Zm15-8c0-19 15-29 29-25-2 17-14 25-29 25Z" fill="#9db78f"/>
+    <path d="M-1 74h37l-7 43H6Z" fill="#e4c89d"/><path d="M0 74h35" stroke="#b9a181" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(263 109)" filter="url(#shadow)"><circle r="31" fill="#fffefa" stroke="#dce5d5"/><path d="m-12 0 8 9L14-11" stroke="#668d5d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
