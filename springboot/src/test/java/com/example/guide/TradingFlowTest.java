@@ -60,6 +60,14 @@ class TradingFlowTest {
     private String create(){JsonNode r=call(1,"POST","/guide/sessions","{\"text\":\"电脑选购\"}");ok(r);return r.path("data").path("id").asText();}
     private JsonNode checkout(int buyer) {return call(buyer,"POST","/orders/add","{\"goodsId\":100,\"addressId\":"+buyer+",\"total\":0.01,\"saleId\":3}");}
     private int orderId(){return db.queryForObject("select id from orders limit 1",Integer.class);}
+    @Test void catalogFiltersPricesBeforePaginationAndSortsResults() {
+        for(int i=1;i<=3;i++) db.update("insert into goods(id,name,price,category,user_id,status,sale_status,date,read_count) values(?,? ,?,'图书与学习用品',2,'通过','上架','2026-11-28',0)",100+i,"筛选图书"+i,i*100);
+        JsonNode low=call(1,"GET","/goods/selectFrontPage?name=筛选图书&minPrice=100&maxPrice=200&sort=价格升序&pageNum=1&pageSize=1",null);ok(low);
+        assertEquals(2,low.path("data").path("total").asInt());assertEquals(101,low.path("data").path("list").get(0).path("id").asInt());
+        JsonNode high=call(1,"GET","/goods/selectFrontPage?name=筛选图书&minPrice=100&maxPrice=200&sort=价格降序&pageNum=1&pageSize=1",null);ok(high);assertEquals(102,high.path("data").path("list").get(0).path("id").asInt());
+        assertEquals("400",call(1,"GET","/goods/selectFrontPage?minPrice=201&maxPrice=200",null).path("code").asText());
+        assertEquals("400",call(1,"GET","/goods/selectFrontPage?minPrice=-1",null).path("code").asText());
+    }
     @Test void suggestionsPrioritizeRequiredFieldsLimitThreeAndReusePending() {
         String id=create();
         String demand="{\"version\":0,\"demand\":{\"criteria\":[{\"field\":\"brand\",\"value\":\"A\"},{\"field\":\"repairHistory\",\"value\":\"未维修\",\"required\":true},{\"field\":\"accessories\",\"value\":\"电源\",\"required\":true},{\"field\":\"memoryGb\",\"value\":\"16\"}]}}";

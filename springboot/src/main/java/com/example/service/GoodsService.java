@@ -140,6 +140,10 @@ public class GoodsService {
      * service
      */
     public PageInfo<Goods> selectFrontPage(Goods goods, Integer pageNum, Integer pageSize) {
+        if ((goods.getMinPrice()!=null && goods.getMinPrice().signum()<0)
+                || (goods.getMaxPrice()!=null && goods.getMaxPrice().signum()<0)
+                || (goods.getMinPrice()!=null && goods.getMaxPrice()!=null && goods.getMinPrice().compareTo(goods.getMaxPrice())>0))
+            throw new CustomException("400", "请填写有效的价格范围");
         Account currentUser = TokenUtils.getCurrentUser();
         if(RoleEnum.USER.name().equals(currentUser.getRole())){
             goods.setUserId(currentUser.getId());

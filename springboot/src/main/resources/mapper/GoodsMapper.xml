@@ -114,9 +114,15 @@
             <if test="userId != null"> and goods.user_id != #{userId}</if>
             <if test="name != null"> and goods.name like concat('%', #{name}, '%')</if>
             <if test="category != null"> and goods.category = #{category}</if>
+            <if test="minPrice != null"> and goods.price &gt;= #{minPrice}</if>
+            <if test="maxPrice != null"> and goods.price &lt;= #{maxPrice}</if>
         </where>
-        <if test="sort == '最新'"> order by goods.id desc</if>
-        <if test="sort == '最热'"> order by goods.read_count desc</if>
+        <choose>
+            <when test="sort == '最热'">order by goods.read_count desc,goods.id desc</when>
+            <when test="sort == '价格升序'">order by goods.price asc,goods.id desc</when>
+            <when test="sort == '价格降序'">order by goods.price desc,goods.id desc</when>
+            <otherwise>order by goods.id desc</otherwise>
+        </choose>
     </select>
 
 </mapper>

@@ -1,192 +1,100 @@
 <template>
-  <div style="width: 70%; margin: 10px auto" class="card">
-    <div>
-      <el-table :data="tableData" strip>
-        <el-table-column prop="name" label="名称" show-overflow-tooltip></el-table-column>
-        <el-table-column prop="price" label="价格">
-          <template v-slot="scope">
-            <span style="color: red">¥{{scope.row.price}}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="content" label="详情" width="100">
-          <template v-slot="scope">
-            <el-button @click="preview(scope.row.content)">显示详情</el-button>
-          </template>
-        </el-table-column>
-        <el-table-column prop="address" label="发货地址"></el-table-column>
-        <el-table-column prop="img" label="图片">
-          <template v-slot="scope">
-            <el-image v-if="scope.row.img" style="width: 50px" :src="scope.row.img" :preview-src-list="[scope.row.img]"></el-image>
-          </template>
-        </el-table-column>
-        <el-table-column prop="date" label="上架日期"></el-table-column>
-        <el-table-column prop="status" label="审核状态">
-          <template v-slot="scope">
-            <el-tag type="info" v-if="scope.row.status === '待审核'">待审核</el-tag>
-            <el-tag type="success" v-if="scope.row.status === '通过'">通过</el-tag>
-            <el-tag type="danger" v-if="scope.row.status === '拒绝'">拒绝</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="category" label="分类"></el-table-column>
-        <el-table-column prop="saleStatus" label="上架状态"></el-table-column>
-        <el-table-column prop="readCount" label="浏览量"></el-table-column>
-        <el-table-column label="操作" align="center" width="160">
-          <template v-slot="scope">
-            <el-button size="mini" type="primary" plain @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="mini" type="danger" plain @click="del(scope.row.id)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div style="margin: 15px 0">
+  <main>
+    <header class="market-heading">
+      <h1>我的商品</h1>
+      <el-button type="primary" icon="el-icon-plus" @click="$router.push('/front/addGoods')"
+        >发布闲置</el-button
+      >
+    </header>
+    <div v-loading="loading">
+      <el-result v-if="error" icon="warning" title="商品加载失败" :sub-title="error"
+        ><el-button slot="extra" @click="load(pageNum)">重试</el-button></el-result
+      >
+      <div v-else class="product-grid">
+        <ProductCard v-for="item in tableData" :key="item.id" :product="item"
+          ><div class="goods-status">
+            <el-tag size="mini" :type="item.status === '通过' ? 'success' : 'info'">{{ item.status }}</el-tag
+            ><span>{{ item.saleStatus }}</span>
+          </div>
+          <div class="goods-actions">
+            <el-button @click="$router.push('/front/addGoods?id=' + item.id)">编辑商品</el-button
+            ><el-button type="text" @click="remove(item)">删除</el-button>
+          </div></ProductCard
+        >
+      </div>
+      <el-empty v-if="!loading && !error && !tableData.length" description="还没有发布商品" />
+      <div v-if="total" class="market-pagination">
         <el-pagination
-            background
-            @current-change="handleCurrentChange"
-            :current-page="pageNum"
-            :page-sizes="[5, 10, 20]"
-            :page-size="pageSize"
-            layout="total, prev, pager, next"
-            :total="total">
-        </el-pagination>
+          background
+          :current-page="pageNum"
+          :page-size="12"
+          :pager-count="5"
+          layout="prev, pager, next"
+          :total="total"
+          @current-change="load"
+        />
       </div>
     </div>
-
-    <el-dialog title="内容" :visible.sync="fromVisible1" width="60%" :close-on-click-modal="false" destroy-on-close>
-      <div v-html="content"></div>
-    </el-dialog>
-
-
-  </div>
+  </main>
 </template>
 <script>
+import ProductCard from '@/components/market/ProductCard'
 export default {
-  name: "FrontGoods",
-  data() {
-    return {
-      tableData: [],  // 所有的数据
-      pageNum: 1,   // 当前的页码
-      pageSize: 10,  // 每页显示的个数
-      total: 0,
-      name: null,
-      fromVisible: false,
-      form: {},
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      rules: {
-      },
-      ids: [],
-      content: '',
-      fromVisible1: false
-    }
-  },
+  components: { ProductCard },
+  data: () => ({ tableData: [], pageNum: 1, total: 0, loading: false, error: '' }),
   created() {
     this.load(1)
   },
   methods: {
-    preview(content) {
-      this.content = content
-      this.fromVisible1 = true
-    },
-    changeStatus(row, status) {
-      this.$confirm('您确定操作吗？', '确认操作', {type: "warning"}).then(response => {
-        this.form = JSON.parse(JSON.stringify(row))  // 给form对象赋值  注意要深拷贝数据
-        this.form.status = status
-        this.$request.put('/goods/update', this.form).then(res => {
-          if (res.code === '200') {  // 表示成功保存
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(err => {})
-    },
-    handleAdd() {   // 新增数据
-      this.form = {}  // 新增数据的时候清空数据
-      this.fromVisible = true   // 打开弹窗
-    },
-    handleEdit(row) {   // 编辑数据
-      this.$router.push('/front/addGoods?id=' + row.id)
-    },
-    save() {   // 保存按钮触发的逻辑  它会触发新增或者更新
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request({
-            url: this.form.id ? '/goods/update' : '/goods/add',
-            method: this.form.id ? 'PUT' : 'POST',
-            data: this.form
-          }).then(res => {
-            if (res.code === '200') {  // 表示成功保存
-              this.$message.success('保存成功')
-              this.load(1)
-              this.fromVisible = false
-            } else {
-              this.$message.error(res.msg)  // 弹出错误的信息
-            }
-          })
-        }
-      })
-    },
-    del(id) {   // 单个删除
-      this.$confirm('您确定删除吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/goods/delete/' + id).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(() => {
-      })
-    },
-    handleSelectionChange(rows) {   // 当前选中的所有的行数据
-      this.ids = rows.map(v => v.id)
-    },
-    delBatch() {   // 批量删除
-      if (!this.ids.length) {
-        this.$message.warning('请选择数据')
-        return
+    async load(page = 1) {
+      this.pageNum = page
+      this.loading = true
+      this.error = ''
+      try {
+        const r = await this.$request.get('/goods/selectPage', { params: { pageNum: page, pageSize: 12 } })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.tableData = r.data.list || []
+        this.total = r.data.total || 0
+      } catch (e) {
+        this.error = e.message || '请稍后重试'
+      } finally {
+        this.loading = false
       }
-      this.$confirm('您确定批量删除这些数据吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/goods/delete/batch', {data: this.ids}).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(() => {
-      })
     },
-    load(pageNum) {  // 分页查询
-      if (pageNum) this.pageNum = pageNum
-      this.$request.get('/goods/selectPage', {
-        params: {
-          pageNum: this.pageNum,
-          pageSize: this.pageSize,
-          name: this.name,
-        }
-      }).then(res => {
-        if (res.code === '200') {
-          this.tableData = res.data?.list
-          this.total = res.data?.total
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
+    async remove(item) {
+      try {
+        await this.$confirm('删除“' + item.name + '”？', '删除商品', { type: 'warning' })
+        const r = await this.$request.delete('/goods/delete/' + item.id)
+        if (r.code !== '200') throw new Error(r.msg)
+        this.$message.success('商品已删除')
+        this.load(1)
+      } catch (e) {
+        if (e !== 'cancel' && e !== 'close') this.$message.error(e.message || '删除失败')
+      }
     },
-    reset() {
-      this.name = null
-      this.load(1)
-    },
-    handleCurrentChange(pageNum) {
-      this.load(pageNum)
-    },
-  }
+  },
 }
 </script>
-
 <style scoped>
-
+.goods-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #7a8a7b;
+  margin: 0 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf1e9;
+}
+.goods-actions {
+  display: flex;
+  gap: 12px;
+}
+.goods-actions .el-button:first-child {
+  flex: 1;
+}
+.goods-actions .el-button {
+  margin: 0;
+}
 </style>

@@ -1,147 +1,301 @@
 <template>
-  <div style="width: 50%; margin: 10px auto">
-    <div style="margin-bottom: 10px">
-      <el-button @click="$router.back()"><< 返回</el-button>
-    </div>
-
-    <div class="card">
-      <el-form :model="form" label-width="120px" style="padding-right: 50px" :rules="rules" ref="formRef">
-        <div style="text-align: center; font-size: 24px; margin: 30px 0">发布商品</div>
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="名称"></el-input>
-        </el-form-item>
-        <el-form-item label="价格" prop="price">
-          <el-input v-model="form.price" placeholder="价格"></el-input>
-        </el-form-item>
-        <el-form-item label="分类" prop="category">
-          <el-select v-model="form.category" style="width: 100%">
-            <el-option v-for="item in categoryList" :key="item.id" :value="item.name"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="图片" prop="img">
-          <el-upload
+  <main class="publish-page">
+    <header class="market-heading">
+      <div>
+        <h1>{{ form.id ? '编辑商品' : '发布闲置' }}</h1>
+      </div>
+      <el-button @click="$router.push('/front/goods')">我的商品</el-button>
+    </header>
+    <el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-position="top"
+      class="publish-form"
+      v-loading="loading"
+    >
+      <section class="surface">
+        <h2><span>01</span> 基本信息</h2>
+        <div class="publish-grid">
+          <el-form-item label="商品名称" prop="name"
+            ><el-input v-model="form.name" maxlength="100" placeholder="品牌、型号或商品名称" /></el-form-item
+          ><el-form-item label="商品分类" prop="category"
+            ><el-select v-model="form.category" placeholder="选择分类"
+              ><el-option v-for="c in categories" :key="c.id" :value="c.name" /></el-select></el-form-item
+          ><el-form-item label="售价（元）" prop="price"
+            ><el-input-number
+              v-model="form.price"
+              :min="0.01"
+              :max="99999999"
+              :precision="2"
+              :controls="false" /></el-form-item
+          ><el-form-item label="发货地" prop="address"
+            ><el-input v-model="form.address" maxlength="200" placeholder="填写城市或地区"
+          /></el-form-item>
+        </div>
+      </section>
+      <section class="surface">
+        <h2><span>02</span> 商品情况</h2>
+        <p class="section-note">按实际情况填写，不清楚的可留空。</p>
+        <GoodsAttributeForm
+          v-if="form.category"
+          v-model="attributes"
+          :fields="attributeFields"
+          :options="config.options"
+          :numeric="config.numericFields"
+        /><el-empty v-else description="先选择商品分类" :image-size="60" />
+      </section>
+      <section class="surface">
+        <h2><span>03</span> 图片与说明</h2>
+        <el-form-item label="商品主图" prop="img"
+          ><div class="upload-row">
+            <el-image
+              v-if="form.img"
+              class="upload-preview"
+              :src="form.img"
+              fit="cover"
+              :preview-src-list="[form.img]"
+            /><el-upload
               :action="$baseUrl + '/files/upload'"
               :headers="{ token: user.token }"
-              list-type="picture"
-              :on-success="handleImgSuccess"
-          >
-            <el-button type="primary">上传图片</el-button>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="发货地址" prop="address">
-          <el-input v-model="form.address" placeholder="发货地址"></el-input>
-        </el-form-item>
-        <el-form-item label="上架状态" prop="saleStatus">
-          <el-radio-group v-model="form.saleStatus">
-            <el-radio label="上架"></el-radio>
-            <el-radio label="下架"></el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="详情" prop="content">
-          <div id="editor"></div>
-        </el-form-item>
-        <div style="text-align: center; margin-bottom: 20px">
-          <el-button size="medium" type="primary" @click="save">确认发布</el-button>
-        </div>
-      </el-form>
-    </div>
-    <GoodsFacts v-if="form.id" :goods-id="form.id" editable />
-    <p v-else style="color: #777">先保存商品，再补充成色、维修情况和配件等信息。</p>
-  </div>
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              :show-file-list="false"
+              :before-upload="beforeUpload"
+              :on-success="uploaded"
+              :on-error="uploadFailed"
+              ><el-button icon="el-icon-upload2">{{ form.img ? '更换图片' : '上传实物照片' }}</el-button
+              ><small slot="tip">JPG、PNG、WebP 或 GIF，10 MB 以内</small></el-upload
+            >
+          </div></el-form-item
+        ><el-form-item label="商品说明"><div id="goods-editor" /></el-form-item
+        ><el-form-item label="上架设置"
+          ><el-radio-group v-model="form.saleStatus"
+            ><el-radio label="上架">审核通过后上架</el-radio
+            ><el-radio label="下架">暂不上架</el-radio></el-radio-group
+          ></el-form-item
+        >
+      </section>
+      <div class="publish-actions">
+        <el-button @click="$router.push('/front/goods')">返回</el-button
+        ><el-button type="primary" :loading="saving" :disabled="loading" @click="save">保存商品</el-button>
+      </div>
+    </el-form>
+  </main>
 </template>
-
 <script>
-import E from "wangeditor"
-import GoodsFacts from '@/components/GoodsFacts'
+import E from 'wangeditor'
+import GoodsAttributeForm from '@/components/market/GoodsAttributeForm'
+import { relevantFields } from '@/utils/goodsFields'
 export default {
-  components: { GoodsFacts },
-  name: "AddGoods",
-  data() {
-    return {
-      id: this.$route.query.id,
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      categoryList: [],
-      form: {
-        saleStatus: '下架'
-      },
-      rules: {
-        name: [
-          { required: true, message: '请输入商品名称', trigger: 'blur' }
-        ],
-        price: [
-          { required: true, message: '请输入商品价格', trigger: 'blur' }
-        ],
-        category: [
-          { required: true, message: '请选择商品分类', trigger: 'blur' }
-        ],
-        address: [
-          { required: true, message: '请输入发货地址', trigger: 'blur' }
-        ]
-      },
-      editor: null,
+  components: { GoodsAttributeForm },
+  data: () => ({
+    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    form: { saleStatus: '上架', price: undefined, category: '', img: '' },
+    attributes: {},
+    categories: [],
+    config: { fields: {}, baseFields: {}, categoryFields: {}, options: {}, numericFields: [] },
+    editor: null,
+    saving: false,
+    loading: true,
+    rules: {
+      name: [{ required: true, message: '填写商品名称', trigger: 'blur' }],
+      category: [{ required: true, message: '选择商品分类', trigger: 'change' }],
+      price: [{ required: true, message: '填写售价', trigger: 'blur' }],
+      address: [{ required: true, message: '填写发货地', trigger: 'blur' }],
+      img: [{ required: true, message: '上传商品主图', trigger: 'change' }],
+    },
+  }),
+  computed: {
+    attributeFields() {
+      const fields = relevantFields(this.config.baseFields || {}, this.form.category)
+      ;(this.config.categoryFields[this.form.category] || []).forEach((k) => {
+        fields[k] = this.config.fields[k]
+      })
+      return fields
+    },
+  },
+  async mounted() {
+    try {
+      const [cats, config] = await Promise.all([
+        this.api('get', '/category/selectAll'),
+        this.api('get', '/guide/config'),
+      ])
+      this.categories = cats
+      this.config = config
+      const id = this.$route.query.id
+      if (id) {
+        this.form = await this.api('get', '/goods/selectById/' + id)
+        this.form.price = Number(this.form.price)
+        const profile = await this.api('get', '/guide/goods/' + id + '/facts')
+        this.attributes = Object.fromEntries(Object.entries(profile.facts).map(([k, v]) => [k, v.value]))
+      }
+      this.initEditor(this.form.content || '')
+    } catch (e) {
+      this.$message.error(e.message || '加载失败')
+    } finally {
+      this.loading = false
     }
   },
-  mounted() {
-    this.loadCategory()
-    this.loadGoods()
+  beforeDestroy() {
+    if (this.editor) this.editor.destroy()
   },
   methods: {
-    loadGoods() {
-      if (this.id) {   // 编辑的情况下
-        this.$request.get('/goods/selectById/' + this.id).then(res => {
-          this.form = res.data || {}
-          this.setRichText(this.form.content)
+    async api(method, url, data) {
+      const r = await this.$request({ method, url, data })
+      if (r.code !== '200') throw new Error(r.msg)
+      return r.data
+    },
+    initEditor(html) {
+      this.editor = new E('#goods-editor')
+      this.editor.config.uploadImgServer = this.$baseUrl + '/files/editor/upload'
+      this.editor.config.uploadFileName = 'file'
+      this.editor.config.uploadImgHeaders = { token: this.user.token }
+      this.editor.config.uploadImgParams = { type: 'img' }
+      this.editor.config.zIndex = 10
+      this.editor.config.menus = [
+        'head',
+        'bold',
+        'italic',
+        'underline',
+        'list',
+        'justify',
+        'image',
+        'undo',
+        'redo',
+      ]
+      this.editor.create()
+      this.editor.txt.html(html)
+    },
+    beforeUpload(file) {
+      const valid =
+        ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) &&
+        file.size <= 10 * 1024 * 1024
+      if (!valid) this.$message.warning('选择10 MB以内的图片')
+      return valid
+    },
+    uploaded(r) {
+      if (r.code === '200') {
+        this.$set(this.form, 'img', r.data)
+        this.$refs.formRef.clearValidate('img')
+      } else this.$message.error(r.msg || '上传失败')
+    },
+    uploadFailed() {
+      this.$message.error('图片上传失败，请重试')
+    },
+    async save() {
+      if (this.saving) return
+      const valid = await this.$refs.formRef.validate().catch(() => false)
+      if (!valid) return
+      this.saving = true
+      let baseSaved = false
+      try {
+        this.form.content = this.editor.txt.html()
+        const saved = await this.api(
+          this.form.id ? 'put' : 'post',
+          this.form.id ? '/goods/update' : '/goods/add',
+          this.form
+        )
+        if (!this.form.id) this.$set(this.form, 'id', saved.id)
+        baseSaved = true
+        const profile = await this.api('get', '/guide/goods/' + this.form.id + '/facts')
+        const values = {}
+        Object.keys(this.attributeFields).forEach((k) => {
+          values[k] = this.attributes[k] || ''
         })
-      } else {
-        this.setRichText('')
+        await this.api('put', '/guide/goods/' + this.form.id + '/facts', {
+          version: profile.version,
+          facts: values,
+        })
+        this.$message.success('商品已保存，等待审核')
+        this.$router.push('/front/goods')
+      } catch (e) {
+        this.$message.error((baseSaved ? '商品已保存，补充信息未保存：' : '') + (e.message || '请重试'))
+      } finally {
+        this.saving = false
       }
     },
-    loadCategory() {
-      this.$request.get('/category/selectAll').then(res => {
-        this.categoryList = res.data || []
-      })
-    },
-    save() {   // 保存按钮触发的逻辑  它会触发新增或者更新
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.form.content = this.editor.txt.html()
-          this.$request({
-            url: this.form.id ? '/goods/update' : '/goods/add',
-            method: this.form.id ? 'PUT' : 'POST',
-            data: this.form
-          }).then(res => {
-            if (res.code === '200') {  // 表示成功保存
-              if (!this.form.id && res.data) this.$set(this.form, 'id', res.data.id)
-              this.$message.success('发布成功')
-            } else {
-              this.$message.error(res.msg)  // 弹出错误的信息
-            }
-          })
-        }
-      })
-    },
-    handleImgSuccess(response, file, fileList) {
-      this.form.img = response.data
-    },
-    setRichText(html) {
-      this.$nextTick(() => {
-        this.editor = new E(`#editor`)
-        this.editor.config.uploadImgServer = this.$baseUrl + '/files/editor/upload'
-        this.editor.config.uploadFileName = 'file'
-        this.editor.config.uploadImgHeaders = {
-          token: this.user.token
-        }
-        this.editor.config.uploadImgParams = {
-          type: 'img',
-        }
-        this.editor.create()  // 创建
-        this.editor.txt.html(html)
-      })
-    },
-  }
+  },
 }
 </script>
-
 <style scoped>
-
+.publish-page {
+  max-width: 900px !important;
+}
+.publish-form .surface {
+  margin-bottom: 20px;
+}
+.publish-form h2 {
+  font-size: 18px;
+  margin: 0 0 24px;
+}
+.publish-form h2 > span {
+  font-size: 12px;
+  color: #8b9f89;
+  margin-right: 10px;
+  font-weight: 400;
+}
+.publish-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+.publish-form .el-select,
+.publish-form .el-input-number {
+  width: 100%;
+}
+.section-note {
+  color: #7c8c7d;
+  font-size: 12px;
+  margin: -10px 0 22px;
+}
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.upload-preview {
+  width: 110px;
+  height: 110px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.upload-row small {
+  display: block;
+  color: #8a968b;
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.publish-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.publish-form /deep/ .w-e-toolbar {
+  flex-wrap: wrap;
+}
+.publish-form /deep/ .w-e-menu {
+  flex-shrink: 0;
+}
+.publish-form /deep/ .w-e-text-container {
+  height: 230px !important;
+}
+.publish-form /deep/ .w-e-text img {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .publish-grid {
+    grid-template-columns: 1fr;
+  }
+  .publish-form .el-radio {
+    margin: 0 18px 10px 0;
+  }
+  .upload-row {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .publish-actions .el-button {
+    flex: 1;
+  }
+}
 </style>

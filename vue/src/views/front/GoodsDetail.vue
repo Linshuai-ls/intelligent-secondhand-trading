@@ -1,95 +1,133 @@
 <template>
-  <div style="margin: 0 auto; padding: 10px 0; width: 50%">
-    <div style="display: flex; grid-gap: 20px; margin-bottom: 40px">
-      <img :src="goods.img" alt="" style="width: 50%; height: 400px; display: block">
-      <div style="flex: 1;width: 0;" >
-        <el-tooltip :content="goods.name" placement="top-start">
-          <div style="font-weight: bold; font-size: 26px; margin: 20px 0;width: 500px" class="line1">{{ goods.name }}</div>
-        </el-tooltip>
-        <div style="color: #666; font-size: 16px;">
-          <span>浏览 {{ goods.readCount }}</span>
-          <span style="margin-left: 20px">点赞 {{ goods.likesCount }}</span>
-          <span style="margin-left: 20px">收藏 {{ goods.collectCount }}</span>
-        </div>
-        <div style="color: red; font-size: 24px; margin: 40px 0">￥{{ goods.price }}</div>
-        <div style="margin-bottom: 20px"><span style="color: #666">发货地：</span> {{ goods.address }}</div>
-        <div style="margin-bottom: 20px"><span style="color: #666">卖家：</span> {{goods.userName}}
-          <el-tooltip effect="light" content="聊天" placement="right" :hide-after="2000">
-            <i @click="chat(goods.userId)" class="el-icon-chat-dot-round" style="font-size: 18px; margin-left: 3px; cursor: pointer"></i>
-          </el-tooltip>
-        </div>
-        <div style="margin-bottom: 40px"><span style="color: #666">发布日期：</span> {{ goods.date }}</div>
-        <div>
-          <el-button v-if="!goods.userLikes" @click="addLikes" size="medium" style="background-color: orangered; color: #eee; border-color: orangered">点赞</el-button>
-          <el-button v-if="goods.userLikes" @click="addLikes" size="medium" style="background-color: orangered; color: #eee; border-color: orangered">已点赞</el-button>
-          <el-button v-if="!goods.userCollect" @click="addCollect" size="medium" type="warning">收藏</el-button>
-          <el-button v-if="goods.userCollect"  @click="addCollect" size="medium" type="warning">已收藏</el-button>
-          <el-button size="medium" type="danger" @click="handleBuy">立即下单</el-button>
-        </div>
-      </div>
+  <main class="detail-page" v-loading="loading">
+    <div class="detail-back">
+      <el-button type="text" icon="el-icon-back" @click="$router.push('/front/home')">继续逛逛</el-button>
     </div>
-
-    <div>
-      <div style="display: flex; border-bottom: 1px solid orangered; margin-bottom: 10px">
-        <div style="padding: 10px 20px; cursor: pointer" :class="{ 'active' : current === '商品详情' }" @click="changeItem('商品详情')">商品详情</div>
-        <div style="padding: 10px 20px; cursor: pointer" :class="{ 'active' : current === '商品评论' }" @click="changeItem('商品评论')">商品评论</div>
+    <el-result v-if="loadError" icon="warning" title="暂时无法查看商品" :sub-title="loadError"
+      ><el-button slot="extra" @click="load">重新加载</el-button></el-result
+    >
+    <template v-else-if="goods.id"
+      ><section class="detail-overview">
+        <div class="detail-gallery">
+          <el-image :src="goods.img" fit="contain" :preview-src-list="goods.img ? [goods.img] : []"
+            ><div slot="error" class="detail-image-error">
+              <i class="el-icon-picture-outline" /><span>暂无图片</span>
+            </div></el-image
+          >
+        </div>
+        <div class="detail-summary">
+          <div class="detail-category">
+            {{ goods.category }} <span v-if="goods.saleStatus !== '上架'"> · {{ goods.saleStatus }}</span>
+          </div>
+          <h1>{{ goods.name }}</h1>
+          <p class="detail-stats">{{ goods.readCount || 0 }} 次浏览 · {{ goods.collectCount || 0 }} 人收藏</p>
+          <div class="detail-price">¥{{ Number(goods.price).toFixed(2) }}</div>
+          <div class="seller-line">
+            <el-avatar :size="36">{{ (goods.userName || '卖家').slice(0, 1) }}</el-avatar>
+            <div>
+              {{ goods.userName }}<small>{{ goods.address || '未填写发货地' }}</small>
+            </div>
+            <el-button
+              v-if="goods.userId !== user.id"
+              icon="el-icon-chat-dot-round"
+              aria-label="联系卖家"
+              @click="chat(goods.userId)"
+              >联系卖家</el-button
+            >
+          </div>
+          <p class="detail-date">发布于 {{ goods.date }}</p>
+          <div class="buy-actions">
+            <el-button type="primary" :disabled="!canBuy" @click="handleBuy">{{
+              goods.userId === user.id ? '我的商品' : canBuy ? '立即下单' : '暂不可购买'
+            }}</el-button
+            ><el-button
+              :aria-label="goods.userCollect ? '已收藏' : '收藏'"
+              :icon="goods.userCollect ? 'el-icon-star-on' : 'el-icon-star-off'"
+              @click="addCollect"
+              >{{ goods.userCollect ? '已收藏' : '收藏' }}</el-button
+            ><el-button
+              type="text"
+              :aria-label="goods.userLikes ? '已点赞' : '点赞'"
+              :icon="goods.userLikes ? 'el-icon-thumb' : 'el-icon-thumb'"
+              @click="addLikes"
+              >{{ goods.userLikes ? '已点赞' : '点赞' }}</el-button
+            >
+          </div>
+        </div>
+      </section>
+      <section class="surface detail-information">
+        <el-tabs v-model="current"
+          ><el-tab-pane label="商品详情" name="商品详情"
+            ><GoodsFacts :goods-id="id" :category="goods.category" />
+            <div class="rich-description" v-html="goods.content" /></el-tab-pane
+          ><el-tab-pane label="商品评论" name="商品评论"><Comment :fid="id" module="goods" /></el-tab-pane
+        ></el-tabs></section
+    ></template>
+    <el-dialog
+      title="选择收货地址"
+      :visible.sync="fromVisible"
+      width="min(560px,94vw)"
+      :close-on-click-modal="false"
+      destroy-on-close
+      ><el-radio-group v-model="form.addressId" class="address-options"
+        ><el-radio v-for="item in addressList" :key="item.id" :label="item.id"
+          ><strong>{{ item.name }} · {{ item.phone }}</strong
+          ><span>{{ item.address }}</span></el-radio
+        ></el-radio-group
+      >
+      <div class="address-actions">
+        <router-link to="/front/address" target="_blank">新增地址</router-link
+        ><el-button type="text" @click="loadAddress">刷新地址</el-button>
       </div>
-
-      <div v-if="current === '商品详情'">
-        <GoodsFacts :goods-id="id" />
-        <div v-html="goods.content"></div>
-      </div>
-
-      <div v-if="current === '商品评论'">
-          <Comment :fid="id" module="goods"/>
-      </div>
-    </div>
-    <el-dialog title="选择收货地址" :visible.sync="fromVisible" width="30%" :close-on-click-modal="false" destroy-on-close>
-      <div style="padding: 0 20px">
-        <el-radio-group v-model="form.addressId">
-          <el-radio v-for="item in addressList" :key="item.id" :label="item.id" style="margin-bottom: 10px">
-            {{ item.name + ' ' + item.address + ' ' + item.phone}}
-          </el-radio>
-        </el-radio-group>
-        <a v-if="addressList.length === 0" href="/front/address" target="_blank">还没有收货地址？去创建</a>
-      </div>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="fromVisible = false">取 消</el-button>
-        <el-button type="primary" @click="addOrder">确 定</el-button>
-      </div>
-    </el-dialog>
-  </div>
+      <span slot="footer"
+        ><el-button @click="fromVisible = false">取消</el-button
+        ><el-button type="primary" :loading="submitting" @click="addOrder">确认下单</el-button></span
+      ></el-dialog
+    >
+  </main>
 </template>
-
 <script>
-import Comment from "@/components/Comment";
+import Comment from '@/components/Comment'
 import GoodsFacts from '@/components/GoodsFacts'
 export default {
-  name: "GoodsDetail",
-  components:{
-    Comment, GoodsFacts
+  name: 'GoodsDetail',
+  components: {
+    Comment,
+    GoodsFacts,
   },
   data() {
     return {
       user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
       id: this.$route.query.id,
-      fromVisible:false,
-      form:{},
-      addressList:{},
+      fromVisible: false,
+      form: {},
+      addressList: [],
+      submitting: false,
+      loading: true,
+      loadError: '',
       goods: {},
-      current: '商品详情'
+      current: '商品详情',
     }
   },
   created() {
-    // 先更新浏览数
-    this.$request.put('/goods/updateReadCount/' + this.id).then(res => {
-      this.load()
-    })
+    this.$request
+      .put('/goods/updateReadCount/' + this.id)
+      .then((res) => {
+        this.load()
+      })
+      .catch(() => this.load())
     this.loadAddress()
+  },
+  computed: {
+    canBuy() {
+      return (
+        this.goods.status === '通过' && this.goods.saleStatus === '上架' && this.goods.userId !== this.user.id
+      )
+    },
   },
   methods: {
     chat(userId) {
-      this.$request.post('/chatGroup/add', { chatUserId: userId, userId: this.user.id }).then(res => {
+      this.$request.post('/chatGroup/add', { chatUserId: userId, userId: this.user.id }).then((res) => {
         if (res.code === '200') {
           this.$router.push('/front/chat')
         } else {
@@ -97,47 +135,56 @@ export default {
         }
       })
     },
-    addOrder() {
+    async addOrder() {
+      if (this.submitting) return
       if (!this.form.addressId) {
-        this.$message.warning('请选择收货地址')
+        this.$message.warning('选择收货地址')
         return
       }
-      this.form.goodsId = this.id
-      this.$request.post('/orders/add', this.form).then(res => {
+      this.submitting = true
+      try {
+        const r = await this.$request.post('/orders/add', {
+          goodsId: this.id,
+          addressId: this.form.addressId,
+        })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.$message.success('下单成功')
+        this.$router.push('/front/orders')
+      } catch (e) {
+        this.$message.error(e.message || '下单失败')
+      } finally {
+        this.submitting = false
+      }
+    },
+    loadAddress() {
+      this.$request
+        .get('/address/selectAll')
+        .then((res) => {
+          this.addressList = res.data || []
+        })
+        .catch(() => this.$message.error('地址加载失败'))
+    },
+    handleBuy() {
+      this.form = {}
+      this.loadAddress()
+      this.fromVisible = true
+    },
+    addCollect() {
+      this.$request.post('/collect/add', { fid: this.goods.id, module: 'goods' }).then((res) => {
         if (res.code === '200') {
-          console.log(this.form.addressId)
-          this.$message.success('下单成功')
-          this.$router.push('/front/orders')
+          this.$message.success('操作成功')
+          this.load()
         } else {
           this.$message.error(res.msg)
         }
       })
     },
-    loadAddress() {
-      this.$request.get('/address/selectAll').then(res => {
-        this.addressList = res.data || {}
-      })
-    },
-    handleBuy(){
-      this.form={}
-      this.fromVisible=true
-    },
-    addCollect(){
-      this.$request.post("/collect/add",{fid:this.goods.id,module:'goods'}).then(res=>{
-        if(res.code==='200'){
-          this.$message.success("操作成功")
+    addLikes() {
+      this.$request.post('/likes/add', { fid: this.goods.id, module: 'goods' }).then((res) => {
+        if (res.code === '200') {
+          this.$message.success('操作成功')
           this.load()
-        }else {
-          this.$message.error(res.msg)
-        }
-      })
-    },
-    addLikes(){
-      this.$request.post("/likes/add",{fid:this.goods.id,module:'goods'}).then(res=>{
-        if(res.code==='200'){
-          this.$message.success("操作成功")
-          this.load()
-        }else {
+        } else {
           this.$message.error(res.msg)
         }
       })
@@ -145,18 +192,202 @@ export default {
     changeItem(current) {
       this.current = current
     },
-    load() {
-      this.$request.get('/goods/selectById/' + this.id).then(res => {
-        this.goods = res.data || {}
-      })
-    }
-  }
+    async load() {
+      this.loading = true
+      this.loadError = ''
+      try {
+        const r = await this.$request.get('/goods/selectById/' + this.id)
+        if (r.code !== '200') throw new Error(r.msg)
+        this.goods = r.data
+      } catch (e) {
+        this.loadError = e.message || '商品加载失败'
+      } finally {
+        this.loading = false
+      }
+    },
+  },
 }
 </script>
 
 <style scoped>
-.active {
-  background-color: orangered;
-  color: #eee;
+.detail-back {
+  margin-bottom: 16px;
+}
+.detail-overview {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  background: #fff;
+  border: 1px solid #e0e8e2;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.detail-gallery {
+  background: #f0f3ef;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.detail-gallery > .el-image {
+  width: 100%;
+  height: 460px;
+}
+.detail-image-error {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #9bafa1;
+}
+.detail-image-error i {
+  font-size: 40px;
+}
+.detail-summary {
+  padding: 40px;
+  min-width: 0;
+}
+.detail-category {
+  font-size: 12px;
+  color: #7b8b7b;
+  margin-bottom: 14px;
+}
+.detail-summary h1 {
+  font-size: 28px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.detail-stats,
+.detail-date {
+  font-size: 12px;
+  color: #8b978b;
+  margin: 14px 0;
+}
+.detail-price {
+  font-size: 38px;
+  font-weight: 700;
+  color: #af553b;
+  margin: 26px 0 30px;
+}
+.seller-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 20px 0;
+  border-top: 1px solid #edf1eb;
+  border-bottom: 1px solid #edf1eb;
+  font-size: 14px;
+}
+.seller-line > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.seller-line small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #829080;
+}
+.seller-line .el-avatar {
+  background: #e5eee0;
+  color: #5c7c50;
+  flex-shrink: 0;
+}
+.buy-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.buy-actions .el-button {
+  margin: 0;
+}
+.buy-actions > .el-button--primary {
+  min-width: 150px;
+}
+.detail-information {
+  margin-top: 24px;
+}
+.rich-description {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #52634f;
+  overflow-wrap: anywhere;
+}
+.rich-description /deep/ img {
+  max-width: 100%;
+  height: auto;
+}
+.address-options {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.address-options .el-radio {
+  white-space: normal;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #e0e8e2;
+  border-radius: 10px;
+  display: flex;
+}
+.address-options /deep/ .el-radio__label {
+  white-space: normal;
+  line-height: 1.8;
+}
+.address-options strong {
+  display: block;
+  font-weight: 500;
+}
+.address-options span {
+  font-size: 13px;
+}
+.address-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+.address-actions a {
+  font-size: 13px;
+  color: #2d7153;
+}
+@media (max-width: 850px) {
+  .detail-summary {
+    padding: 28px;
+  }
+  .detail-gallery > .el-image {
+    height: 380px;
+  }
+  .detail-summary h1 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 650px) {
+  .detail-overview {
+    grid-template-columns: 1fr;
+  }
+  .detail-gallery {
+    padding: 16px;
+  }
+  .detail-gallery > .el-image {
+    height: 300px;
+  }
+  .detail-summary {
+    padding: 22px;
+  }
+  .detail-price {
+    font-size: 32px;
+    margin: 20px 0;
+  }
+  .buy-actions > .el-button--primary {
+    flex: 1;
+  }
+  .detail-information {
+    margin-top: 16px;
+  }
 }
 </style>

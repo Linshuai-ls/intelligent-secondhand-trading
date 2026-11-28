@@ -7,6 +7,12 @@ import java.math.BigDecimal;
  * 二手商品
 */
 public class Goods implements Serializable {
+    private java.math.BigDecimal minPrice;
+    private java.math.BigDecimal maxPrice;
+    public java.math.BigDecimal getMinPrice() { return minPrice; }
+    public void setMinPrice(java.math.BigDecimal value) { minPrice=value; }
+    public java.math.BigDecimal getMaxPrice() { return maxPrice; }
+    public void setMaxPrice(java.math.BigDecimal value) { maxPrice=value; }
     private static final long serialVersionUID = 1L;
 
     /** ID */

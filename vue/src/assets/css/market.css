@@ -1,0 +1,207 @@
+.front-app {
+  --market-ink: #243e34;
+  --market-muted: #708077;
+  --market-line: #e0e8e2;
+  --market-primary: #2d7153;
+  min-height: 100vh;
+  background: #f5f7f4;
+  color: var(--market-ink);
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+.front-app .route-content {
+  width: calc(100% - 64px) !important;
+  max-width: 1280px !important;
+  margin: 32px auto !important;
+  min-width: 0;
+}
+.front-app .market-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.front-app h1 {
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 0;
+  font-weight: 650;
+}
+.front-app .market-heading p {
+  margin: 8px 0 0;
+  color: var(--market-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.front-app .surface {
+  background: #fff;
+  border: 1px solid var(--market-line);
+  border-radius: 16px;
+  padding: 24px;
+}
+.front-app .market-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.front-app .muted {
+  color: var(--market-muted);
+  font-size: 13px;
+}
+.front-app .product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.front-app .market-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.front-app .el-button--primary {
+  background: #2d7153;
+  border-color: #2d7153;
+}
+.front-app .el-button--primary:hover {
+  background: #235c43;
+  border-color: #235c43;
+}
+.front-app .el-button--primary.is-disabled {
+  background: #a9bfb0;
+  border-color: #a9bfb0;
+}
+.front-app .el-button--primary.is-plain {
+  background: #edf5ee;
+  color: #2d7153;
+}
+.front-app .el-button--text {
+  color: #2d7153;
+}
+.front-app .el-checkbox__input.is-checked .el-checkbox__inner,
+.front-app .el-radio__input.is-checked .el-radio__inner {
+  background: #2d7153;
+  border-color: #2d7153;
+}
+.front-app .el-checkbox__input.is-checked + .el-checkbox__label,
+.front-app .el-radio__input.is-checked + .el-radio__label {
+  color: #2d7153;
+}
+.front-app .el-input__inner:focus,
+.front-app .el-textarea__inner:focus {
+  border-color: #2d7153;
+}
+.front-app .el-pagination.is-background .el-pager li:not(.disabled).active {
+  background: #2d7153;
+}
+.front-app .el-radio-button__orig-radio:checked + .el-radio-button__inner {
+  background: #2d7153;
+  border-color: #2d7153;
+  box-shadow: -1px 0 0 0 #2d7153;
+}
+.front-app .el-radio-button__inner:hover {
+  color: #2d7153;
+}
+.front-app .el-radio-button__orig-radio:checked + .el-radio-button__inner:hover {
+  color: #fff;
+}
+.front-app .el-button {
+  border-radius: 8px;
+}
+.front-app .el-input__inner {
+  border-radius: 8px;
+}
+.front-app .el-dialog {
+  border-radius: 16px;
+  max-width: calc(100vw - 24px);
+}
+.front-app .card {
+  box-shadow: none;
+  border: 1px solid var(--market-line);
+  border-radius: 14px;
+}
+.front-app .el-form-item__label {
+  color: #4b6055;
+}
+.front-app .el-empty {
+  padding: 52px 0;
+}
+.front-app .el-dialog__body {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  .front-app .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 750px) {
+  .front-app .route-content {
+    width: calc(100% - 32px) !important;
+    margin: 24px auto !important;
+  }
+  .front-app .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .front-app .surface {
+    padding: 18px;
+  }
+  .front-app h1 {
+    font-size: 24px;
+  }
+  .front-app .market-heading {
+    align-items: flex-start;
+  }
+  .front-app .el-message-box {
+    max-width: calc(100vw - 24px);
+  }
+}
+@media (max-width: 420px) {
+  .front-app .route-content {
+    width: calc(100% - 24px) !important;
+  }
+  .front-app .surface {
+    padding: 14px;
+  }
+}
+.front-app .route-content.payment-page {
+  max-width: 880px !important;
+  padding: 0;
+}
+.front-app .route-content.publish-page {
+  max-width: 960px !important;
+}
+.front-app .el-tabs__item.is-active,
+.front-app .el-tabs__item:hover {
+  color: #2d7153;
+}
+.front-app .el-tabs__active-bar {
+  background: #2d7153;
+}
+@media (max-width: 600px) {
+  .el-message-box {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+.front-app .el-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  margin-top: 6vh !important;
+}
+.front-app .el-dialog__header,
+.front-app .el-dialog__footer {
+  flex-shrink: 0;
+}
+.front-app .el-dialog__body {
+  min-height: 0;
+  overflow-y: auto;
+}
+.front-app .el-dialog__footer .confirm {
+  margin-top: 0;
+}
