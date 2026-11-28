@@ -80,9 +80,9 @@
           </div>
           <p v-else class="hint">描述需求，或手动设置选购条件。</p>
         </div>
-        <div class="results-heading candidate-heading">
+        <div ref="candidateResults" class="results-heading candidate-heading">
           <h3>
-            候选商品 <small v-if="version">{{ total }} 件</small>
+            候选商品 <small v-if="version">{{ candidates.length }} 件</small>
           </h3>
           <el-button size="small" :disabled="!version" @click="refresh(false)">刷新结果</el-button>
         </div>
@@ -99,7 +99,11 @@
           </ul>
         </div>
         <div v-if="version" class="result-tools">
-          <small v-if="checkedAt" class="hint">更新于 {{ checkedAt }} · 最多展示50件</small
+          <small v-if="checkedAt" class="hint"
+            >更新于 {{ checkedAt
+            }}<template v-if="total > candidates.length">
+              · 共匹配{{ total }}件，按推荐顺序展示前{{ candidates.length }}件</template
+            ></small
           ><el-button size="mini" :loading="loadingQuestions" @click="suggestQuestions"
             >生成询问建议</el-button
           >
@@ -110,7 +114,7 @@
         </div>
         <div class="candidate-grid">
           <ProductCard
-            v-for="c in candidates"
+            v-for="c in pagedCandidates"
             :key="c.product.id"
             class="candidate"
             :product="c.product"
@@ -129,6 +133,26 @@
             ></ProductCard
           >
         </div>
+        <nav
+          v-if="candidates.length > candidatePageSize"
+          class="candidate-pagination"
+          aria-label="候选商品分页"
+        >
+          <span class="hint"
+            >第{{ (candidatePage - 1) * candidatePageSize + 1 }}–{{
+              Math.min(candidatePage * candidatePageSize, candidates.length)
+            }}件，共{{ candidates.length }}件</span
+          >
+          <el-pagination
+            background
+            :current-page="candidatePage"
+            :page-size="candidatePageSize"
+            :pager-count="5"
+            layout="prev, pager, next"
+            :total="candidates.length"
+            @current-change="changeCandidatePage"
+          />
+        </nav>
         <el-empty
           v-if="!candidates.length"
           :description="version ? '暂无符合条件的商品' : '设置条件后查看商品'"
@@ -269,6 +293,8 @@ export default {
     categories: [],
     modelAvailable: false,
     candidates: [],
+    candidatePage: 1,
+    candidatePageSize: 4,
     total: 0,
     checkedAt: '',
     drafting: false,
@@ -283,6 +309,10 @@ export default {
     options: { condition: ['全新', '九成新', '八成新', '七成及以下'], repairHistory: ['未维修', '维修过'] },
   }),
   computed: {
+    pagedCandidates() {
+      const start = (this.candidatePage - 1) * this.candidatePageSize
+      return this.candidates.slice(start, start + this.candidatePageSize)
+    },
     historySessionId() {
       return this.sessions.some((s) => s.id === this.sessionId) ? this.sessionId : ''
     },
@@ -349,6 +379,17 @@ export default {
     clearInterval(this.timer)
   },
   methods: {
+    changeCandidatePage(page) {
+      this.candidatePage = page
+      this.$nextTick(() => {
+        const target = this.$refs.candidateResults
+        if (target)
+          target.scrollIntoView({
+            block: 'start',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          })
+      })
+    },
     selectHistory(id) {
       this.sessionId = id
       this.openSession()
@@ -374,6 +415,7 @@ export default {
       this.$message.error(e.message || '请求失败，请重试')
     },
     createSession() {
+      this.candidatePage = 1
       this.sessionId = ''
       this.version = 0
       this.demand = emptyDemand()
@@ -406,6 +448,7 @@ export default {
       }
     },
     async openSession() {
+      this.candidatePage = 1
       try {
         const id = this.sessionId
         const s = await this.api('get', `/guide/sessions/${id}`)
@@ -485,6 +528,7 @@ export default {
       }
     },
     applyResult(r) {
+      this.candidatePage = 1
       this.pendingUpdate = false
       if (r.changed) {
         this.changes = r.changes || []
@@ -647,7 +691,21 @@ export default {
 }
 .conversation {
   position: sticky;
-  top: 20px;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.conversation .results-heading,
+.conversation > .el-input,
+.conversation > .el-textarea,
+.conversation > .send,
+.conversation > .draft-error {
+  flex-shrink: 0;
+}
+.conversation .messages {
+  min-height: 80px;
+  flex: 0 1 280px;
 }
 .results {
   min-width: 0;
@@ -754,11 +812,24 @@ export default {
 }
 .candidate-heading {
   margin-bottom: 16px;
+  scroll-margin-top: 16px;
 }
 .candidate-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+.candidate-grid /deep/ .compact .product-photo {
+  width: 88px;
+  height: 88px;
+}
+.candidate-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
 }
 .result-tools {
   display: flex;
@@ -830,11 +901,13 @@ export default {
   margin-bottom: 18px;
 }
 @media (max-width: 1100px) {
+  .guide-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+}
+@media (max-width: 959px) {
   .candidate-grid {
     grid-template-columns: 1fr;
-  }
-  .guide-layout {
-    grid-template-columns: 300px minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
@@ -844,11 +917,15 @@ export default {
   }
   .conversation {
     position: static;
+    max-height: none;
   }
   .messages {
     height: auto;
     max-height: 260px;
     min-height: 100px;
+  }
+  .conversation .messages {
+    flex: 0 1 auto;
   }
   .empty-copy {
     padding: 12px 0;
