@@ -22,7 +22,11 @@
       :closable="false"
       show-icon
     />
-    <div class="guide-layout">
+    <div
+      ref="workspace"
+      class="guide-layout"
+      :style="workspaceHeight ? { '--guide-workspace-height': workspaceHeight + 'px' } : {}"
+    >
       <section class="panel conversation">
         <div class="results-heading">
           <h3>说说你的需求</h3>
@@ -92,12 +96,6 @@
           type="warning"
           :closable="false"
         />
-        <div v-if="visibleChanges.length && version" class="changes">
-          <div>推荐变化</div>
-          <ul>
-            <li v-for="(change, i) in visibleChanges" :key="i">{{ change }}</li>
-          </ul>
-        </div>
         <div v-if="version" class="result-tools">
           <small v-if="checkedAt" class="hint"
             >更新于 {{ checkedAt
@@ -108,29 +106,42 @@
             >生成询问建议</el-button
           >
         </div>
-        <div v-for="q in suggestions" :key="q.goodsId + q.field" class="suggestion">
-          <span>{{ q.goodsName }} · {{ fields[q.field] }}</span
-          ><el-button size="mini" @click="editQuestion(q)">编辑询问</el-button>
-        </div>
-        <div class="candidate-grid">
-          <ProductCard
-            v-for="c in pagedCandidates"
-            :key="c.product.id"
-            class="candidate"
-            :product="c.product"
-            compact
-            ><RecommendationEvidence
-              :reasons="c.reasons"
-              :missing="c.missingFields"
-              :fields="fields"
-              @ask="ask(c.product, $event)"
-            /><el-button type="text" :loading="explaining === c.product.id" @click="explain(c)"
-              >查看导购说明</el-button
+        <div ref="candidateList" class="candidate-scroll">
+          <div v-if="visibleChanges.length && version" class="changes">
+            <div>推荐变化</div>
+            <ul>
+              <li v-for="(change, i) in visibleChanges" :key="i">{{ change }}</li>
+            </ul>
+          </div>
+          <div v-for="q in suggestions" :key="q.goodsId + q.field" class="suggestion">
+            <span>{{ q.goodsName }} · {{ fields[q.field] }}</span
+            ><el-button size="mini" @click="editQuestion(q)">编辑询问</el-button>
+          </div>
+          <div class="candidate-grid">
+            <ProductCard
+              v-for="c in pagedCandidates"
+              :key="c.product.id"
+              class="candidate"
+              :product="c.product"
+              compact
+              ><RecommendationEvidence
+                :reasons="c.reasons"
+                :missing="c.missingFields"
+                :fields="fields"
+                @ask="ask(c.product, $event)"
+              /><el-button type="text" :loading="explaining === c.product.id" @click="explain(c)"
+                >查看导购说明</el-button
+              >
+              <p v-if="c.explanation" class="hint">{{ c.explanation }}</p>
+              <small v-if="hasPreferences" class="hint"
+                >偏好得分 {{ Math.round(c.score * 100) }}%</small
+              ></ProductCard
             >
-            <p v-if="c.explanation" class="hint">{{ c.explanation }}</p>
-            <small v-if="hasPreferences" class="hint"
-              >偏好得分 {{ Math.round(c.score * 100) }}%</small
-            ></ProductCard
+          </div>
+          <el-empty
+            v-if="!candidates.length"
+            :description="version ? '暂无符合条件的商品' : '设置条件后查看商品'"
+            ><el-button v-if="version" @click="conditionsVisible = true">调整条件</el-button></el-empty
           >
         </div>
         <nav
@@ -153,11 +164,6 @@
             @current-change="changeCandidatePage"
           />
         </nav>
-        <el-empty
-          v-if="!candidates.length"
-          :description="version ? '暂无符合条件的商品' : '设置条件后查看商品'"
-          ><el-button v-if="version" @click="conditionsVisible = true">调整条件</el-button></el-empty
-        >
       </section>
     </div>
     <el-dialog
@@ -295,6 +301,8 @@ export default {
     candidates: [],
     candidatePage: 1,
     candidatePageSize: 4,
+    workspaceHeight: null,
+    workspaceObserver: null,
     total: 0,
     checkedAt: '',
     drafting: false,
@@ -375,13 +383,43 @@ export default {
       this.error(e)
     }
   },
+  mounted() {
+    this.$nextTick(() => {
+      this.updateWorkspaceHeight()
+      window.addEventListener('resize', this.updateWorkspaceHeight)
+      if (typeof ResizeObserver !== 'undefined') {
+        this.workspaceObserver = new ResizeObserver(this.updateWorkspaceHeight)
+        for (const node of [
+          document.querySelector('.site-header'),
+          this.$el.querySelector('.market-heading'),
+          this.$el.querySelector('.session-bar'),
+        ]) {
+          if (node) this.workspaceObserver.observe(node)
+        }
+      }
+    })
+  },
   beforeDestroy() {
     clearInterval(this.timer)
+    window.removeEventListener('resize', this.updateWorkspaceHeight)
+    if (this.workspaceObserver) this.workspaceObserver.disconnect()
   },
   methods: {
+    updateWorkspaceHeight() {
+      if (!this.$refs.workspace || window.innerWidth <= 760) {
+        this.workspaceHeight = null
+        return
+      }
+      const top = this.$refs.workspace.getBoundingClientRect().top
+      this.workspaceHeight = Math.max(360, window.innerHeight - Math.max(top, 16) - 24)
+    },
     changeCandidatePage(page) {
       this.candidatePage = page
       this.$nextTick(() => {
+        if (window.innerWidth > 760 && this.$refs.candidateList) {
+          this.$refs.candidateList.scrollTop = 0
+          return
+        }
         const target = this.$refs.candidateResults
         if (target)
           target.scrollIntoView({
@@ -529,6 +567,9 @@ export default {
     },
     applyResult(r) {
       this.candidatePage = 1
+      this.$nextTick(() => {
+        if (this.$refs.candidateList) this.$refs.candidateList.scrollTop = 0
+      })
       this.pendingUpdate = false
       if (r.changed) {
         this.changes = r.changes || []
@@ -680,7 +721,9 @@ export default {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
+  height: var(--guide-workspace-height, calc(100dvh - 270px));
+  min-height: 360px;
 }
 .panel {
   background: #fff;
@@ -690,9 +733,9 @@ export default {
   min-width: 0;
 }
 .conversation {
-  position: sticky;
-  top: 16px;
-  max-height: calc(100dvh - 32px);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -704,11 +747,38 @@ export default {
   flex-shrink: 0;
 }
 .conversation .messages {
-  min-height: 80px;
-  flex: 0 1 280px;
+  min-height: 48px;
+  flex: 1 1 0;
+  height: auto;
+  overscroll-behavior: contain;
 }
 .results {
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.results > .condition-summary,
+.results > .results-heading,
+.results > .result-tools,
+.results > .el-alert,
+.results > .candidate-pagination {
+  flex-shrink: 0;
+}
+.results > .condition-summary {
+  max-height: 35%;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+.candidate-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 4px;
 }
 .results-heading {
   display: flex;
@@ -829,7 +899,9 @@ export default {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
 }
 .result-tools {
   display: flex;
@@ -914,10 +986,27 @@ export default {
   .guide-layout {
     grid-template-columns: 1fr;
     gap: 16px;
+    height: auto;
+    min-height: 0;
   }
   .conversation {
     position: static;
     max-height: none;
+    height: auto;
+    overflow: visible;
+  }
+  .results {
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .results > .condition-summary {
+    max-height: none;
+    overflow: visible;
+  }
+  .candidate-scroll {
+    overflow: visible;
+    padding-right: 0;
   }
   .messages {
     height: auto;

@@ -5,7 +5,8 @@ const fs = require('fs'),
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const chat = path.resolve(__dirname, '../..')
 const cfg = JSON.parse(fs.readFileSync(path.join(chat, '开发环境/本地配置/数据库账号.json'), 'utf8'))
-const out = path.join(chat, '测试数据/智能二手交易测试集-v2/测试运行/导购分页验收')
+const out =
+  process.env.GUIDE_QA_OUT || path.join(chat, '测试数据/智能二手交易测试集-v2/测试运行/导购分页验收')
 fs.mkdirSync(out, { recursive: true })
 ;(async () => {
   const browser = await chromium.launch({
@@ -107,6 +108,25 @@ fs.mkdirSync(out, { recursive: true })
       b = await cards.nth(1).boundingBox()
     assert(Math.abs(a.y - b.y) < 2 && b.x > a.x)
     pass('1012宽窗口每页4件，双列两行')
+    const left = await p.locator('.conversation').boundingBox()
+    const right = await p.locator('.results').boundingBox()
+    assert(Math.abs(left.y + left.height - right.y - right.height) < 2)
+    assert(left.y + left.height <= 893)
+    const list = p.locator('.candidate-scroll')
+    await p.locator('.results .el-loading-mask').waitFor({ state: 'hidden' })
+    assert(await list.evaluate((el) => el.scrollHeight > el.clientHeight))
+    const pageScroll = await p.evaluate(() => scrollY)
+    const listBox = await list.boundingBox()
+    await p.mouse.move(listBox.x + listBox.width / 2, listBox.y + Math.min(listBox.height / 2, 80))
+    await p.mouse.wheel(0, 500)
+    await p.waitForFunction(() => document.querySelector('.candidate-scroll').scrollTop > 0)
+    assert.equal(await p.evaluate(() => scrollY), pageScroll)
+    const pager = await p.locator('.candidate-pagination').boundingBox()
+    assert(pager.y + pager.height <= 893)
+    await list.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    pass('左右等高且在视口内，商品独立滚动，分页保持可见')
     await p.locator('.conversation textarea').fill('保留这段尚未发送的需求')
     const before = guideCalls,
       tags = await p.locator('.condition-tags').innerText(),
@@ -119,6 +139,7 @@ fs.mkdirSync(out, { recursive: true })
     assert.equal(await p.locator('.condition-tags').innerText(), tags)
     assert.equal(await p.locator('.messages').innerText(), messages)
     assert.equal(guideCalls, before)
+    assert.equal(await list.evaluate((el) => el.scrollTop), 0)
     assert(
       await p
         .locator('.candidate-heading')
