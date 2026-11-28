@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 
-@ControllerAdvice(basePackages="com.example.controller")
+@ControllerAdvice(basePackages="com.example")
 public class GlobalExceptionHandler {
 
     private static final Log log = LogFactory.get();
@@ -29,3 +29,4 @@ public class GlobalExceptionHandler {
         return Result.error(e.getCode(), e.getMsg());
     }
 }
+

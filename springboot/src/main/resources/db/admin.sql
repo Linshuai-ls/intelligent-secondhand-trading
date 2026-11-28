@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS admin_review_log (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, resource_type VARCHAR(16) NOT NULL,
+ resource_id INT NOT NULL, resource_title VARCHAR(255) NOT NULL,
+ previous_status VARCHAR(32) NOT NULL, decision VARCHAR(32) NOT NULL,
+ reason VARCHAR(500) NOT NULL, operator_id INT NOT NULL, created_at VARCHAR(32) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS admin_operation_log (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, operator_id INT NOT NULL,
+ method VARCHAR(10) NOT NULL, path VARCHAR(255) NOT NULL,
+ result_code VARCHAR(32) NOT NULL, created_at VARCHAR(32) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS guide_call_log (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, operation VARCHAR(16) NOT NULL,
+ status VARCHAR(20) NOT NULL, error_code VARCHAR(64) NOT NULL,
+ elapsed_ms BIGINT NOT NULL, created_at VARCHAR(32) NOT NULL
+);

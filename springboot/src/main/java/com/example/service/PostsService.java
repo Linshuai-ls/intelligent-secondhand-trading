@@ -26,6 +26,9 @@ public class PostsService {
      * 新增
      */
     public void add(Posts posts) {
+        com.example.guide.Access.userId();
+        posts.setId(null);
+        validate(posts);
         posts.setTime(DateUtil.now());  //当前的最新的时间
         Account currentUser = TokenUtils.getCurrentUser();
         posts.setUserId(currentUser.getId());
@@ -37,6 +40,7 @@ public class PostsService {
      * 删除
      */
     public void deleteById(Integer id) {
+        owned(id);
         postsMapper.deleteById(id);
     }
 
@@ -45,7 +49,7 @@ public class PostsService {
      */
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            postsMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -53,6 +57,10 @@ public class PostsService {
      * 修改
      */
     public void updateById(Posts posts) {
+        Posts old=owned(posts.getId());
+        if("ADMIN".equals(com.example.guide.Access.account().getRole()) && posts.getStatus()!=null && !java.util.Objects.equals(old.getStatus(),posts.getStatus())) throw new com.example.exception.CustomException("400","请使用内容审核入口");
+        if(posts.getTitle()!=null) validate(posts);
+        posts.setUserId(null); posts.setTime(null); posts.setReadCount(null);
         Account currentUser = TokenUtils.getCurrentUser();
         if (RoleEnum.USER.name().equals(currentUser.getRole())) {
             posts.setStatus(StatusEnum.NOT_AUDIT.value);
@@ -64,13 +72,18 @@ public class PostsService {
      * 根据ID查询
      */
     public Posts selectById(Integer id) {
-        return postsMapper.selectById(id);
+        Posts item=postsMapper.selectById(id);
+        if(item==null)throw new com.example.exception.CustomException("404","内容不存在");
+        Account a=com.example.guide.Access.account();
+        if(!"通过".equals(item.getStatus())&&!"ADMIN".equals(a.getRole())&&!java.util.Objects.equals(a.getId(),item.getUserId()))com.example.guide.Access.denied();
+        return item;
     }
 
     /**
      * 查询所有
      */
     public List<Posts> selectAll(Posts posts) {
+        if(!"ADMIN".equals(com.example.guide.Access.account().getRole()))posts.setUserId(com.example.guide.Access.userId());
         return postsMapper.selectAll(posts);
     }
 
@@ -98,5 +111,15 @@ public class PostsService {
 
     public void updateCount(Integer id) {
         postsMapper.updateCount(id);
+    }
+    private Posts owned(Integer id) {
+        Posts item=postsMapper.selectById(id);
+        if(item==null)throw new com.example.exception.CustomException("404","内容不存在");
+        Account a=com.example.guide.Access.account();
+        if(!"ADMIN".equals(a.getRole())&&!java.util.Objects.equals(a.getId(),item.getUserId()))com.example.guide.Access.denied();
+        return item;
+    }
+    private void validate(Posts item) {
+        if(item.getTitle()==null||item.getTitle().trim().isEmpty()||item.getTitle().length()>200)throw new com.example.exception.CustomException("400","标题需为1至200字");
     }
 }

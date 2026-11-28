@@ -26,6 +26,9 @@ public class HelpService {
      * 新增
      */
     public void add(Help help) {
+        com.example.guide.Access.userId();
+        help.setId(null);
+        validate(help);
         Account currentUser = TokenUtils.getCurrentUser();
         help.setUserId(currentUser.getId());
         help.setStatus("待审核");
@@ -37,6 +40,7 @@ public class HelpService {
      * 删除
      */
     public void deleteById(Integer id) {
+        owned(id);
         helpMapper.deleteById(id);
     }
 
@@ -45,7 +49,7 @@ public class HelpService {
      */
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            helpMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -53,6 +57,10 @@ public class HelpService {
      * 修改
      */
     public void updateById(Help help) {
+        Help old=owned(help.getId());
+        if("ADMIN".equals(com.example.guide.Access.account().getRole()) && help.getStatus()!=null && !java.util.Objects.equals(old.getStatus(),help.getStatus())) throw new com.example.exception.CustomException("400","请使用内容审核入口");
+        if(help.getTitle()!=null) validate(help);
+        help.setUserId(null); help.setTime(null);
         Account currentUser = TokenUtils.getCurrentUser();
         if (RoleEnum.USER.name().equals(currentUser.getRole())) {
             help.setStatus(StatusEnum.NOT_AUDIT.value);
@@ -64,13 +72,18 @@ public class HelpService {
      * 根据ID查询
      */
     public Help selectById(Integer id) {
-        return helpMapper.selectById(id);
+        Help item=helpMapper.selectById(id);
+        if(item==null)throw new com.example.exception.CustomException("404","内容不存在");
+        Account a=com.example.guide.Access.account();
+        if(!"通过".equals(item.getStatus())&&!"ADMIN".equals(a.getRole())&&!java.util.Objects.equals(a.getId(),item.getUserId()))com.example.guide.Access.denied();
+        return item;
     }
 
     /**
      * 查询所有
      */
     public List<Help> selectAll(Help help) {
+        if(!"ADMIN".equals(com.example.guide.Access.account().getRole()))help.setUserId(com.example.guide.Access.userId());
         return helpMapper.selectAll(help);
     }
 
@@ -93,4 +106,14 @@ public class HelpService {
         return PageInfo.of(list);
     }
 
+    private Help owned(Integer id) {
+        Help item=helpMapper.selectById(id);
+        if(item==null)throw new com.example.exception.CustomException("404","内容不存在");
+        Account a=com.example.guide.Access.account();
+        if(!"ADMIN".equals(a.getRole())&&!java.util.Objects.equals(a.getId(),item.getUserId()))com.example.guide.Access.denied();
+        return item;
+    }
+    private void validate(Help item) {
+        if(item.getTitle()==null||item.getTitle().trim().isEmpty()||item.getTitle().length()>200)throw new com.example.exception.CustomException("400","标题需为1至200字");
+    }
 }

@@ -79,7 +79,8 @@ public class GoodsService {
     @Transactional
     public void updateById(Goods goods) {
         if (goods.getId() == null || db.queryForList("select id from goods where id=? for update", goods.getId()).isEmpty()) throw new CustomException("404", "商品不存在");
-        owned(goods.getId());
+        Goods old=owned(goods.getId());
+        if("ADMIN".equals(Access.account().getRole()) && goods.getStatus()!=null && !Objects.equals(old.getStatus(),goods.getStatus())) throw new CustomException("400","请使用商品审核入口");
         if (db.queryForObject("select count(*) from trade_reservation where goods_id=?", Integer.class, goods.getId()) > 0) throw new CustomException("409", "商品已有交易订单，暂不能修改");
         goods.setUserId(null); goods.setDate(null); goods.setReadCount(null);
         if (!"ADMIN".equals(Access.account().getRole())) goods.setStatus(StatusEnum.NOT_AUDIT.value);

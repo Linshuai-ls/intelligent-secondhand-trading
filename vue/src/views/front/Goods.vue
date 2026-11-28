@@ -17,6 +17,7 @@
             ><span>{{ item.saleStatus }}</span>
           </div>
           <div class="goods-actions">
+            <ReviewHistory kind="goods" :id="item.id" />
             <el-button @click="$router.push('/front/addGoods?id=' + item.id)">编辑商品</el-button
             ><el-button type="text" @click="remove(item)">删除</el-button>
           </div></ProductCard
@@ -39,8 +40,9 @@
 </template>
 <script>
 import ProductCard from '@/components/market/ProductCard'
+import ReviewHistory from '@/components/market/ReviewHistory'
 export default {
-  components: { ProductCard },
+  components: { ProductCard, ReviewHistory },
   data: () => ({ tableData: [], pageNum: 1, total: 0, loading: false, error: '' }),
   created() {
     this.load(1)

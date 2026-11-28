@@ -25,6 +25,7 @@ public class ModelGateway {
     @Value("${guide.model.call-timeout-ms:35000}") private int callTimeoutMs = 35000;
     private okhttp3.OkHttpClient httpClient = ModelHttpClient.create();
     @Resource private ObjectMapper json;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private org.springframework.jdbc.core.JdbcTemplate callLog;
     public boolean available() { return url != null && !url.trim().isEmpty() && key != null && !key.trim().isEmpty() && model != null && !model.trim().isEmpty(); }
 
     public ModelReply extract(Demand current, List<Map<String,Object>> history, String message) {
@@ -33,6 +34,7 @@ public class ModelGateway {
     public ModelReply extract(Demand current, List<Map<String,Object>> history, String message, List<String> categories) {
         if (!available()) throw new CustomException("503", "尚未配置模型服务，可先手动填写选购条件");
         long started = System.nanoTime();
+        String outcome="SUCCESS", errorCode="";
         try {
             String categoryHint=categories.isEmpty()?"":"category只能使用以下平台分类名称，无法确定时留空，不自行缩写分类名："+json.writeValueAsString(categories)+"。";
             String prompt = categoryHint + "你是二手平台的需求整理助手，只返回JSON，不能查询数据库、编造商品或卖家信息。"
@@ -65,25 +67,27 @@ public class ModelGateway {
             if (reply.reply.isEmpty()) throw new IllegalArgumentException("empty");
             return reply;
         } catch (ResourceAccessException e) {
-            String reason = connectionFailure(e);
+            String reason = connectionFailure(e); outcome="FAILED";errorCode=reason;
             org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理连接失败：{}；耗时={}ms", reason, (System.nanoTime()-started)/1000000);
             String hint = reason.endsWith("TIMEOUT") ? "连接AI服务超时，请稍后重试或手动编辑条件"
                     : "与AI服务的连接暂时中断，请稍后重试或手动编辑条件";
             throw new CustomException("502", hint);
         } catch (HttpStatusCodeException e) {
-            int status = e.getRawStatusCode();
+            int status = e.getRawStatusCode();outcome="FAILED";errorCode="HTTP_"+status;
             org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理服务响应失败：HTTP {}；耗时={}ms", status, (System.nanoTime()-started)/1000000);
             throw new CustomException("502", status == 401 || status == 403 ? "AI服务认证失败，请检查服务配置"
                     : status == 429 ? "AI服务当前繁忙，请稍后重试或手动编辑条件" : "AI服务暂时无法响应，请稍后重试或手动编辑条件");
         } catch (CustomException e) {
+            outcome="FAILED";errorCode="VALIDATION";
             if (e instanceof DemandConflictException) throw e;
             org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理校验未通过：{}",e.getMessage());
             throw new CustomException("502", "这次需求未能整理成功，请重试或手动编辑条件");
         } catch (Exception e) {
+            outcome="FAILED";errorCode="INVALID_RESPONSE";
             // 不向客户端回显模型地址、密钥或供应商原始报错。
             org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("需求整理请求失败：{}",e.getClass().getSimpleName());
             throw new CustomException("502", "需求整理暂时不可用，请稍后重试或手动编辑条件");
-        }
+        } finally { recordCall("DRAFT",outcome,errorCode,started); }
     }
     private OkHttp3ClientHttpRequestFactory requestFactory() {
         return new OkHttp3ClientHttpRequestFactory(httpClient.newBuilder()
@@ -116,6 +120,7 @@ public class ModelGateway {
     }
     private String compose(String instruction, Object data, String outputField, String fallback) {
         if (!available()) return fallback;
+        long started=System.nanoTime();String outcome="SUCCESS",errorCode="";
         try {
             Map<String,Object> payload = new LinkedHashMap<>();
             payload.put("model", model); payload.put("max_tokens", 300);
@@ -124,10 +129,17 @@ public class ModelGateway {
             OkHttp3ClientHttpRequestFactory factory = requestFactory();
             HttpHeaders headers = new HttpHeaders(); headers.setContentType(MediaType.APPLICATION_JSON); headers.setBearerAuth(key);
             JsonNode choice = json.readTree(new RestTemplate(factory).postForObject(url, new HttpEntity<>(payload, headers), String.class)).path("choices").path(0);
-            if (!"stop".equals(choice.path("finish_reason").asText())) return fallback;
+            if (!"stop".equals(choice.path("finish_reason").asText())) {outcome="FALLBACK";errorCode="INCOMPLETE";return fallback;}
             String q = json.readTree(choice.path("message").path("content").asText()).path(outputField).asText();
-            return q.trim().isEmpty() || q.length() > 500 ? fallback : q.trim();
-        } catch (Exception e) { return fallback; }
+            if(q.trim().isEmpty() || q.length()>500){outcome="FALLBACK";errorCode="INVALID_RESPONSE";return fallback;}
+            return q.trim();
+        } catch (Exception e) {outcome="FALLBACK";errorCode=e instanceof HttpStatusCodeException ? "HTTP_"+((HttpStatusCodeException)e).getRawStatusCode() : "CONNECTION_OR_RESPONSE";return fallback;}
+        finally {recordCall("question".equals(outputField)?"QUESTION":"EXPLAIN",outcome,errorCode,started);}
+    }
+    private void recordCall(String operation,String status,String error,long started) {
+        if(callLog==null)return;
+        try {callLog.update("insert into guide_call_log(operation,status,error_code,elapsed_ms,created_at) values(?,?,?,?,?)",operation,status,error,(System.nanoTime()-started)/1000000,cn.hutool.core.date.DateUtil.now());}
+        catch(Exception e){org.slf4j.LoggerFactory.getLogger(ModelGateway.class).warn("模型调用记录写入失败");}
     }
     private Map<String,String> msg(String role, String content) {
         Map<String,String> m = new LinkedHashMap<>(); m.put("role", role); m.put("content", content); return m;
