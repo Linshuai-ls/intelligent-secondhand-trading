@@ -55,6 +55,7 @@ public class FeedbackService {
      */
     public void updateById(Feedback feedback) {
         com.example.guide.Access.admin();
+        if(feedback.getReply()==null||feedback.getReply().trim().isEmpty()||feedback.getReply().length()>2000)throw new com.example.exception.CustomException("400","请填写1至2000字回复");
         Feedback old=feedbackMapper.selectById(feedback.getId());
         if(old==null) throw new com.example.exception.CustomException("404","反馈不存在");
         old.setReply(feedback.getReply()); feedbackMapper.updateById(old);

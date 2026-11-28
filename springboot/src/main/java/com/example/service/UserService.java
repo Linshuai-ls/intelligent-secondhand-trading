@@ -22,6 +22,7 @@ import java.util.List;
  **/
 @Service
 public class UserService {
+    @Resource private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Resource
     private UserMapper userMapper;
@@ -35,6 +36,8 @@ public class UserService {
      * 新增
      */
     public void add(User user) {
+        user.setId(null);
+        if(user.getUsername()==null||user.getUsername().trim().isEmpty())throw new CustomException("400","请填写登录账号");
         //  1. 校验你的用户名是否重复
         User dbUser = userMapper.selectByUsername(user.getUsername());
         if (ObjectUtil.isNotEmpty(dbUser)) {
@@ -61,15 +64,22 @@ public class UserService {
      * 删除
      */
     public void deleteById(Integer id) {
+        com.example.guide.Access.admin();
+        for(String sql:java.util.Arrays.asList("select count(*) from goods where user_id=?","select count(*) from orders where user_id=? or sale_id=?","select count(*) from posts where user_id=?","select count(*) from help where user_id=?","select count(*) from guide_session where buyer_id=?","select count(*) from chat_info where user_id=? or chat_user_id=?","select count(*) from feedback where user_id=?")) {
+            int n=sql.contains(" or ")?db.queryForObject(sql,Integer.class,id,id):db.queryForObject(sql,Integer.class,id);
+            if(n>0)throw new CustomException("409","该用户有关联业务记录，不能删除");
+        }
+
         userMapper.deleteById(id);
     }
 
     /**
      * 批量删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            userMapper.deleteById(id);
+            deleteById(id);
         }
     }
 

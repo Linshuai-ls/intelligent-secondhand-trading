@@ -21,7 +21,12 @@ public class CommentService {
     /**
      * 新增
      */
+    @org.springframework.transaction.annotation.Transactional
     public void add(Comment comment) {
+        comment.setId(null);comment.setUserId(com.example.guide.Access.userId());
+        if(comment.getContent()==null||comment.getContent().trim().isEmpty()||comment.getContent().length()>500)throw new com.example.exception.CustomException("400","评论需为1至500字");
+        if(!java.util.Arrays.asList("goods","posts","help").contains(comment.getModule()))throw new com.example.exception.CustomException("400","评论板块无效");
+        if(comment.getPid()!=null){Comment parent=commentMapper.selectById(comment.getPid());if(parent==null||!java.util.Objects.equals(parent.getFid(),comment.getFid())||!java.util.Objects.equals(parent.getModule(),comment.getModule()))throw new com.example.exception.CustomException("400","回复对象不属于当前内容");}
         comment.setTime(DateUtil.now());
         commentMapper.insert(comment);
 
@@ -33,20 +38,24 @@ public class CommentService {
             Comment parentComment = commentMapper.selectById(comment.getPid());
             comment.setRootId(parentComment.getRootId());
         }
-        this.updateById(comment);
+        commentMapper.updateById(comment);
     }
 
     /**
      * 删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteById(Integer id) {
-        commentMapper.deleteById(id);
+        owned(id);
+        deepDelete(id);
     }
 
     /**
      * 递归删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteDeep(Integer id) {
+        owned(id);
         this.deepDelete(id);
     }
 
@@ -62,9 +71,10 @@ public class CommentService {
     /**
      * 批量删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            commentMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -72,7 +82,10 @@ public class CommentService {
      * 修改
      */
     public void updateById(Comment comment) {
-        commentMapper.updateById(comment);
+        owned(comment.getId());
+        if(comment.getContent()==null||comment.getContent().trim().isEmpty()||comment.getContent().length()>500)throw new com.example.exception.CustomException("400","评论需为1至500字");
+        Comment update=new Comment();update.setId(comment.getId());update.setContent(comment.getContent());
+        commentMapper.updateById(update);
     }
 
     /**
@@ -112,5 +125,10 @@ public class CommentService {
 
     public Integer selectCount(Integer fid, String module) {
         return commentMapper.selectCount(fid,module);
+    }
+    private void owned(Integer id){
+        Comment c=commentMapper.selectById(id);
+        if(c==null)throw new com.example.exception.CustomException("404","评论不存在");
+        if(!"ADMIN".equals(com.example.guide.Access.account().getRole())&&!java.util.Objects.equals(c.getUserId(),com.example.guide.Access.userId()))com.example.guide.Access.denied();
     }
 }

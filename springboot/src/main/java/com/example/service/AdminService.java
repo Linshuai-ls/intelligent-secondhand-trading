@@ -22,6 +22,7 @@ import java.util.List;
  **/
 @Service
 public class AdminService {
+    @Resource private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Resource
     private AdminMapper adminMapper;
@@ -30,6 +31,8 @@ public class AdminService {
      * 新增
      */
     public void add(Admin admin) {
+        admin.setId(null);
+        if(admin.getUsername()==null||admin.getUsername().trim().isEmpty())throw new CustomException("400","请填写登录账号");
         Admin dbAdmin = adminMapper.selectByUsername(admin.getUsername());
         if (ObjectUtil.isNotNull(dbAdmin)) {
             throw new CustomException(ResultCodeEnum.USER_EXIST_ERROR);
@@ -48,15 +51,20 @@ public class AdminService {
      * 删除
      */
     public void deleteById(Integer id) {
+        com.example.guide.Access.admin();
+        if(java.util.Objects.equals(id,com.example.guide.Access.account().getId()))throw new CustomException("409","不能删除当前登录管理员");
+        if(db.queryForObject("select count(*) from admin",Integer.class)<=1)throw new CustomException("409","至少保留一名管理员");
+
         adminMapper.deleteById(id);
     }
 
     /**
      * 批量删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteBatch(List<Integer> ids) {
         for (Integer id : ids) {
-            adminMapper.deleteById(id);
+            deleteById(id);
         }
     }
 

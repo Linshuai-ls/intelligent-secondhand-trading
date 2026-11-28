@@ -59,7 +59,12 @@ export default {
       { key: 'goodsPending', title: '待审核商品', path: '/goods?status=待审核', icon: 'el-icon-goods' },
       { key: 'postsPending', title: '待审核帖子', path: '/posts?status=待审核', icon: 'el-icon-document' },
       { key: 'helpPending', title: '待审核求购', path: '/help?status=待审核', icon: 'el-icon-search' },
-      { key: 'feedbackPending', title: '待回复反馈', path: '/feedback', icon: 'el-icon-chat-line-square' },
+      {
+        key: 'feedbackPending',
+        title: '待回复反馈',
+        path: '/feedback?status=pending',
+        icon: 'el-icon-chat-line-square',
+      },
     ],
   }),
   created() {

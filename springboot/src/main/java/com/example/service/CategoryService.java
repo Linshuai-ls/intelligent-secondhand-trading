@@ -13,6 +13,7 @@ import java.util.List;
  **/
 @Service
 public class CategoryService {
+    @Resource private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Resource
     private CategoryMapper categoryMapper;
@@ -31,16 +32,21 @@ public class CategoryService {
      */
     public void deleteById(Integer id) {
         com.example.guide.Access.admin();
+        Category old=categoryMapper.selectById(id);
+        if(old==null)throw new com.example.exception.CustomException("404","记录不存在");
+        if(db.queryForObject("select count(*) from goods where category=?",Integer.class,old.getName())>0)throw new com.example.exception.CustomException("409","该记录仍被使用，请先调整关联内容");
+        com.example.guide.Access.admin();
         categoryMapper.deleteById(id);
     }
 
     /**
      * 批量删除
      */
+    @org.springframework.transaction.annotation.Transactional
     public void deleteBatch(List<Integer> ids) {
         com.example.guide.Access.admin();
         for (Integer id : ids) {
-            categoryMapper.deleteById(id);
+            deleteById(id);
         }
     }
 
@@ -48,6 +54,10 @@ public class CategoryService {
      * 修改
      */
     public void updateById(Category category) {
+        com.example.guide.Access.admin();
+        Category old=categoryMapper.selectById(category.getId());
+        if(old==null)throw new com.example.exception.CustomException("404","记录不存在");
+        if(!java.util.Objects.equals(old.getName(),category.getName()) && db.queryForObject("select count(*) from goods where category=?",Integer.class,old.getName())>0)throw new com.example.exception.CustomException("409","该名称仍被使用，暂不能修改");
         com.example.guide.Access.admin();
         validate(category);
         categoryMapper.updateById(category);

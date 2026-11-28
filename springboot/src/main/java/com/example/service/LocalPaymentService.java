@@ -71,7 +71,7 @@ public class LocalPaymentService {
     }
     public boolean isLocal(int id) { return db.queryForObject("select count(*) from local_payment where order_id=?",Integer.class,id)>0; }
     public Map<String,Object> records(int id) {
-        Orders o=orders.selectById(id);if(o==null) throw new CustomException("404","订单不存在");participant(o);
+        Orders o=orders.selectById(id);if(o==null) throw new CustomException("404","订单不存在");if(!"ADMIN".equals(Access.account().getRole()))participant(o);
         Map<String,Object> r=new LinkedHashMap<>();
         r.put("attempts",db.queryForList("select status,amount,created_at,finished_at from local_payment_intent where order_id=? order by created_at,id",id));
         r.put("payments",db.queryForList("select trade_no,amount,status,channel,payment_method,paid_at,refund_no,refund_at from local_payment where order_id=?",id));

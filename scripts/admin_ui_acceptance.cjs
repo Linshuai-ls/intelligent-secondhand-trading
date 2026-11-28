@@ -79,6 +79,20 @@ fs.mkdirSync(out, { recursive: true })
     assert(await p.getByText('商品属性', { exact: true }).count())
     await p.screenshot({ path: path.join(out, '审核详情.png'), fullPage: true })
     checks.push('审核详情与属性加载')
+    current = 'order-records'
+    await p.goto('http://localhost:8080/orders')
+    await p.getByRole('button', { name: '查看详情', exact: true }).first().click()
+    await p.getByText('支付与退款记录', { exact: true }).waitFor()
+    await p.waitForLoadState('networkidle')
+    assert.equal(await p.getByRole('button', { name: '删除', exact: true }).count(), 0)
+    checks.push('订单详情及支付退款记录只读展示')
+    current = 'category-validation'
+    await p.goto('http://localhost:8080/category')
+    await p.getByRole('button', { name: /新增\s*分类/ }).click()
+    await p.getByRole('button', { name: '保存', exact: true }).click()
+    await p.getByText('请填写分类名称', { exact: true }).waitFor()
+    await p.getByRole('button', { name: '关闭', exact: true }).click()
+    checks.push('基础资料空表单阻止提交')
     await p.setViewportSize({ width: 390, height: 893 })
     for (const route of ['home', 'goods', 'orders', 'feedback', 'modelMonitor']) {
       current = 'mobile-' + route

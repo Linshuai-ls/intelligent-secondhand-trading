@@ -22,7 +22,7 @@ class AdminOperationsTest {
  @MockBean PaymentGateway payment;
  Map<Integer,String> tokens=new HashMap<>();
  @BeforeEach void seed(){
-  for(String t:Arrays.asList("admin_review_log","admin_operation_log","guide_call_log","trade_reservation","goods_profile","goods","posts","help","feedback","orders","admin","user"))db.update("delete from "+t);
+  for(String t:Arrays.asList("admin_review_log","admin_operation_log","guide_call_log","trade_reservation","goods_profile","goods","posts","help","feedback","orders","comment","category","circles","admin","user"))db.update("delete from "+t);
   db.update("insert into admin(id,username,password,name,role) values(1,'administrator','unit-password','管理员','ADMIN')");
   for(int id=1;id<=2;id++)db.update("insert into user(id,username,password,name,role) values(?,?,?,?,?)",id,"person"+id,"unit-password","成员"+id,"USER");
   db.update("insert into goods(id,name,price,category,user_id,status,sale_status,archived) values(100,'学习电脑',2200,'电脑与配件',2,'待审核','上架',0)");
@@ -68,5 +68,34 @@ class AdminOperationsTest {
   db.update("insert into guide_call_log(operation,status,error_code,elapsed_ms,created_at) values('DRAFT','FAILED','HTTP_429',200,'2026-11-28')");
   JsonNode r=call(0,"GET","/admin/ops/monitor/model?status=FAILED",null);ok(r);assertEquals(1,r.at("/data/total").asInt());assertFalse(r.at("/data/list/0").has("key"));
   ok(call(0,"GET","/admin/ops/monitor/inquiries",null));ok(call(0,"GET","/admin/ops/monitor/operations",null));
+ }
+
+ @Test void feedbackFiltersAndRepliesRequireAdmin(){
+  db.update("insert into feedback(id,title,content,user_id) values(1,'图片显示','图片打不开',1)");
+  JsonNode pending=call(0,"GET","/admin/ops/feedback?status=pending",null);ok(pending);assertEquals(1,pending.at("/data/total").asInt());
+  assertEquals("400",call(0,"PUT","/feedback/update","{\"id\":1,\"reply\":\" \"}").path("code").asText());
+  assertEquals("403",call(1,"PUT","/feedback/update","{\"id\":1,\"reply\":\"冒充回复\"}").path("code").asText());
+  ok(call(0,"PUT","/feedback/update","{\"id\":1,\"reply\":\"已检查图片地址，请刷新重试\"}"));
+  assertEquals(0,call(0,"GET","/admin/ops/feedback?status=pending",null).at("/data/total").asInt());
+  assertEquals(1,call(0,"GET","/admin/ops/feedback?status=replied",null).at("/data/total").asInt());
+ }
+ @Test void protectsReferencedRecordsAndCurrentAdministrator(){
+  db.update("insert into category(id,name) values(1,'电脑与配件')");
+  assertEquals("409",call(0,"DELETE","/category/delete/1",null).path("code").asText());
+  assertEquals("409",call(0,"DELETE","/user/delete/2",null).path("code").asText());
+  assertEquals("409",call(0,"DELETE","/admin/delete/1",null).path("code").asText());
+ }
+ @Test void administratorCanInspectPaymentsWithoutTakingBuyerActions(){
+  db.update("insert into orders(id,order_no,goods_name,total,user_id,sale_id,status) values(1,'order-read','学习电脑',2200,1,2,'待发货')");
+  ok(call(0,"GET","/orders/1/payment-records",null));
+  assertEquals("403",call(0,"POST","/orders/1/pay","{}").path("code").asText());
+  assertEquals("待发货",db.queryForObject("select status from orders where id=1",String.class));
+ }
+ @Test void commentsKeepAuthorAndPreventDeletingOthers(){
+  ok(call(1,"POST","/comment/add","{\"content\":\"请问有电源吗\",\"userId\":2,\"fid\":101,\"module\":\"goods\"}"));
+  int id=db.queryForObject("select id from comment limit 1",Integer.class);assertEquals(1,db.queryForObject("select user_id from comment where id=?",Integer.class,id));
+  assertEquals("403",call(2,"DELETE","/comment/delete/"+id,null).path("code").asText());
+  ok(call(1,"PUT","/comment/update","{\"id\":"+id+",\"content\":\"电源是否附带\",\"userId\":2}"));
+  assertEquals(1,db.queryForObject("select user_id from comment where id=?",Integer.class,id));
  }
 }

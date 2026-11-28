@@ -1,177 +1,159 @@
 <template>
-  <div>
-    <div class="search">
-      <el-input placeholder="请输入标题查询" style="width: 200px" v-model="title"></el-input>
-      <el-button type="info" plain style="margin-left: 10px" @click="load(1)">查询</el-button>
-      <el-button type="warning" plain style="margin-left: 10px" @click="reset">重置</el-button>
-    </div>
-
-    <div class="operation">
-      <el-button type="danger" plain @click="delBatch">批量删除</el-button>
-    </div>
-
-    <div class="table">
-      <el-table :data="tableData" strip @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center"></el-table-column>
-        <el-table-column label="序号" width="70" align="center" >
-          <template v-slot="{ row, column, $index }">
-            {{ $index + 1 + ((pageNum - 1) * pageSize) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="title" label="主题" align="center"></el-table-column>
-        <el-table-column prop="content" label="内容" align="center"></el-table-column>
-        <el-table-column prop="phone" label="联系方式" align="center"></el-table-column>
-        <el-table-column prop="email" label="邮箱" align="center"></el-table-column>
-        <el-table-column prop="reply" label="回复" align="center"></el-table-column>
-        <el-table-column prop="createtime" label="创建时间" align="center" width="150px"></el-table-column>
-        <el-table-column prop="userId" label="提交人ID" align="center"></el-table-column>
-        <el-table-column prop="userName" label="提交人名称" align="center"></el-table-column>
-        <el-table-column label="操作" align="center" width="180">
-          <template v-slot="scope">
-            <el-button size="mini" type="primary" plain @click="handleEdit(scope.row)">回复</el-button>
-            <el-button size="mini" type="danger" plain @click="del(scope.row.id)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
+  <section>
+    <form class="search" @submit.prevent="load(1)">
+      <el-input v-model="keyword" clearable placeholder="反馈主题" /><el-select
+        v-model="status"
+        clearable
+        placeholder="处理状态"
+        ><el-option label="待回复" value="pending" /><el-option label="已回复" value="replied" /></el-select
+      ><el-button type="primary" native-type="submit">查询</el-button
+      ><el-button
+        @click="
+          keyword = ''
+          status = ''
+          load(1)
+        "
+        >重置</el-button
+      >
+    </form>
+    <div class="table" v-loading="loading">
+      <el-result v-if="error" title="加载失败" :sub-title="error" icon="warning"
+        ><el-button slot="extra" @click="load()">重试</el-button></el-result
+      ><el-table v-else :data="rows" empty-text="暂无相关反馈"
+        ><el-table-column prop="title" label="主题" min-width="250" show-overflow-tooltip /><el-table-column
+          prop="publisher"
+          label="提交人"
+          min-width="140"
+        /><el-table-column prop="createtime" label="提交时间" min-width="180" /><el-table-column
+          label="处理状态"
+          width="110"
+          ><template slot-scope="{ row }"
+            ><el-tag :type="row.reply ? 'success' : 'warning'">{{
+              row.reply ? '已回复' : '待回复'
+            }}</el-tag></template
+          ></el-table-column
+        ><el-table-column label="操作" width="130" fixed="right"
+          ><template slot-scope="{ row }"
+            ><el-button type="text" @click="open(row)">{{
+              row.reply ? '查看并回复' : '回复'
+            }}</el-button></template
+          ></el-table-column
+        ></el-table
+      >
       <div class="pagination">
         <el-pagination
-            background
-            @current-change="handleCurrentChange"
-            :current-page="pageNum"
-            :page-sizes="[5, 10, 20]"
-            :page-size="pageSize"
-            layout="total, prev, pager, next"
-            :total="total">
-        </el-pagination>
+          background
+          :current-page="pageNum"
+          :page-size="10"
+          :total="total"
+          :pager-count="5"
+          layout="total,prev,pager,next"
+          @current-change="load"
+        />
       </div>
     </div>
-
-    <el-dialog title="反馈信息" :visible.sync="fromVisible" width="40%" :close-on-click-modal="false" destroy-on-close>
-      <el-form :model="form" label-width="100px" style="padding-right: 50px" :rules="rules" ref="formRef">
-        <el-form-item label="回复" prop="reply">
-          <el-input type="textarea" v-model="form.reply" placeholder="回复"></el-input>
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="fromVisible = false">取 消</el-button>
-        <el-button type="primary" @click="save">确 定</el-button>
-      </div>
-    </el-dialog>
-
-
-  </div>
+    <el-drawer title="反馈详情" :visible.sync="visible" size="600px"
+      ><div v-if="selected" class="admin-detail">
+        <h2>{{ selected.title }}</h2>
+        <el-descriptions :column="1" border
+          ><el-descriptions-item label="提交人">{{ selected.publisher }}</el-descriptions-item
+          ><el-descriptions-item label="时间">{{ selected.createtime }}</el-descriptions-item
+          ><el-descriptions-item label="联系电话">{{ selected.phone || '—' }}</el-descriptions-item
+          ><el-descriptions-item label="邮箱">{{
+            selected.email || '—'
+          }}</el-descriptions-item></el-descriptions
+        >
+        <div class="feedback-text">{{ selected.content }}</div>
+        <div class="admin-review-panel">
+          <h3>回复内容</h3>
+          <el-input
+            v-model="reply"
+            type="textarea"
+            :rows="6"
+            maxlength="2000"
+            show-word-limit
+            placeholder="填写处理结果或需要补充的信息"
+          />
+          <div class="admin-form-actions">
+            <el-button type="primary" :loading="saving" @click="save">保存回复</el-button>
+          </div>
+        </div>
+      </div></el-drawer
+    >
+  </section>
 </template>
 <script>
 export default {
-  title: "Feedback",
-  data() {
-    return {
-      tableData: [],  // 所有的数据
-      pageNum: 1,   // 当前的页码
-      pageSize: 10,  // 每页显示的个数
-      total: 0,
-      title: null,
-      fromVisible: false,
-      form: {},
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      rules: {
-      },
-      ids: []
-    }
-  },
+  data: () => ({
+    rows: [],
+    pageNum: 1,
+    total: 0,
+    keyword: '',
+    status: '',
+    loading: false,
+    error: '',
+    selected: null,
+    visible: false,
+    reply: '',
+    saving: false,
+  }),
   created() {
+    this.status = this.$route.query.status || ''
     this.load(1)
   },
   methods: {
-    handleAdd() {   // 新增数据
-      this.form = {}  // 新增数据的时候清空数据
-      this.fromVisible = true   // 打开弹窗
+    open(row) {
+      this.selected = row
+      this.reply = row.reply || ''
+      this.visible = true
     },
-    handleEdit(row) {   // 编辑数据
-      this.form = JSON.parse(JSON.stringify(row))  // 给form对象赋值  注意要深拷贝数据
-      this.fromVisible = true   // 打开弹窗
-    },
-    save() {   // 保存按钮触发的逻辑  它会触发新增或者更新
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request({
-            url: this.form.id ? '/feedback/update' : '/feedback/add',
-            method: this.form.id ? 'PUT' : 'POST',
-            data: this.form
-          }).then(res => {
-            if (res.code === '200') {  // 表示成功保存
-              this.$message.success('保存成功')
-              this.load(1)
-              this.fromVisible = false
-            } else {
-              this.$message.error(res.msg)  // 弹出错误的信息
-            }
-          })
-        }
-      })
-    },
-    del(id) {   // 单个删除
-      this.$confirm('您确定删除吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/feedback/delete/' + id).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
+    async load(page = this.pageNum) {
+      this.pageNum = page
+      this.loading = true
+      this.error = ''
+      try {
+        const r = await this.$request.get('/admin/ops/feedback', {
+          params: { pageNum: page, pageSize: 10, keyword: this.keyword, status: this.status },
         })
-      }).catch(() => {
-      })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.rows = r.data.list
+        this.total = r.data.total
+      } catch (e) {
+        this.error = e.message
+      } finally {
+        this.loading = false
+      }
     },
-    handleSelectionChange(rows) {   // 当前选中的所有的行数据
-      this.ids = rows.map(v => v.id)
-    },
-    delBatch() {   // 批量删除
-      if (!this.ids.length) {
-        this.$message.warning('请选择数据')
+    async save() {
+      if (this.saving) return
+      if (!this.reply.trim()) {
+        this.$message.warning('请填写回复内容')
         return
       }
-      this.$confirm('您确定批量删除这些数据吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/feedback/delete/batch', {data: this.ids}).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
+      this.saving = true
+      try {
+        const r = await this.$request.put('/feedback/update', {
+          id: this.selected.id,
+          reply: this.reply.trim(),
         })
-      }).catch(() => {
-      })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.$message.success('回复已保存')
+        this.visible = false
+        await this.load()
+      } catch (e) {
+        this.$message.error(e.message || '保存失败')
+      } finally {
+        this.saving = false
+      }
     },
-    load(pageNum) {  // 分页查询
-      if (pageNum) this.pageNum = pageNum
-      this.$request.get('/feedback/selectPage', {
-        params: {
-          pageNum: this.pageNum,
-          pageSize: this.pageSize,
-          title: this.title,
-        }
-      }).then(res => {
-        if (res.code === '200') {
-          this.tableData = res.data?.list
-          this.total = res.data?.total
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
-    },
-    reset() {
-      this.title = null
-      this.load(1)
-    },
-    handleCurrentChange(pageNum) {
-      this.load(pageNum)
-    },
-  }
+  },
 }
 </script>
-
 <style scoped>
-
+.feedback-text {
+  line-height: 1.9;
+  white-space: pre-wrap;
+  color: #4c596d;
+  overflow-wrap: anywhere;
+}
 </style>

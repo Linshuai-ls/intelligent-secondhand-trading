@@ -80,4 +80,14 @@ public class AdminOperations {
         List<Map<String,Object>> rows=db.queryForList("select "+select+" from "+table+where+" order by t.created_at desc,t.id desc limit ? offset ?",args.toArray());
         Map<String,Object> r=new LinkedHashMap<>();r.put("list",rows);r.put("total",count);return r;
     }
+
+    public Map<String,Object> feedback(String keyword,String status,int page,int size) {
+        Access.admin();size=Math.max(1,Math.min(size,50));page=Math.max(1,page);
+        String where=" where 1=1";List<Object> args=new ArrayList<>();
+        if(!clean(keyword).isEmpty()){where+=" and f.title like ?";args.add("%"+clean(keyword)+"%");}
+        if("pending".equals(status))where+=" and (f.reply is null or trim(f.reply)='')";
+        else if("replied".equals(status))where+=" and f.reply is not null and trim(f.reply)<>''";
+        Long count=db.queryForObject("select count(*) from feedback f"+where,Long.class,args.toArray());args.add(size);args.add((page-1)*size);
+        Map<String,Object> r=new LinkedHashMap<>();r.put("list",db.queryForList("select f.*,u.name as publisher from feedback f left join user u on f.user_id=u.id"+where+" order by f.id desc limit ? offset ?",args.toArray()));r.put("total",count);return r;
+    }
 }
