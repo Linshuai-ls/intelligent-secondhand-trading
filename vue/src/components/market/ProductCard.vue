@@ -5,7 +5,7 @@
         v-if="product.img || product.goodsImg"
         class="product-photo"
         :src="product.img || product.goodsImg"
-        fit="cover"
+        fit="contain"
         lazy
       >
         <div slot="error" class="photo-empty"><i class="el-icon-picture-outline" /></div>
@@ -55,7 +55,7 @@ export default {
   width: 100%;
   aspect-ratio: 4/3;
   display: block;
-  background: #f3f4f6;
+  background: #fff;
 }
 .product-photo /deep/ img {
   object-position: center;
