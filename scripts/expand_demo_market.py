@@ -159,9 +159,10 @@ def apply():
                     seller=by_name['demo_member_%02d'%((ci+j%5*2)%10+1)]
                     facts=attributes(p,j);target=uploads/('demo-expanded-'+pathlib.Path(p['image_file']).name);shutil.copy2(OUT/p['image_file'],target)
                     image='http://localhost:9090/files/'+target.name
-                    content='<p>'+html.escape(p['name'])+'，'+facts['condition']+'，已使用'+facts['usageMonths']+'个月。</p>'
+                    usage='未使用' if facts['condition']=='全新' else '已使用'+facts['usageMonths']+'个月'
+                    content='<p>'+html.escape(p['name'])+'，'+facts['condition']+'，'+usage+'。</p>'
                     if 'accessories' in facts:content+='<p>附带：'+html.escape(facts['accessories'])+'。</p>'
-                    content+='<p>演示商品，价格及二手情况为测试设定，主图为商品目录参考图。</p>'
+                    content+='<p>主图为型号参考图，具体情况可联系卖家确认。</p>'
                     city=['广州','深圳','杭州','成都','南京'][j%5]
                     c.execute("INSERT INTO goods(name,price,content,address,img,date,status,category,user_id,sale_status,read_count,archived) VALUES(%s,%s,%s,%s,%s,%s,'通过',%s,%s,'上架',0,0)",(p['name'],p['price'],content,city,image,now[:10],cat,seller['id']));gid=c.lastrowid
                     declared={k:{'value':v,'sellerId':seller['id'],'updatedAt':now,'inquiryId':None} for k,v in facts.items()}

@@ -58,6 +58,7 @@ try:
     if c.fetchone():
      manifest.append({'goods_id':existing['goods_id'],'source_group':group,'source_id':p['source_id'],'image_sha256':digest,'image':url,'category':p['category']});continue
    visible={**p['facts'],**p['category_attributes']}
+   if visible.get('edition')=='测试版本A':visible.pop('edition')
    if i%3==0:visible.pop('accessories',None)
    content='<p>'+html.escape(p['name'])+'。</p><p>成色：'+html.escape(str(visible.get('condition','待确认')))+'；已使用'+str(visible.get('usageMonths','待确认'))+'个月。</p>'
    if 'accessories' in visible:content+='<p>附带物品：'+html.escape(str(visible['accessories']))+'。</p>'

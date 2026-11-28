@@ -47,13 +47,13 @@ fs.mkdirSync(out, { recursive: true })
           })
         ).json()
         assert.equal(tree.code, '200')
-        assert.equal(tree.data.total, 2)
-        assert.equal(
+        assert(tree.data.total >= 2)
+        assert(
           tree.data.list.reduce((n, x) => n + (x.children || []).length, 0),
-          1
+          '至少保留一条回复'
         )
       }
-      pass(module + '：12条示例正常展示，每条2条主留言和1条回复')
+      pass(module + '：12条预置内容正常展示，主留言和回复保留，允许用户继续留言')
     }
     await context.addInitScript((u) => localStorage.setItem('xm-user', JSON.stringify(u)), login.data)
     const page = await context.newPage()
@@ -63,6 +63,10 @@ fs.mkdirSync(out, { recursive: true })
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         name + '横向溢出'
+      )
+      assert(
+        !/示例求购|示例帖子|测试设定|本地联调/.test(await page.locator('.main-body').innerText()),
+        name + '占位措辞'
       )
       assert(
         await page
@@ -80,7 +84,7 @@ fs.mkdirSync(out, { recursive: true })
     await page.waitForFunction(() => document.querySelectorAll('.wanted-card').length === 1)
     assert((await page.locator('.wanted-card').innerText()).includes('2500'))
     await page.getByRole('button', { name: '查看留言', exact: true }).click()
-    await page.getByText('谢谢提醒，我会把这些项目逐项确认后再决定。', { exact: true }).waitFor()
+    await page.getByText('好的，我会补问电池续航，内存希望能有配置截图。', { exact: true }).waitFor()
     pass('求购按标题搜索，预算条件、留言及回复可读')
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 893 })
@@ -107,10 +111,23 @@ fs.mkdirSync(out, { recursive: true })
       await capture('社区-' + width)
     }
     await page.locator('.post-card').first().click()
-    await page.getByText('示例帖子，供功能体验。配图为品类参考。').waitFor()
-    await page.getByText('我也会先列清单，再根据卖家补充的信息比较。', { exact: true }).waitFor()
+    await page.getByText('电脑隔层最常用，希望底部有一点缓冲。', { exact: true }).waitFor()
+    await page.getByText('那可以请卖家补拍隔层内部和底部的细节。', { exact: true }).waitFor()
     await capture('帖子详情-320')
     pass('帖子详情与留言正常打开，320和390手机无溢出、图片正常')
+    await page.setViewportSize({ width: 1012, height: 893 })
+    for (const [route, name] of [
+      ['/front/goodsDetail?id=173', '商品详情'],
+      ['/front/address', '收货地址'],
+      ['/front/orders', '我的订单'],
+      ['/front/payment?id=3', '退款记录'],
+    ]) {
+      await page.goto('http://localhost:8080' + route)
+      await page.waitForLoadState('networkidle')
+      assert(!/流程验收|支付方式验收|本地联调|演示商品|测试设定|测试版本A/.test(await page.locator('.main-body').innerText()))
+      await capture(name + '-内容检查')
+    }
+    pass('商品、地址、订单和退款页面没有测试占位措辞')
   } catch (e) {
     errors.push(e.stack)
   } finally {
