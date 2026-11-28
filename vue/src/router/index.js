@@ -176,6 +176,26 @@ const router = new VueRouter({
 
 router.beforeEach((to, from, next) => {
   let user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+  if (to.path.startsWith('/front/') && !user.id) {
+    next('/login')
+    return
+  }
+  if (
+    user.role === 'ADMIN' &&
+    to.path.startsWith('/front/') &&
+    ![
+      '/front/home',
+      '/front/search',
+      '/front/goodsDetail',
+      '/front/posts',
+      '/front/postsDetail',
+      '/front/help',
+      '/front/notice',
+    ].includes(to.path)
+  ) {
+    next('/home')
+    return
+  }
   if (to.path === '/') {
     if (user.role) {
       if (user.role === 'USER') {

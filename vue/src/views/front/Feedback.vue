@@ -1,70 +1,80 @@
 <template>
-  <div style="width: 50%; margin: 10px auto; padding: 30px" class="card">
-    <div style="font-size: 20px; margin-bottom: 30px; text-align: center">请填写反馈内容</div>
-    <el-form :model="form" label-width="100px" style="padding-right: 50px" :rules="rules" ref="formRef">
-      <el-form-item label="主题" prop="title">
-        <el-input v-model="form.title" placeholder="请输入主题"></el-input>
-      </el-form-item>
-      <el-form-item label="内容" prop="content">
-        <el-input type="textarea" v-model="form.content" placeholder="请输入内容"></el-input>
-      </el-form-item>
-      <el-form-item label="电话" prop="phone">
-        <el-input v-model="form.phone" placeholder="请输入电话"></el-input>
-      </el-form-item>
-      <el-form-item label="邮箱" prop="email">
-        <el-input v-model="form.email" placeholder="请输入邮箱"></el-input>
-      </el-form-item>
-      <div style="text-align: center">
-        <el-button type="primary" @click="save">提交反馈</el-button>
-      </div>
-    </el-form>
-  </div>
+  <main class="feedback-page">
+    <header class="market-heading">
+      <h1>意见反馈</h1>
+      <el-button @click="$router.push('/front/userFeedback')">我的反馈</el-button>
+    </header>
+    <section class="surface">
+      <el-form :model="form" ref="form" :rules="rules" label-position="top"
+        ><el-form-item label="主题" prop="title"
+          ><el-input v-model="form.title" maxlength="100" placeholder="简要说明遇到的问题" /></el-form-item
+        ><el-form-item label="问题描述" prop="content"
+          ><el-input
+            v-model="form.content"
+            type="textarea"
+            :rows="6"
+            maxlength="2000"
+            show-word-limit
+            placeholder="说明操作步骤、实际情况和期望结果"
+        /></el-form-item>
+        <div class="feedback-contacts">
+          <el-form-item label="联系电话" prop="phone"
+            ><el-input v-model="form.phone" maxlength="20" /></el-form-item
+          ><el-form-item label="邮箱" prop="email"
+            ><el-input v-model="form.email" maxlength="100"
+          /></el-form-item>
+        </div>
+        <el-button type="primary" :loading="saving" @click="save">提交反馈</el-button></el-form
+      >
+    </section>
+  </main>
 </template>
-
 <script>
 export default {
-  name: "Feedback",
-  data() {
-    return {
-      form: {},
-      rules: {
-        title: [
-          { required: true, message: '请输入主题', trigger: 'blur' }
-        ],
-        content: [
-          { required: true, message: '请输入内容', trigger: 'blur' }
-        ],
-        phone: [
-          { required: true, message: '请输入电话', trigger: 'blur' }
-        ]
-      }
-    }
-  },
-  created() {
-
-  },
+  data: () => ({
+    form: { title: '', content: '', phone: '', email: '' },
+    saving: false,
+    rules: {
+      title: [{ required: true, message: '请填写主题', trigger: 'blur' }],
+      content: [{ required: true, message: '请填写问题描述', trigger: 'blur' }],
+      phone: [{ required: true, message: '请填写联系电话', trigger: 'blur' }],
+      email: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }],
+    },
+  }),
   methods: {
-    save() {   // 保存按钮触发的逻辑  它会触发新增或者更新
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request({
-            url: '/feedback/add',
-            method: 'POST',
-            data: this.form
-          }).then(res => {
-            if (res.code === '200') {  // 表示成功保存
-              this.$message.success('提交成功')
-            } else {
-              this.$message.error(res.msg)  // 弹出错误的信息
-            }
-          })
+    save() {
+      if (this.saving) return
+      this.$refs.form.validate(async (valid) => {
+        if (!valid) return
+        this.saving = true
+        try {
+          const r = await this.$request.post('/feedback/add', this.form)
+          if (r.code !== '200') throw new Error(r.msg)
+          this.$message.success('反馈已提交')
+          this.$router.push('/front/userFeedback')
+        } catch (e) {
+          this.$message.error(e.message || '提交失败，请重试')
+        } finally {
+          this.saving = false
         }
       })
     },
-  }
+  },
 }
 </script>
-
 <style scoped>
-
+.feedback-page > .surface {
+  max-width: 900px;
+}
+.feedback-contacts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 600px) {
+  .feedback-contacts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
 </style>

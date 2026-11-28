@@ -94,7 +94,7 @@ fs.mkdirSync(out, { recursive: true })
     await p.getByRole('button', { name: '关闭', exact: true }).click()
     checks.push('基础资料空表单阻止提交')
     await p.setViewportSize({ width: 390, height: 893 })
-    for (const route of ['home', 'goods', 'orders', 'feedback', 'modelMonitor']) {
+    for (const route of ['home', 'goods', 'orders', 'feedback', 'modelMonitor', 'adminPerson', 'password']) {
       current = 'mobile-' + route
       await p.goto('http://localhost:8080/' + route)
       await p.waitForLoadState('networkidle')
@@ -102,6 +102,8 @@ fs.mkdirSync(out, { recursive: true })
       await p.screenshot({ path: path.join(out, current + '.png'), fullPage: true })
       checks.push(current)
     }
+    current='admin-front-view';await p.goto('http://localhost:8080/front/home');await p.waitForLoadState('networkidle');assert.equal(await p.getByRole('button',{name:'发布',exact:true}).count(),0);assert.equal(await p.locator('.site-nav').getByText('智能导购',{exact:true}).count(),0);checks.push('管理员前台浏览不展示买卖操作');
+    current='admin-private-route';await p.goto('http://localhost:8080/front/guide');await p.waitForURL('**/home');assert(await p.locator('.admin-page-heading').count());checks.push('管理员进入用户专属页面返回控制台');
   } catch (e) {
     errors.push(current + ': ' + e.stack)
   } finally {

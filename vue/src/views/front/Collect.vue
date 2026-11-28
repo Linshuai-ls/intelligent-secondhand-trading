@@ -1,35 +1,38 @@
 <template>
-  <main>
+  <main v-loading="loading">
     <header class="market-heading">
       <h1>我的收藏</h1>
       <span class="muted">{{ total }} 件商品</span>
     </header>
     <div class="market-toolbar">
-      <el-button :disabled="!ids.length" @click="delBatch">取消选中收藏 {{ ids.length || '' }}</el-button
+      <el-button :disabled="!ids.length || removing" @click="remove(ids)"
+        >取消选中收藏 {{ ids.length || '' }}</el-button
       ><el-button type="text" @click="$router.push('/front/home')"
         >继续逛逛 <i class="el-icon-right"
       /></el-button>
     </div>
-    <el-checkbox-group v-model="ids" class="product-grid"
+    <el-result v-if="error" icon="warning" title="收藏加载失败" :sub-title="error"
+      ><el-button slot="extra" @click="load()">重试</el-button></el-result
+    ><el-checkbox-group v-else v-model="ids" class="product-grid"
       ><ProductCard
-        v-for="row in tableData"
+        v-for="row in rows"
         :key="row.id"
         :product="{ id: row.fid, name: row.goodsName || '商品已不可用', img: row.goodsImg }"
         ><div class="collect-actions">
           <el-checkbox :label="row.id">选择</el-checkbox
-          ><el-button type="text" @click="del(row.id)">取消收藏</el-button>
+          ><el-button type="text" :disabled="removing" @click="remove([row.id])">取消收藏</el-button>
         </div></ProductCard
       ></el-checkbox-group
-    ><el-empty v-if="!tableData.length" description="还没有收藏的商品" />
+    ><el-empty v-if="!loading && !error && !rows.length" description="还没有收藏的商品" />
     <div v-if="total" class="market-pagination">
       <el-pagination
         background
         :current-page="pageNum"
-        :page-size="pageSize"
-        :pager-count="5"
-        layout="prev, pager, next"
+        :page-size="12"
         :total="total"
-        @current-change="handleCurrentChange"
+        :pager-count="5"
+        layout="prev,pager,next"
+        @current-change="load"
       />
     </div>
   </main>
@@ -37,104 +40,59 @@
 <script>
 import ProductCard from '@/components/market/ProductCard'
 export default {
-  name: 'Collect',
   components: { ProductCard },
-  data() {
-    return {
-      tableData: [], // 所有的数据
-      pageNum: 1, // 当前的页码
-      pageSize: 10, // 每页显示的个数
-      total: 0,
-      title: null,
-      fromVisible: false,
-      form: {},
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      rules: {
-        title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
-        content: [{ required: true, message: '请输入内容', trigger: 'blur' }],
-      },
-      ids: [],
-    }
-  },
+  data: () => ({ rows: [], ids: [], pageNum: 1, total: 0, loading: false, removing: false, error: '' }),
   created() {
     this.load(1)
   },
   methods: {
-    del(id) {
-      // 单个删除
-      this.$confirm('取消收藏这件商品？', '取消收藏', { type: 'warning' })
-        .then((response) => {
-          this.$request.delete('/collect/delete/' + id).then((res) => {
-            if (res.code === '200') {
-              // 表示操作成功
-              this.$message.success('操作成功')
-              this.load(1)
-            } else {
-              this.$message.error(res.msg) // 弹出错误的信息
-            }
-          })
-        })
-        .catch(() => {})
+    async load(page = this.pageNum) {
+      this.pageNum = page
+      this.loading = true
+      this.error = ''
+      try {
+        const r = await this.$request.get('/collect/selectPage', { params: { pageNum: page, pageSize: 12 } })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.rows = r.data.list || []
+        this.total = r.data.total
+        this.ids = []
+        if (!this.rows.length && page > 1) await this.load(page - 1)
+      } catch (e) {
+        this.error = e.message || '请稍后重试'
+      } finally {
+        this.loading = false
+      }
     },
-    handleSelectionChange(rows) {
-      // 当前选中的所有的行数据
-      this.ids = rows.map((v) => v.id) //  [1,2]
-    },
-    delBatch() {
-      // 批量删除
-      if (!this.ids.length) {
-        this.$message.warning('先选择要取消收藏的商品')
+    async remove(ids) {
+      if (!ids.length || this.removing) return
+      try {
+        await this.$confirm('取消收藏选中的' + ids.length + '件商品？', '取消收藏', { type: 'warning' })
+      } catch (_) {
         return
       }
-      this.$confirm('取消收藏选中的商品？', '取消收藏', { type: 'warning' })
-        .then((response) => {
-          this.$request.delete('/collect/delete/batch', { data: this.ids }).then((res) => {
-            if (res.code === '200') {
-              // 表示操作成功
-              this.$message.success('操作成功')
-              this.load(1)
-            } else {
-              this.$message.error(res.msg) // 弹出错误的信息
-            }
-          })
-        })
-        .catch(() => {})
-    },
-    load(pageNum) {
-      // 分页查询
-      if (pageNum) this.pageNum = pageNum
-      this.$request
-        .get('/collect/selectPage', {
-          params: {
-            pageNum: this.pageNum,
-            pageSize: this.pageSize,
-            title: this.title,
-          },
-        })
-        .then((res) => {
-          this.ids = []
-          this.tableData = res.data?.list || []
-          this.total = res.data?.total
-        })
-    },
-    reset() {
-      this.title = null
-      this.load(1)
-    },
-    handleCurrentChange(pageNum) {
-      this.load(pageNum)
+      this.removing = true
+      try {
+        const r =
+          ids.length === 1
+            ? await this.$request.delete('/collect/delete/' + ids[0])
+            : await this.$request.delete('/collect/delete/batch', { data: ids })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.$message.success('已取消收藏')
+        await this.load()
+      } catch (e) {
+        this.$message.error(e.message || '操作失败')
+      } finally {
+        this.removing = false
+      }
     },
   },
 }
 </script>
-
 <style scoped>
 .collect-actions {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  border-top: 1px solid #edf1e9;
-  padding-top: 12px;
 }
 </style>

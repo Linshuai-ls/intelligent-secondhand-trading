@@ -133,10 +133,7 @@
                 >查看导购说明</el-button
               >
               <p v-if="c.explanation" class="hint">{{ c.explanation }}</p>
-              <small v-if="hasPreferences" class="hint"
-                >偏好得分 {{ Math.round(c.score * 100) }}%</small
-              ></ProductCard
-            >
+            </ProductCard>
           </div>
           <el-empty
             v-if="!candidates.length"
@@ -194,7 +191,7 @@
           /></el-form-item>
           <div v-for="(c, i) in demand.criteria" :key="i" class="criterion">
             <div class="criterion-top">
-              <el-select v-model="c.field" placeholder="信息字段" @change="resetCriterion(c)"
+              <el-select v-model="c.field" placeholder="关注的商品信息" @change="resetCriterion(c)"
                 ><el-option
                   v-for="(label, k) in availableFields"
                   :key="k"
@@ -208,7 +205,7 @@
             <el-select v-if="options[c.field]" v-model="c.value" placeholder="请选择"
               ><el-option v-for="v in options[c.field]" :key="v" :value="v"
             /></el-select>
-            <el-input v-else v-model="c.value" maxlength="200" placeholder="要求值" />
+            <el-input v-else v-model="c.value" maxlength="200" placeholder="填写具体要求" />
             <div class="criterion-bottom">
               <el-checkbox v-model="c.required">必需条件</el-checkbox
               ><el-select v-if="!c.required" v-model="c.weight"

@@ -1,79 +1,58 @@
 <template>
-  <div>
-    <el-card style="width: 50%">
-      <el-form ref="formRef" :model="user" :rules="rules" label-width="100px" style="padding-right: 50px">
-        <el-form-item label="原始密码" prop="password">
-          <el-input show-password v-model="user.password" placeholder="原始密码"></el-input>
-        </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input show-password v-model="user.newPassword" placeholder="新密码"></el-input>
-        </el-form-item>
-        <el-form-item label="确认新密码" prop="confirmPassword">
-          <el-input show-password v-model="user.confirmPassword" placeholder="确认密码"></el-input>
-        </el-form-item>
-        <div style="text-align: center; margin-bottom: 20px">
-          <el-button type="primary" @click="update">确认修改</el-button>
-        </div>
-      </el-form>
-    </el-card>
-  </div>
+  <section class="admin-surface password-panel">
+    <el-form label-position="top"
+      ><el-form-item label="原密码" required><el-input v-model="form.password" show-password /></el-form-item
+      ><el-form-item label="新密码" required
+        ><el-input
+          v-model="form.newPassword"
+          show-password
+          maxlength="128"
+          placeholder="至少8位" /></el-form-item
+      ><el-form-item label="确认新密码" required
+        ><el-input v-model="form.confirmPassword" show-password maxlength="128" /></el-form-item
+      ><el-button type="primary" :loading="saving" @click="save">确认修改</el-button></el-form
+    >
+  </section>
 </template>
-
 <script>
 export default {
-  name: "Password",
-  data() {
-    const validatePassword = (rule, value, callback) => {
-      if (value === '') {
-        callback(new Error('请确认密码'))
-      } else if (value !== this.user.newPassword) {
-        callback(new Error('确认密码错误'))
-      } else {
-        callback()
-      }
-    }
-
-    return {
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      rules: {
-        password: [
-          { required: true, message: '请输入原始密码', trigger: 'blur' },
-        ],
-        newPassword: [
-          { required: true, message: '请输入新密码', trigger: 'blur' },
-        ],
-        confirmPassword: [
-          { validator: validatePassword, required: true, trigger: 'blur' },
-        ],
-      }
-    }
-  },
-  created() {
-
-  },
+  data: () => ({ form: { password: '', newPassword: '', confirmPassword: '' }, saving: false }),
   methods: {
-    update() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request.put('/updatePassword', this.user).then(res => {
-            if (res.code === '200') {
-              // 成功更新
-              localStorage.removeItem('xm-user')   // 清除缓存的用户信息
-              this.$message.success('修改密码成功')
-              this.$router.push('/login')
-            } else {
-              this.$message.error(res.msg)
-            }
-          })
-        }
-      })
+    async save() {
+      if (this.saving) return
+      const f = this.form
+      if (!f.password || f.newPassword.length < 8) {
+        this.$message.warning('请填写原密码，新密码至少8位')
+        return
+      }
+      if (f.newPassword !== f.confirmPassword) {
+        this.$message.warning('两次新密码不一致')
+        return
+      }
+      this.saving = true
+      try {
+        const user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+        const r = await this.$request.put('/updatePassword', {
+          username: user.username,
+          role: user.role,
+          password: f.password,
+          newPassword: f.newPassword,
+        })
+        if (r.code !== '200') throw new Error(r.msg)
+        localStorage.removeItem('xm-user')
+        this.$message.success('密码已修改，请重新登录')
+        this.$router.push('/login')
+      } catch (e) {
+        this.$message.error(e.message || '修改失败')
+      } finally {
+        this.saving = false
+      }
     },
-  }
+  },
 }
 </script>
-
 <style scoped>
-/deep/.el-form-item__label {
-  font-weight: bold;
+.password-panel {
+  max-width: 620px;
 }
 </style>

@@ -1,6 +1,11 @@
 <template>
-  <div class="wanted-page">
-    <h1>求购</h1>
+  <div class="wanted-page" v-loading="loading">
+    <header class="market-heading">
+      <h1>求购</h1>
+      <el-button v-if="!adminViewer" type="primary" @click="$router.push('/front/userHelp?publish=1')"
+        >发布求购</el-button
+      >
+    </header>
     <div class="wanted-search">
       <el-input
         v-model="title"
@@ -44,7 +49,10 @@
       </div>
     </div>
 
-    <el-empty v-if="!tableData.length" description="暂无相关求购" />
+    <el-result v-if="error" icon="warning" title="内容加载失败" :sub-title="error"
+      ><el-button slot="extra" @click="load(pageNum)">重试</el-button></el-result
+    >
+    <el-empty v-if="!loading && !error && !tableData.length" description="暂无相关求购" />
     <div style="margin: 15px auto" v-if="total > 0">
       <el-pagination
         background
@@ -68,6 +76,10 @@ export default {
   components: { UserAvatar, Comment },
   data() {
     return {
+      adminViewer: JSON.parse(localStorage.getItem('xm-user') || '{}').role === 'ADMIN',
+      loading: false,
+      error: '',
+      requestId: 0,
       tableData: [], // 所有的数据
       pageNum: 1, // 当前的页码
       pageSize: 5, // 每页显示的个数
@@ -82,25 +94,28 @@ export default {
     handleCommentShow(help) {
       this.$set(help, 'showComment', !help.showComment)
     },
-    load(pageNum) {
-      // 分页查询
+    async load(pageNum) {
       if (pageNum) this.pageNum = pageNum
-      this.$request
-        .get('/help/selectFrontPage', {
-          params: {
-            pageNum: this.pageNum,
-            pageSize: this.pageSize,
-            title: this.title,
-          },
+      const requestId = ++this.requestId
+      this.loading = true
+      this.error = ''
+      try {
+        const r = await this.$request.get('/help/selectFrontPage', {
+          params: { pageNum: this.pageNum, pageSize: this.pageSize, title: this.title || undefined },
         })
-        .then((res) => {
-          if (res.code === '200') {
-            this.tableData = res.data?.list
-            this.total = res.data?.total
-          } else {
-            this.$message.error(res.msg)
-          }
-        })
+        if (requestId !== this.requestId) return
+        if (r.code !== '200') throw new Error(r.msg)
+        this.tableData = r.data.list || []
+        this.total = r.data.total || 0
+      } catch (e) {
+        if (requestId === this.requestId) {
+          this.error = e.message || '请稍后重试'
+          this.tableData = []
+          this.total = 0
+        }
+      } finally {
+        if (requestId === this.requestId) this.loading = false
+      }
     },
     handleCurrentChange(pageNum) {
       this.load(pageNum)

@@ -1,163 +1,266 @@
 <template>
-  <div class="main-content">
-    <el-card style="width: 50%; margin: 30px auto">
-      <div style="text-align: right; margin-bottom: 20px">
-        <el-button type="primary" @click="updatePassword">修改密码</el-button>
-      </div>
-      <el-form :model="user" label-width="80px" style="padding-right: 20px">
-        <div style="margin: 15px; text-align: center">
-          <el-upload
-            class="avatar-uploader"
-            :action="$baseUrl + '/files/upload'"
-            :show-file-list="false"
-            :on-success="handleAvatarSuccess"
-          >
-            <UserAvatar :src="user.avatar" :name="user.name" :size="110" />
-          </el-upload>
+  <main class="profile-page">
+    <header v-if="!admin" class="market-heading">
+      <h1>个人中心</h1>
+      <el-button
+        @click="
+          password = { password: '', newPassword: '', confirmPassword: '' }
+          dialogVisible = true
+        "
+        >修改密码</el-button
+      >
+    </header>
+    <div class="profile-layout">
+      <aside class="surface profile-sidebar">
+        <UserAvatar :src="user.avatar" :name="user.name" :size="80" />
+        <h2>{{ user.name || user.username }}</h2>
+        <p>{{ user.username }}</p>
+        <nav>
+          <router-link v-for="link in links" :key="link.path" :to="link.path"
+            ><i :class="link.icon" />{{ link.title }}<i class="el-icon-arrow-right"
+          /></router-link>
+        </nav>
+      </aside>
+      <section class="surface" v-loading="loading">
+        <div class="profile-section-heading">
+          <h2>{{ admin ? '管理员资料' : '个人资料' }}</h2>
+          <el-button v-if="admin" @click="$router.push('/password')">修改密码</el-button>
         </div>
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="user.username" placeholder="用户名" disabled></el-input>
-        </el-form-item>
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="user.name" placeholder="姓名"></el-input>
-        </el-form-item>
-        <el-form-item label="电话" prop="phone">
-          <el-input v-model="user.phone" placeholder="电话"></el-input>
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="user.email" placeholder="邮箱"></el-input>
-        </el-form-item>
-        <div style="text-align: center; margin-bottom: 20px">
-          <el-button type="primary" @click="update">保 存</el-button>
-        </div>
-      </el-form>
-    </el-card>
-    <el-dialog
-      title="修改密码"
-      :visible.sync="dialogVisible"
-      width="30%"
-      :close-on-click-modal="false"
-      destroy-on-close
+        <el-form label-position="top" ref="profile" :model="user" :rules="rules" class="profile-form"
+          ><el-form-item label="头像"
+            ><el-upload
+              :action="$baseUrl + '/files/upload'"
+              :headers="{ token: user.token }"
+              :show-file-list="false"
+              :on-success="avatarSuccess"
+              :before-upload="beforeUpload"
+              ><UserAvatar :src="user.avatar" :name="user.name" :size="70" /><el-button type="text"
+                >更换头像</el-button
+              ></el-upload
+            ></el-form-item
+          ><el-form-item label="登录账号"><el-input :value="user.username" disabled /></el-form-item
+          ><el-form-item label="姓名" prop="name"
+            ><el-input v-model="user.name" maxlength="50" /></el-form-item
+          ><el-form-item label="电话" prop="phone"
+            ><el-input v-model="user.phone" maxlength="20" placeholder="填写联系电话" /></el-form-item
+          ><el-form-item label="邮箱" prop="email"
+            ><el-input v-model="user.email" maxlength="100" placeholder="填写邮箱" /></el-form-item
+          ><el-button type="primary" :loading="saving" @click="update">保存资料</el-button></el-form
+        >
+      </section>
+    </div>
+    <el-dialog title="修改密码" :visible.sync="dialogVisible" width="480px" :close-on-click-modal="false"
+      ><el-form label-position="top"
+        ><el-form-item label="原密码"><el-input v-model="password.password" show-password /></el-form-item
+        ><el-form-item label="新密码"
+          ><el-input
+            v-model="password.newPassword"
+            show-password
+            maxlength="128"
+            placeholder="至少8位" /></el-form-item
+        ><el-form-item label="确认新密码"
+          ><el-input v-model="password.confirmPassword" show-password maxlength="128" /></el-form-item
+      ></el-form>
+      <div slot="footer">
+        <el-button @click="dialogVisible = false">取消</el-button
+        ><el-button type="primary" :loading="changing" @click="changePassword">确认修改</el-button>
+      </div></el-dialog
     >
-      <el-form :model="user" label-width="80px" style="padding-right: 20px" :rules="rules" ref="formRef">
-        <el-form-item label="原始密码" prop="password">
-          <el-input show-password v-model="user.password" placeholder="原始密码"></el-input>
-        </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input show-password v-model="user.newPassword" placeholder="新密码"></el-input>
-        </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input show-password v-model="user.confirmPassword" placeholder="确认密码"></el-input>
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="save">确 定</el-button>
-      </div>
-    </el-dialog>
-  </div>
+  </main>
 </template>
-
 <script>
 import UserAvatar from '@/components/market/UserAvatar'
 export default {
   components: { UserAvatar },
-  data() {
-    const validatePassword = (rule, value, callback) => {
-      if (value === '') {
-        callback(new Error('请确认密码'))
-      } else if (value !== this.user.newPassword) {
-        callback(new Error('确认密码错误'))
-      } else {
-        callback()
-      }
-    }
-    return {
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      dialogVisible: false,
-
-      rules: {
-        password: [{ required: true, message: '请输入原始密码', trigger: 'blur' }],
-        newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }],
-        confirmPassword: [{ validator: validatePassword, required: true, trigger: 'blur' }],
-      },
-    }
+  props: { admin: { type: Boolean, default: false } },
+  data: () => ({
+    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    loading: false,
+    saving: false,
+    changing: false,
+    dialogVisible: false,
+    password: { password: '', newPassword: '', confirmPassword: '' },
+    rules: {
+      name: [{ required: true, message: '请填写姓名', trigger: 'blur' }],
+      email: [{ type: 'email', message: '请填写正确的邮箱', trigger: 'blur' }],
+    },
+    links: [
+      { path: '/front/goods', title: '我的商品', icon: 'el-icon-goods' },
+      { path: '/front/orders', title: '我的订单', icon: 'el-icon-tickets' },
+      { path: '/front/collect', title: '我的收藏', icon: 'el-icon-star-off' },
+      { path: '/front/address', title: '收货地址', icon: 'el-icon-location-outline' },
+      { path: '/front/userPosts', title: '我的帖子', icon: 'el-icon-document' },
+      { path: '/front/userHelp', title: '我的求购', icon: 'el-icon-search' },
+      { path: '/front/userFeedback', title: '我的反馈', icon: 'el-icon-chat-line-square' },
+    ],
+  }),
+  created() {
+    if (this.admin)
+      this.links = [
+        { path: '/home', title: '工作台', icon: 'el-icon-data-board' },
+        { path: '/goods', title: '商品审核', icon: 'el-icon-goods' },
+        { path: '/feedback', title: '用户反馈', icon: 'el-icon-chat-line-square' },
+        { path: '/operationLogs', title: '操作日志', icon: 'el-icon-document' },
+      ]
+    this.load()
   },
-  created() {},
   methods: {
+    async load() {
+      this.loading = true
+      try {
+        const r = await this.$request.get((this.admin ? '/admin' : '/user') + '/selectById/' + this.user.id)
+        if (r.code !== '200') throw new Error(r.msg)
+        this.user = { ...this.user, ...r.data, token: this.user.token }
+        delete this.user.password
+        delete this.user.newPassword
+        delete this.user.confirmPassword
+      } catch (e) {
+        this.$message.error(e.message || '资料加载失败')
+      } finally {
+        this.loading = false
+      }
+    },
+    beforeUpload(file) {
+      if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+        this.$message.warning('请选择5MB以内的图片')
+        return false
+      }
+      return true
+    },
+    avatarSuccess(r) {
+      if (r.code === '200') this.$set(this.user, 'avatar', r.data)
+      else this.$message.error(r.msg || '上传失败')
+    },
     update() {
-      // 保存当前的用户信息到数据库
-      this.$request.put('/user/update', this.user).then((res) => {
-        if (res.code === '200') {
-          // 成功更新
-          this.$message.success('保存成功')
-          // 更新浏览器缓存里的用户信息
-          localStorage.setItem('xm-user', JSON.stringify(this.user))
-
-          // 触发父级的数据更新
-          this.$emit('update:user')
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
-    },
-    handleAvatarSuccess(response, file, fileList) {
-      // 把user的头像属性换成上传的图片的链接
-      this.$set(this.user, 'avatar', response.data)
-    },
-    // 修改密码
-    updatePassword() {
-      this.dialogVisible = true
-    },
-    save() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request.put('/updatePassword', this.user).then((res) => {
-            if (res.code === '200') {
-              // 成功更新
-              this.$message.success('修改密码成功')
-              this.$router.push('/login')
-            } else {
-              this.$message.error(res.msg)
-            }
+      if (this.saving) return
+      this.$refs.profile.validate(async (valid) => {
+        if (!valid) return
+        this.saving = true
+        try {
+          const { id, name, phone, email, avatar } = this.user
+          const r = await this.$request.put((this.admin ? '/admin' : '/user') + '/update', {
+            id,
+            name: name.trim(),
+            phone,
+            email,
+            avatar,
           })
+          if (r.code !== '200') throw new Error(r.msg)
+          delete this.user.password
+          delete this.user.newPassword
+          delete this.user.confirmPassword
+          localStorage.setItem('xm-user', JSON.stringify(this.user))
+          this.$emit('update:user')
+          this.$message.success('资料已保存')
+        } catch (e) {
+          this.$message.error(e.message || '保存失败')
+        } finally {
+          this.saving = false
         }
       })
+    },
+    async changePassword() {
+      if (this.changing) return
+      const p = this.password
+      if (!p.password || p.newPassword.length < 8) {
+        this.$message.warning('请填写原密码，新密码至少8位')
+        return
+      }
+      if (p.newPassword !== p.confirmPassword) {
+        this.$message.warning('两次新密码不一致')
+        return
+      }
+      this.changing = true
+      try {
+        const r = await this.$request.put('/updatePassword', {
+          username: this.user.username,
+          role: this.user.role,
+          password: p.password,
+          newPassword: p.newPassword,
+        })
+        if (r.code !== '200') throw new Error(r.msg)
+        localStorage.removeItem('xm-user')
+        this.$message.success('密码已修改，请重新登录')
+        this.$router.push('/login')
+      } catch (e) {
+        this.$message.error(e.message || '修改失败')
+      } finally {
+        this.changing = false
+      }
     },
   },
 }
 </script>
-
 <style scoped>
-/deep/.el-form-item__label {
-  font-weight: bold;
+.profile-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
-/deep/.el-upload {
-  border-radius: 50%;
+.profile-page .surface {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 20px;
 }
-/deep/.avatar-uploader .el-upload {
-  border: 1px dashed #d9d9d9;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  border-radius: 50%;
+.profile-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
 }
-/deep/.avatar-uploader .el-upload:hover {
-  border-color: #409eff;
-}
-.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 120px;
-  height: 120px;
-  line-height: 120px;
+.profile-sidebar {
   text-align: center;
-  border-radius: 50%;
+  align-self: start;
 }
-.avatar {
-  width: 120px;
-  height: 120px;
-  display: block;
-  border-radius: 50%;
+.profile-sidebar > .user-avatar {
+  margin: 0 auto;
+}
+.profile-sidebar h2 {
+  margin: 16px 0 8px;
+  font-size: 18px;
+}
+.profile-sidebar > p {
+  color: #8a95a4;
+  font-size: 12px;
+}
+.profile-sidebar nav {
+  text-align: left;
+  border-top: 1px solid #e8ecf2;
+  margin-top: 24px;
+  padding-top: 12px;
+}
+.profile-sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  color: #526079;
+}
+.profile-sidebar nav a i:last-child {
+  margin-left: auto;
+  font-size: 12px;
+}
+.profile-form {
+  max-width: 600px;
+  margin-top: 28px;
+}
+.profile-page h2 {
+  font-size: 17px;
+}
+.profile-form .el-upload {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+  .profile-sidebar nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+  }
 }
 </style>

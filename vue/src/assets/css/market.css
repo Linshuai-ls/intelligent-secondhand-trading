@@ -205,3 +205,38 @@
 .front-app .el-dialog__footer .confirm {
   margin-top: 0;
 }
+
+.el-dialog {
+  max-width: calc(100vw - 24px);
+}
+.front-app .surface h2 {
+  font-weight: 600;
+}
+.front-app .el-form-item__label {
+  color: #536177;
+}
+.front-app .el-empty__description p {
+  font-size: 13px;
+}
+.front-app .el-input__inner,
+.front-app .el-textarea__inner {
+  font-family: inherit;
+}
+.front-app .route-content.article-page,
+.front-app .route-content.notice-page {
+  max-width: 960px !important;
+}
+@media (max-width: 600px) {
+  .front-app .el-dialog {
+    width: calc(100vw - 24px) !important;
+  }
+  .front-app .el-form {
+    padding-right: 0 !important;
+  }
+  .front-app .market-heading {
+    align-items: center;
+  }
+  .front-app .market-heading h1 {
+    font-size: 22px;
+  }
+}

@@ -28,6 +28,7 @@ public class AddressService {
      */
     public void add(Address address) {
         Access.userId(); address.setId(null);
+        validate(address);
         Account currentUser = TokenUtils.getCurrentUser();
         address.setUserId(currentUser.getId());
         addressMapper.insert(address);
@@ -55,6 +56,7 @@ public class AddressService {
      */
     public void updateById(Address address) {
         selectById(address.getId());
+        validate(address);
         address.setUserId(null);
         addressMapper.updateById(address);
     }
@@ -93,4 +95,10 @@ public class AddressService {
         return PageInfo.of(list);
     }
 
+    private void validate(Address a){
+        if(a.getName()==null||a.getName().trim().isEmpty()||a.getName().length()>50)throw new CustomException("400","请填写1至50字收货人姓名");
+        if(a.getAddress()==null||a.getAddress().trim().isEmpty()||a.getAddress().length()>200)throw new CustomException("400","请填写完整收货地址，最多200字");
+        if(a.getPhone()==null||!a.getPhone().matches("1[0-9]{10}"))throw new CustomException("400","请填写11位手机号码");
+        a.setName(a.getName().trim());a.setAddress(a.getAddress().trim());
+    }
 }

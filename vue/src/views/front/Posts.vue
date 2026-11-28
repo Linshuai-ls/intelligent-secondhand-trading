@@ -1,6 +1,11 @@
 <template>
-  <div class="community-page">
-    <h1>社区</h1>
+  <div class="community-page" v-loading="loading">
+    <header class="market-heading">
+      <h1>社区</h1>
+      <el-button v-if="!adminViewer" type="primary" @click="$router.push('/front/userPosts?publish=1')"
+        >发布帖子</el-button
+      >
+    </header>
     <nav class="circle-list" aria-label="社区分类">
       <button
         type="button"
@@ -39,7 +44,10 @@
       </div>
       <img v-if="item.img" :src="item.img" alt="帖子配图" class="post-cover" />
     </router-link>
-    <el-empty v-if="!tableData.length" description="暂无相关帖子" />
+    <el-result v-if="error" icon="warning" title="内容加载失败" :sub-title="error"
+      ><el-button slot="extra" @click="load(pageNum)">重试</el-button></el-result
+    >
+    <el-empty v-if="!loading && !error && !tableData.length" description="暂无相关帖子" />
     <div style="margin: 20px 0" v-if="total > 0">
       <el-pagination
         background
@@ -58,9 +66,13 @@ export default {
   name: 'Posts',
   data() {
     return {
+      adminViewer: JSON.parse(localStorage.getItem('xm-user') || '{}').role === 'ADMIN',
       circles: [],
       posts: [],
       circle: '全部',
+      loading: false,
+      error: '',
+      requestId: 0,
       tableData: [],
       total: 0,
       pageNum: 1,
@@ -77,25 +89,32 @@ export default {
       this.circle = circle
       this.load(1)
     },
-    load(pageNum) {
-      // 分页查询
+    async load(pageNum) {
       if (pageNum) this.pageNum = pageNum
-      this.$request
-        .get('/posts/selectFrontPage', {
+      const requestId = ++this.requestId
+      this.loading = true
+      this.error = ''
+      try {
+        const r = await this.$request.get('/posts/selectFrontPage', {
           params: {
             pageNum: this.pageNum,
             pageSize: this.pageSize,
-            circle: this.circle === '全部' ? null : this.circle,
+            circle: this.circle === '全部' ? undefined : this.circle,
           },
         })
-        .then((res) => {
-          if (res.code === '200') {
-            this.tableData = res.data?.list
-            this.total = res.data?.total
-          } else {
-            this.$message.error(res.msg)
-          }
-        })
+        if (requestId !== this.requestId) return
+        if (r.code !== '200') throw new Error(r.msg)
+        this.tableData = r.data.list || []
+        this.total = r.data.total || 0
+      } catch (e) {
+        if (requestId === this.requestId) {
+          this.error = e.message || '请稍后重试'
+          this.tableData = []
+          this.total = 0
+        }
+      } finally {
+        if (requestId === this.requestId) this.loading = false
+      }
     },
     loadCircles() {
       this.$request.get('/circles/selectAll').then((res) => {

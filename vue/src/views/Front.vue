@@ -19,7 +19,7 @@
         </form>
         <nav class="site-nav" aria-label="主导航">
           <router-link
-            v-for="item in menus"
+            v-for="item in visibleMenus"
             :key="item.path"
             :to="item.path"
             :class="{ active: $route.path === item.path }"
@@ -28,12 +28,17 @@
         </nav>
         <div class="site-actions">
           <el-button
+            v-if="user.role !== 'ADMIN'"
             class="publish-action"
             type="primary"
             icon="el-icon-plus"
             @click="$router.push('/front/addGoods')"
             >发布</el-button
-          ><router-link class="message-action" to="/front/chat" aria-label="聊天消息"
+          ><router-link
+            v-if="user.role !== 'ADMIN'"
+            class="message-action"
+            to="/front/chat"
+            aria-label="聊天消息"
             ><i class="el-icon-chat-dot-round" /><span>消息</span></router-link
           >
           <template v-if="!user.username"
@@ -46,7 +51,7 @@
                 >个人中心</span
               ><i class="el-icon-arrow-down" /></button
             ><el-dropdown-menu slot="dropdown"
-              ><el-dropdown-item v-for="item in accountMenus" :key="item.path"
+              ><el-dropdown-item v-for="item in visibleAccountMenus" :key="item.path"
                 ><router-link :to="item.path">{{ item.text }}</router-link></el-dropdown-item
               ><el-dropdown-item divided
                 ><button class="logout-action" @click="logout">退出登录</button></el-dropdown-item
@@ -93,11 +98,24 @@ export default {
       { text: '我的反馈', path: '/front/userFeedback' },
     ],
   }),
+  computed: {
+    visibleMenus() {
+      return this.user.role === 'ADMIN' ? this.menus.filter((m) => m.path !== '/front/guide') : this.menus
+    },
+    visibleAccountMenus() {
+      return this.user.role === 'ADMIN'
+        ? [
+            { text: '管理控制台', path: '/home' },
+            { text: '管理员资料', path: '/adminPerson' },
+          ]
+        : this.accountMenus
+    },
+  },
   mounted() {
     this.$request
       .get('/notice/selectAll')
       .then((r) => {
-        if (r.code === '200' && r.data && r.data.length) this.top = r.data[0].content
+        if (r.code === '200' && r.data && r.data.length) this.top = r.data[0].title
       })
       .catch(() => {})
   },

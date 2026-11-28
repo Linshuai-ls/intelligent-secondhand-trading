@@ -22,7 +22,7 @@ class AdminOperationsTest {
  @MockBean PaymentGateway payment;
  Map<Integer,String> tokens=new HashMap<>();
  @BeforeEach void seed(){
-  for(String t:Arrays.asList("admin_review_log","admin_operation_log","guide_call_log","trade_reservation","goods_profile","goods","posts","help","feedback","orders","comment","category","circles","admin","user"))db.update("delete from "+t);
+  for(String t:Arrays.asList("admin_review_log","admin_operation_log","guide_call_log","trade_reservation","goods_profile","goods","posts","help","feedback","orders","address","comment","category","circles","admin","user"))db.update("delete from "+t);
   db.update("insert into admin(id,username,password,name,role) values(1,'administrator','unit-password','管理员','ADMIN')");
   for(int id=1;id<=2;id++)db.update("insert into user(id,username,password,name,role) values(?,?,?,?,?)",id,"person"+id,"unit-password","成员"+id,"USER");
   db.update("insert into goods(id,name,price,category,user_id,status,sale_status,archived) values(100,'学习电脑',2200,'电脑与配件',2,'待审核','上架',0)");
@@ -97,5 +97,17 @@ class AdminOperationsTest {
   assertEquals("403",call(2,"DELETE","/comment/delete/"+id,null).path("code").asText());
   ok(call(1,"PUT","/comment/update","{\"id\":"+id+",\"content\":\"电源是否附带\",\"userId\":2}"));
   assertEquals(1,db.queryForObject("select user_id from comment where id=?",Integer.class,id));
+ }
+
+ @Test void addressValidationAndOwnershipMatchFrontForm(){
+  assertEquals("400",call(1,"POST","/address/add","{\"name\":\"林晓\"}").path("code").asText());
+  ok(call(1,"POST","/address/add","{\"name\":\"林晓\",\"address\":\"深圳市南山区科苑路18号\",\"phone\":\"13000000000\",\"userId\":2}"));
+  int id=db.queryForObject("select max(id) from address where user_id=1",Integer.class);
+  assertEquals("403",call(2,"PUT","/address/update","{\"id\":"+id+",\"name\":\"其他人\",\"address\":\"其他地址\",\"phone\":\"13000000000\"}").path("code").asText());
+ }
+ @Test void feedbackSubmissionUsesCurrentAuthorAndChecksContent(){
+  assertEquals("400",call(1,"POST","/feedback/add","{\"title\":\"图片问题\"}").path("code").asText());
+  ok(call(1,"POST","/feedback/add","{\"title\":\"图片问题\",\"content\":\"请协助检查图片\",\"phone\":\"13000000000\",\"userId\":2,\"reply\":\"伪造回复\"}"));
+  assertEquals(1,db.queryForObject("select user_id from feedback limit 1",Integer.class));assertNull(db.queryForObject("select reply from feedback limit 1",String.class));
  }
 }

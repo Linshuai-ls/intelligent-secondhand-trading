@@ -28,7 +28,7 @@
               {{ goods.userName }}<small>{{ goods.address || '未填写发货地' }}</small>
             </div>
             <el-button
-              v-if="goods.userId !== user.id"
+              v-if="user.role === 'USER' && goods.userId !== user.id"
               icon="el-icon-chat-dot-round"
               aria-label="联系卖家"
               @click="chat(goods.userId)"
@@ -36,17 +36,21 @@
             >
           </div>
           <p class="detail-date">发布于 {{ goods.date }}</p>
-          <div class="buy-actions">
+          <div v-if="user.role !== 'ADMIN'" class="buy-actions">
             <el-button type="primary" :disabled="!canBuy" @click="handleBuy">{{
               goods.userId === user.id ? '我的商品' : canBuy ? '立即下单' : '暂不可购买'
             }}</el-button
             ><el-button
+              :disabled="!!actionPending"
+              :loading="actionPending === 'collect'"
               :aria-label="goods.userCollect ? '已收藏' : '收藏'"
               :icon="goods.userCollect ? 'el-icon-star-on' : 'el-icon-star-off'"
               @click="addCollect"
               >{{ goods.userCollect ? '已收藏' : '收藏' }}</el-button
             ><el-button
               type="text"
+              :disabled="!!actionPending"
+              :loading="actionPending === 'likes'"
               :aria-label="goods.userLikes ? '已点赞' : '点赞'"
               :icon="goods.userLikes ? 'el-icon-thumb' : 'el-icon-thumb'"
               @click="addLikes"
@@ -101,6 +105,7 @@ export default {
       form: {},
       addressList: [],
       submitting: false,
+      actionPending: '',
       loading: true,
       loadError: '',
       goods: {},
@@ -119,7 +124,10 @@ export default {
   computed: {
     canBuy() {
       return (
-        this.goods.status === '通过' && this.goods.saleStatus === '上架' && this.goods.userId !== this.user.id
+        this.user.role === 'USER' &&
+        this.goods.status === '通过' &&
+        this.goods.saleStatus === '上架' &&
+        this.goods.userId !== this.user.id
       )
     },
   },
@@ -127,7 +135,7 @@ export default {
     chat(userId) {
       this.$request.post('/chatGroup/add', { chatUserId: userId, userId: this.user.id }).then((res) => {
         if (res.code === '200') {
-          this.$router.push('/front/chat')
+          this.$router.push({ path: '/front/chat', query: { userId, goodsId: this.id } })
         } else {
           this.$message.error(res.msg)
         }
@@ -168,24 +176,32 @@ export default {
       this.fromVisible = true
     },
     addCollect() {
-      this.$request.post('/collect/add', { fid: this.goods.id, module: 'goods' }).then((res) => {
-        if (res.code === '200') {
-          this.$message.success('操作成功')
-          this.load()
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
+      this.toggleReaction('collect')
     },
     addLikes() {
-      this.$request.post('/likes/add', { fid: this.goods.id, module: 'goods' }).then((res) => {
-        if (res.code === '200') {
-          this.$message.success('操作成功')
-          this.load()
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
+      this.toggleReaction('likes')
+    },
+    async toggleReaction(kind) {
+      if (this.actionPending) return
+      this.actionPending = kind
+      try {
+        const r = await this.$request.post('/' + kind + '/add', { fid: this.goods.id, module: 'goods' })
+        if (r.code !== '200') throw new Error(r.msg)
+        await this.load()
+        this.$message.success(
+          kind === 'collect'
+            ? this.goods.userCollect
+              ? '已收藏'
+              : '已取消收藏'
+            : this.goods.userLikes
+            ? '已点赞'
+            : '已取消点赞'
+        )
+      } catch (e) {
+        this.$message.error(e.message || '操作失败，请重试')
+      } finally {
+        this.actionPending = ''
+      }
     },
     changeItem(current) {
       this.current = current

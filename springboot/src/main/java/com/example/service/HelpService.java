@@ -29,6 +29,8 @@ public class HelpService {
         com.example.guide.Access.userId();
         help.setId(null);
         validate(help);
+        if(help.getContent()==null||help.getContent().trim().isEmpty())throw new com.example.exception.CustomException("400","请填写求购内容");
+        if(help.getSolved()==null)help.setSolved("未解决");
         Account currentUser = TokenUtils.getCurrentUser();
         help.setUserId(currentUser.getId());
         help.setStatus("待审核");
@@ -114,6 +116,8 @@ public class HelpService {
         return item;
     }
     private void validate(Help item) {
+        if(item.getContent()!=null && item.getContent().length()>255)throw new com.example.exception.CustomException("400","求购内容过长，请缩短描述");
+        if(item.getSolved()!=null && !java.util.Arrays.asList("未解决","已解决").contains(item.getSolved()))throw new com.example.exception.CustomException("400","求购进展无效");
         if(item.getTitle()==null||item.getTitle().trim().isEmpty()||item.getTitle().length()>200)throw new com.example.exception.CustomException("400","标题需为1至200字");
     }
 }

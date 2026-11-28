@@ -1,173 +1,202 @@
 <template>
-  <div style="width: 60%; margin: 10px auto" class="card">
-
-    <div style="margin-bottom: 10px">
-      <el-button type="primary" @click="handleAdd">新增</el-button>
-      <el-button type="danger" @click="delBatch">批量删除</el-button>
+  <main class="address-page">
+    <header class="market-heading">
+      <h1>收货地址</h1>
+      <el-button type="primary" icon="el-icon-plus" @click="edit()">新增地址</el-button>
+    </header>
+    <div class="market-toolbar">
+      <span class="muted">共 {{ total }} 条地址</span
+      ><el-button :disabled="!selected.length || deleting" @click="removeSelected">删除选中地址</el-button>
     </div>
-
-    <div class="table">
-      <el-table :data="tableData" strip @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center"></el-table-column>
-        <el-table-column prop="id" label="序号" width="70" align="center" sortable></el-table-column>
-        <el-table-column prop="name" label="联系人"></el-table-column>
-        <el-table-column prop="address" label="联系地址"></el-table-column>
-        <el-table-column prop="phone" label="联系电话"></el-table-column>
-        <el-table-column label="操作" align="center" width="180">
-          <template v-slot="scope">
-            <el-button size="mini" type="primary" plain @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button size="mini" type="danger" plain @click="del(scope.row.id)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div style="margin: 15px 0">
+    <section v-loading="loading">
+      <el-result v-if="error" icon="warning" title="地址加载失败" :sub-title="error"
+        ><el-button slot="extra" @click="load()">重试</el-button></el-result
+      ><el-checkbox-group v-else v-model="selected" class="address-grid"
+        ><article v-for="row in rows" :key="row.id" class="surface address-card">
+          <div class="address-card-top">
+            <el-checkbox :label="row.id"
+              ><span class="address-name">{{ row.name }}</span></el-checkbox
+            ><span>{{ row.phone }}</span>
+          </div>
+          <p>{{ row.address }}</p>
+          <footer>
+            <el-button type="text" @click="edit(row)">编辑</el-button
+            ><el-button type="text" :disabled="deleting" @click="remove([row.id])">删除</el-button>
+          </footer>
+        </article></el-checkbox-group
+      ><el-empty v-if="!loading && !error && !rows.length" description="还没有收货地址" />
+      <div v-if="total > 10" class="market-pagination">
         <el-pagination
-            background
-            @current-change="handleCurrentChange"
-            :current-page="pageNum"
-            :page-sizes="[5, 10, 20]"
-            :page-size="pageSize"
-            layout="total, prev, pager, next"
-            :total="total">
-        </el-pagination>
+          background
+          :current-page="pageNum"
+          :page-size="10"
+          :total="total"
+          :pager-count="5"
+          layout="prev,pager,next"
+          @current-change="load"
+        />
       </div>
-    </div>
-
-    <el-dialog title="收货地址" :visible.sync="fromVisible" width="40%" :close-on-click-modal="false" destroy-on-close>
-      <el-form :model="form" label-width="100px" style="padding-right: 50px" :rules="rules" ref="formRef">
-        <el-form-item label="联系人" prop="name">
-          <el-input v-model="form.name" placeholder="联系人"></el-input>
-        </el-form-item>
-        <el-form-item label="联系地址" prop="address">
-          <el-input v-model="form.address" placeholder="联系地址"></el-input>
-        </el-form-item>
-        <el-form-item label="联系电话" prop="phone">
-          <el-input v-model="form.phone" placeholder="联系电话"></el-input>
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="fromVisible = false">取 消</el-button>
-        <el-button type="primary" @click="save">确 定</el-button>
-      </div>
-    </el-dialog>
-
-
-  </div>
+    </section>
+    <el-dialog title="收货地址" :visible.sync="visible" width="560px" :close-on-click-modal="false"
+      ><el-form label-position="top" :model="form" ref="form" :rules="rules"
+        ><el-form-item label="收货人" prop="name"
+          ><el-input v-model="form.name" maxlength="50" placeholder="填写收货人姓名" /></el-form-item
+        ><el-form-item label="联系电话" prop="phone"
+          ><el-input v-model="form.phone" maxlength="11" placeholder="填写11位手机号码" /></el-form-item
+        ><el-form-item label="详细地址" prop="address"
+          ><el-input
+            v-model="form.address"
+            type="textarea"
+            :rows="3"
+            maxlength="200"
+            placeholder="省、市、区及街道门牌号" /></el-form-item
+      ></el-form>
+      <div slot="footer">
+        <el-button @click="visible = false">取消</el-button
+        ><el-button type="primary" :loading="saving" @click="save">保存地址</el-button>
+      </div></el-dialog
+    >
+  </main>
 </template>
 <script>
 export default {
-  name: "Address",
-  data() {
-    return {
-      tableData: [],  // 所有的数据
-      pageNum: 1,   // 当前的页码
-      pageSize: 10,  // 每页显示的个数
-      total: 0,
-      name: null,
-      fromVisible: false,
-      form: {},
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      rules: {
-       name: [
-          {required: true, message: '请输入联系人', trigger: 'blur'},
-        ],
-      },
-      ids: []
-    }
-  },
+  data: () => ({
+    rows: [],
+    total: 0,
+    pageNum: 1,
+    selected: [],
+    loading: false,
+    error: '',
+    visible: false,
+    saving: false,
+    deleting: false,
+    form: {},
+    rules: {
+      name: [{ required: true, message: '请填写收货人', trigger: 'blur' }],
+      address: [{ required: true, message: '请填写详细地址', trigger: 'blur' }],
+      phone: [
+        { required: true, message: '请填写联系电话', trigger: 'blur' },
+        { pattern: /^1\d{10}$/, message: '请填写11位手机号码', trigger: 'blur' },
+      ],
+    },
+  }),
   created() {
     this.load(1)
   },
   methods: {
-    handleAdd() {   // 新增数据
-      this.form = {}  // 新增数据的时候清空数据
-      this.fromVisible = true   // 打开弹窗
+    edit(row) {
+      this.form = row
+        ? { id: row.id, name: row.name, phone: row.phone, address: row.address }
+        : { name: '', phone: '', address: '' }
+      this.visible = true
+      this.$nextTick(() => this.$refs.form && this.$refs.form.clearValidate())
     },
-    handleEdit(row) {   // 编辑数据
-      this.form = JSON.parse(JSON.stringify(row))  // 给form对象赋值  注意要深拷贝数据
-      this.fromVisible = true   // 打开弹窗
+    async load(page = this.pageNum) {
+      this.pageNum = page
+      this.loading = true
+      this.error = ''
+      try {
+        const r = await this.$request.get('/address/selectPage', { params: { pageNum: page, pageSize: 10 } })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.rows = r.data.list
+        this.total = r.data.total
+        this.selected = []
+        if (!this.rows.length && page > 1) await this.load(page - 1)
+      } catch (e) {
+        this.error = e.message
+      } finally {
+        this.loading = false
+      }
     },
-    save() {   // 保存按钮触发的逻辑  它会触发新增或者更新
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request({
-            url: this.form.id ? '/address/update' : '/address/add',
-            method: this.form.id ? 'PUT' : 'POST',
-            data: this.form
-          }).then(res => {
-            if (res.code === '200') {  // 表示成功保存
-              this.$message.success('保存成功')
-              this.load(1)
-              this.fromVisible = false
-            } else {
-              this.$message.error(res.msg)  // 弹出错误的信息
-            }
+    save() {
+      if (this.saving) return
+      this.$refs.form.validate(async (valid) => {
+        if (!valid) return
+        this.saving = true
+        try {
+          const data = { ...this.form, name: this.form.name.trim(), address: this.form.address.trim() }
+          const r = await this.$request({
+            url: '/address/' + (data.id ? 'update' : 'add'),
+            method: data.id ? 'PUT' : 'POST',
+            data,
           })
+          if (r.code !== '200') throw new Error(r.msg)
+          this.visible = false
+          this.$message.success('地址已保存')
+          await this.load()
+        } catch (e) {
+          this.$message.error(e.message || '保存失败')
+        } finally {
+          this.saving = false
         }
       })
     },
-    del(id) {   // 单个删除
-      this.$confirm('您确定删除吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/address/delete/' + id).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(() => {
-      })
+    removeSelected() {
+      this.remove(this.selected)
     },
-    handleSelectionChange(rows) {   // 当前选中的所有的行数据
-      this.ids = rows.map(v => v.id)
-    },
-    delBatch() {   // 批量删除
-      if (!this.ids.length) {
-        this.$message.warning('请选择数据')
+    async remove(ids) {
+      try {
+        await this.$confirm('确认删除选中的' + ids.length + '条收货地址？', '删除地址', { type: 'warning' })
+      } catch (_) {
         return
       }
-      this.$confirm('您确定批量删除这些数据吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/address/delete/batch', {data: this.ids}).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(() => {
-      })
+      this.deleting = true
+      try {
+        const r =
+          ids.length === 1
+            ? await this.$request.delete('/address/delete/' + ids[0])
+            : await this.$request.delete('/address/delete/batch', { data: ids })
+        if (r.code !== '200') throw new Error(r.msg)
+        this.$message.success('地址已删除')
+        await this.load()
+      } catch (e) {
+        this.$message.error(e.message || '删除失败')
+      } finally {
+        this.deleting = false
+      }
     },
-    load(pageNum) {  // 分页查询
-      if (pageNum) this.pageNum = pageNum
-      this.$request.get('/address/selectPage', {
-        params: {
-          pageNum: this.pageNum,
-          pageSize: this.pageSize,
-          name: this.name,
-        }
-      }).then(res => {
-        if (res.code === '200') {
-          this.tableData = res.data?.list
-          this.total = res.data?.total
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
-    },
-    reset() {
-      this.name = null
-      this.load(1)
-    },
-    handleCurrentChange(pageNum) {
-      this.load(pageNum)
-    },
-  }
+  },
 }
 </script>
-
 <style scoped>
-
+.address-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.address-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.address-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #788495;
+}
+.address-name {
+  font-size: 16px;
+  color: #2d3746;
+}
+.address-card p {
+  margin: 24px 0;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.address-card footer {
+  border-top: 1px solid #edf0f4;
+  padding-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .address-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

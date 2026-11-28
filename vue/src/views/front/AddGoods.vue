@@ -15,7 +15,7 @@
       v-loading="loading"
     >
       <section class="surface">
-        <h2><span>01</span> 基本信息</h2>
+        <h2>基本信息</h2>
         <div class="publish-grid">
           <el-form-item label="商品名称" prop="name"
             ><el-input v-model="form.name" maxlength="100" placeholder="品牌、型号或商品名称" /></el-form-item
@@ -35,7 +35,7 @@
         </div>
       </section>
       <section class="surface">
-        <h2><span>02</span> 商品情况</h2>
+        <h2>商品情况</h2>
         <p class="section-note">按实际情况填写，不清楚的可留空。</p>
         <GoodsAttributeForm
           v-if="form.category"
@@ -46,7 +46,7 @@
         /><el-empty v-else description="先选择商品分类" :image-size="60" />
       </section>
       <section class="surface">
-        <h2><span>03</span> 图片与说明</h2>
+        <h2>图片与说明</h2>
         <el-form-item label="商品主图" prop="img"
           ><div class="upload-row">
             <el-image

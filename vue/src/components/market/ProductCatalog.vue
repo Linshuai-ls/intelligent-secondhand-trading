@@ -2,7 +2,7 @@
   <main class="catalog-page">
     <header class="catalog-heading">
       <h1>{{ home ? '闲置市场' : '搜索商品' }}</h1>
-      <div class="catalog-links">
+      <div v-if="!adminViewer" class="catalog-links">
         <router-link to="/front/userHelp">发布求购</router-link
         ><router-link to="/front/guide">按预算和用途选购 <i class="el-icon-arrow-right" /></router-link>
       </div>
@@ -63,6 +63,7 @@ export default {
   components: { ProductCard, ProductFilters },
   props: { home: Boolean },
   data: () => ({
+    adminViewer: JSON.parse(localStorage.getItem('xm-user') || '{}').role === 'ADMIN',
     filters: blank(),
     applied: blank(),
     categories: [],

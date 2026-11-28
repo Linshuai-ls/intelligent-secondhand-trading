@@ -25,6 +25,10 @@ public class FeedbackService {
      * 新增
      */
     public void add(Feedback feedback) {
+        com.example.guide.Access.userId();feedback.setId(null);
+        if(feedback.getTitle()==null||feedback.getTitle().trim().isEmpty()||feedback.getTitle().length()>200)throw new com.example.exception.CustomException("400","请填写反馈主题，最多200字");
+        if(feedback.getContent()==null||feedback.getContent().trim().isEmpty()||feedback.getContent().length()>2000)throw new com.example.exception.CustomException("400","请填写问题描述，最多2000字");
+        if(feedback.getPhone()==null||feedback.getPhone().trim().isEmpty()||feedback.getPhone().length()>20)throw new com.example.exception.CustomException("400","请填写联系电话");
         Account currentUser = TokenUtils.getCurrentUser();
         feedback.setReply(null);
         feedback.setUserId(currentUser.getId());
