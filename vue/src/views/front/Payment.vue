@@ -294,7 +294,7 @@ h2 {
   padding: 32px;
   background: #fff;
   border: 1px solid #e5eaf0;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 .summary {
   display: flex;
@@ -305,7 +305,7 @@ h2 {
 }
 .summary > i {
   font-size: 36px;
-  color: #2d7153;
+  color: #2459a9;
 }
 .summary > div {
   flex: 1;

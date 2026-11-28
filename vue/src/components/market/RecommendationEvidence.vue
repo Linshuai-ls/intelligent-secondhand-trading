@@ -30,12 +30,12 @@ export default {
 .evidence-title {
   font-size: 12px;
   font-weight: 600;
-  color: #56745e;
+  color: #4d535d;
 }
 .evidence-panel ul {
   padding-left: 17px;
   margin: 8px 0;
-  color: #687b6d;
+  color: #737b88;
   font-size: 12px;
   line-height: 1.85;
   overflow-wrap: anywhere;
@@ -44,7 +44,7 @@ export default {
   margin-top: 12px;
   background: #faf5e9;
   border: 1px solid #eee3c8;
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 12px;
   color: #8b723d;
   font-size: 12px;

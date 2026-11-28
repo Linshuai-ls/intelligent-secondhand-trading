@@ -49,7 +49,7 @@ export default {
   height: 42px;
   padding: 0;
   margin: 0;
-  color: #728d73;
+  color: #737b88;
   font-size: 16px;
 }
 </style>

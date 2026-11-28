@@ -256,7 +256,7 @@ export default {
 .upload-preview {
   width: 110px;
   height: 110px;
-  border-radius: 10px;
+  border-radius: 6px;
   flex-shrink: 0;
 }
 .upload-row small {

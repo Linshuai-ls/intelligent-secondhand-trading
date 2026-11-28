@@ -1,27 +1,15 @@
 <template>
   <main class="catalog-page">
-    <section v-if="home" class="catalog-hero">
-      <div>
-        <h1>给闲置找到下一位主人</h1>
-        <el-button type="primary" @click="$router.push('/front/addGoods')"
-          ><i class="el-icon-plus" /> 发布闲置</el-button
-        ><el-button @click="$router.push('/front/userHelp')">发布求购</el-button>
+    <header class="catalog-heading">
+      <h1>{{ home ? '闲置市场' : '搜索商品' }}</h1>
+      <div class="catalog-links">
+        <router-link to="/front/userHelp">发布求购</router-link
+        ><router-link to="/front/guide">按预算和用途选购 <i class="el-icon-arrow-right" /></router-link>
       </div>
-      <router-link class="guide-entry" to="/front/guide"
-        ><i class="el-icon-magic-stick" />
-        <div>
-          <h2>智能导购</h2>
-          <p>说出预算和用途，查看商品与推荐依据。</p>
-          <span>开始选购 <i class="el-icon-right" /></span></div
-      ></router-link>
-    </section>
-    <header v-else class="market-heading">
-      <h1>搜索商品</h1>
-      <el-button @click="$router.push('/front/guide')">试试智能导购 <i class="el-icon-right" /></el-button>
     </header>
     <section class="surface catalog-controls">
-      <ProductFilters v-model="filters" :categories="categories" @search="search" @reset="reset" />
-      <div class="category-shortcuts">
+      <div class="category-shortcuts" aria-label="商品分类">
+        <span class="category-label">分类</span>
         <button :class="{ active: !filters.category }" @click="category('')">全部</button
         ><button
           v-for="c in categories"
@@ -32,6 +20,7 @@
           {{ c.name }}
         </button>
       </div>
+      <ProductFilters v-model="filters" :categories="categories" @search="search" @reset="reset" />
     </section>
     <div class="market-toolbar">
       <h2>
@@ -172,138 +161,111 @@ export default {
 }
 </script>
 <style scoped>
-.catalog-hero {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 40px;
-  align-items: center;
-  background: #eaf1e7;
-  border: 1px solid #dae5d8;
-  border-radius: 22px;
-  padding: 40px;
-  margin-bottom: 28px;
-}
-.eyebrow {
-  display: block;
-  color: #5a795e;
-  font-size: 12px;
-  margin-bottom: 12px;
-  letter-spacing: 2px;
-}
-.catalog-hero h1 {
-  font-size: 34px;
-  letter-spacing: -1px;
-  margin-bottom: 28px;
-}
-.catalog-hero p {
-  color: #60745f;
-  line-height: 1.8;
-  margin: 14px 0 24px;
-}
-.guide-entry {
-  padding: 28px;
-  border: 1px solid #c8d9c7;
-  border-radius: 16px;
+.catalog-heading {
   display: flex;
-  gap: 18px;
-  background: #ffffffa3;
-  color: #294d35;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
 }
-.guide-entry > i {
-  font-size: 30px;
-  margin-top: 4px;
-}
-.guide-entry h2 {
-  font-size: 20px;
-  margin: 0;
-}
-.guide-entry p {
-  margin: 10px 0 14px;
-  font-size: 13px;
-}
-.guide-entry span {
-  font-size: 13px;
+.catalog-heading h1 {
+  font-size: 24px;
   font-weight: 600;
 }
+.catalog-links {
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+}
+.catalog-links a {
+  color: var(--market-primary);
+}
+.catalog-links a:hover {
+  text-decoration: underline;
+}
 .catalog-controls {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+  padding: 0 20px 20px;
 }
 .category-shortcuts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid #edf0eb;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 14px 0;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--market-line);
+}
+.category-label {
+  font-size: 13px;
+  color: var(--market-muted);
+  margin-right: 12px;
 }
 .category-shortcuts button {
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   border: 0;
-  border-radius: 30px;
-  background: #f5f7f4;
-  color: #64736a;
-  padding: 8px 14px;
+  border-radius: 3px;
+  background: transparent;
+  color: #40444b;
+  padding: 8px 10px;
   cursor: pointer;
 }
+.category-shortcuts button:hover {
+  background: #f3f5f7;
+  color: var(--market-primary);
+}
 .category-shortcuts button.active {
-  background: #e2eee4;
-  color: #245c3a;
+  background: #edf3fc;
+  color: var(--market-primary);
+  font-weight: 600;
+}
+.market-toolbar {
+  border-bottom: 1px solid var(--market-line);
+  padding-bottom: 14px;
 }
 .market-toolbar h2 {
-  font-size: 20px;
+  font-size: 18px;
   margin: 0;
+  font-weight: 600;
 }
 .market-toolbar small {
   font-size: 13px;
-  color: #7b887f;
+  color: var(--market-muted);
   font-weight: 400;
   margin-left: 8px;
 }
 .catalog-results {
   min-height: 180px;
 }
-@media (max-width: 900px) {
-  .catalog-hero {
-    gap: 24px;
-    padding: 28px;
-  }
-  .catalog-hero h1 {
-    font-size: 28px;
-  }
-  .guide-entry {
-    padding: 20px;
-  }
-}
 @media (max-width: 650px) {
-  .catalog-hero {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    padding: 24px;
+  .catalog-heading {
+    align-items: flex-start;
   }
-  .catalog-hero h1 {
-    font-size: 26px;
+  .catalog-heading h1 {
+    font-size: 21px;
   }
-  .guide-entry {
-    padding: 18px;
+  .catalog-links {
+    gap: 12px;
+    font-size: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 180px;
   }
-  .catalog-hero p {
-    margin-bottom: 18px;
-  }
-  .guide-entry p {
-    margin: 8px 0 12px;
+  .catalog-controls {
+    padding: 0 14px 14px;
   }
   .category-shortcuts {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 4px;
+    gap: 4px;
+    padding: 12px 0;
+    margin-bottom: 14px;
   }
-  .category-shortcuts button {
+  .category-shortcuts button,
+  .category-label {
     white-space: nowrap;
     flex-shrink: 0;
-  }
-  .catalog-hero .el-button {
-    padding: 10px 16px;
   }
 }
 </style>

@@ -47,7 +47,7 @@ async function shot(page, name) {
         document.querySelector('.auth-illustration').complete &&
         document.querySelector('.auth-illustration').naturalWidth > 0
     )
-    pass('二手商品插画正常加载')
+    pass('商品场景照片正常加载')
     await shot(p, '登录-桌面')
     await p.getByRole('button', { name: '登录', exact: true }).click()
     await p.getByText('输入账号', { exact: true }).waitFor()

@@ -1,17 +1,17 @@
 .front-app {
-  --market-ink: #243e34;
-  --market-muted: #708077;
-  --market-line: #e0e8e2;
-  --market-primary: #2d7153;
+  --market-ink: #22262e;
+  --market-muted: #737b88;
+  --market-line: #e5e7eb;
+  --market-primary: #2459a9;
   min-height: 100vh;
-  background: #f5f7f4;
+  background: #f5f6f8;
   color: var(--market-ink);
   font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
 }
 .front-app .route-content {
   width: calc(100% - 64px) !important;
   max-width: 1280px !important;
-  margin: 32px auto !important;
+  margin: 24px auto !important;
   min-width: 0;
 }
 .front-app .market-heading {
@@ -22,7 +22,7 @@
   margin-bottom: 24px;
 }
 .front-app h1 {
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.4;
   margin: 0;
   font-weight: 650;
@@ -36,8 +36,8 @@
 .front-app .surface {
   background: #fff;
   border: 1px solid var(--market-line);
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: 6px;
+  padding: 20px;
 }
 .front-app .market-toolbar {
   display: flex;
@@ -64,68 +64,68 @@
   overflow-x: auto;
 }
 .front-app .el-button--primary {
-  background: #2d7153;
-  border-color: #2d7153;
+  background: #2459a9;
+  border-color: #2459a9;
 }
 .front-app .el-button--primary:hover {
-  background: #235c43;
-  border-color: #235c43;
+  background: #194986;
+  border-color: #194986;
 }
 .front-app .el-button--primary.is-disabled {
-  background: #a9bfb0;
-  border-color: #a9bfb0;
+  background: #a8bddb;
+  border-color: #a8bddb;
 }
 .front-app .el-button--primary.is-plain {
-  background: #edf5ee;
-  color: #2d7153;
+  background: #edf3fc;
+  color: #2459a9;
 }
 .front-app .el-button--text {
-  color: #2d7153;
+  color: #2459a9;
 }
 .front-app .el-checkbox__input.is-checked .el-checkbox__inner,
 .front-app .el-radio__input.is-checked .el-radio__inner {
-  background: #2d7153;
-  border-color: #2d7153;
+  background: #2459a9;
+  border-color: #2459a9;
 }
 .front-app .el-checkbox__input.is-checked + .el-checkbox__label,
 .front-app .el-radio__input.is-checked + .el-radio__label {
-  color: #2d7153;
+  color: #2459a9;
 }
 .front-app .el-input__inner:focus,
 .front-app .el-textarea__inner:focus {
-  border-color: #2d7153;
+  border-color: #2459a9;
 }
 .front-app .el-pagination.is-background .el-pager li:not(.disabled).active {
-  background: #2d7153;
+  background: #2459a9;
 }
 .front-app .el-radio-button__orig-radio:checked + .el-radio-button__inner {
-  background: #2d7153;
-  border-color: #2d7153;
-  box-shadow: -1px 0 0 0 #2d7153;
+  background: #2459a9;
+  border-color: #2459a9;
+  box-shadow: -1px 0 0 0 #2459a9;
 }
 .front-app .el-radio-button__inner:hover {
-  color: #2d7153;
+  color: #2459a9;
 }
 .front-app .el-radio-button__orig-radio:checked + .el-radio-button__inner:hover {
   color: #fff;
 }
 .front-app .el-button {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .front-app .el-input__inner {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .front-app .el-dialog {
-  border-radius: 16px;
+  border-radius: 6px;
   max-width: calc(100vw - 24px);
 }
 .front-app .card {
   box-shadow: none;
   border: 1px solid var(--market-line);
-  border-radius: 14px;
+  border-radius: 6px;
 }
 .front-app .el-form-item__label {
-  color: #4b6055;
+  color: #4d535d;
 }
 .front-app .el-empty {
   padding: 52px 0;
@@ -177,10 +177,10 @@
 }
 .front-app .el-tabs__item.is-active,
 .front-app .el-tabs__item:hover {
-  color: #2d7153;
+  color: #2459a9;
 }
 .front-app .el-tabs__active-bar {
-  background: #2d7153;
+  background: #2459a9;
 }
 @media (max-width: 600px) {
   .el-message-box {

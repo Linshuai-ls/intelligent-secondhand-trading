@@ -610,7 +610,7 @@ export default {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 .session-bar .el-select {
   max-width: 100%;
@@ -618,13 +618,13 @@ export default {
 .guide-layout {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  gap: 24px;
+  gap: 20px;
   align-items: start;
 }
 .panel {
   background: #fff;
-  border: 1px solid #e0e8e2;
-  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
   padding: 22px;
   min-width: 0;
 }
@@ -648,11 +648,11 @@ export default {
 .results-heading small {
   font-size: 12px;
   font-weight: 400;
-  color: #7b8a7d;
+  color: #737b88;
   margin-left: 6px;
 }
 .messages {
-  height: 360px;
+  height: 280px;
   overflow-y: auto;
   margin: 20px 0;
 }
@@ -660,16 +660,16 @@ export default {
   padding: 30px 0;
   text-align: center;
   font-size: 13px;
-  color: #829283;
+  color: #737b88;
   line-height: 1.8;
 }
 .empty-copy > i {
   font-size: 30px;
-  color: #79a085;
+  color: #6f8bb3;
 }
 .empty-copy p {
   font-size: 17px;
-  color: #3d6045;
+  color: #4d535d;
   margin: 16px 0 8px;
 }
 .prompt-examples {
@@ -684,26 +684,26 @@ export default {
   padding: 10px;
   white-space: normal;
   line-height: 1.6;
-  background: #f7f9f5;
-  border-color: #e5ece1;
-  color: #5c795e;
+  background: #f7f8fa;
+  border-color: #e5e7eb;
+  color: #586879;
 }
 .bubble {
   padding: 14px;
   margin: 0 0 12px;
-  border-radius: 10px;
-  background: #f5f7f4;
+  border-radius: 6px;
+  background: #f5f6f8;
   font-size: 13px;
   line-height: 1.8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .bubble.user {
-  background: #eaf2e9;
+  background: #edf3fc;
 }
 .bubble small {
   display: block;
-  color: #7a8c7c;
+  color: #737b88;
   margin-bottom: 6px;
 }
 .send,
@@ -713,14 +713,14 @@ export default {
 }
 .hint {
   font-size: 12px;
-  color: #7d8d80;
+  color: #737b88;
   line-height: 1.7;
 }
 .quota-note {
   margin: 10px 0 0;
 }
 .condition-summary {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 .condition-tags {
   display: flex;
@@ -730,8 +730,8 @@ export default {
 }
 .condition-tags > span {
   font-size: 12px;
-  background: #eef4ec;
-  color: #52704f;
+  background: #f0f3f8;
+  color: #4d535d;
   border-radius: 6px;
   padding: 6px 10px;
 }
@@ -754,10 +754,10 @@ export default {
 .changes {
   padding: 14px 18px;
   margin: 16px 0;
-  background: #eaf2e8;
-  border-radius: 10px;
+  background: #edf3fc;
+  border-radius: 6px;
   font-size: 12px;
-  color: #5c7759;
+  color: #526579;
   line-height: 1.8;
 }
 .changes > div {
@@ -773,7 +773,7 @@ export default {
   gap: 12px;
   padding: 14px;
   background: #faf5e9;
-  border-radius: 10px;
+  border-radius: 6px;
   margin-bottom: 12px;
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -784,7 +784,7 @@ export default {
 }
 .dialog-context {
   margin: 0 0 16px;
-  color: #687e6b;
+  color: #737b88;
   font-size: 13px;
 }
 .conditions .el-select,
@@ -792,8 +792,8 @@ export default {
   width: 100%;
 }
 .criterion {
-  border: 1px solid #e1e9dd;
-  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
   padding: 14px;
   margin-bottom: 14px;
   display: grid;
@@ -855,7 +855,7 @@ export default {
 }
 .history-record {
   padding: 16px 0;
-  border-bottom: 1px solid #e4ebe1;
+  border-bottom: 1px solid #e5e7eb;
 }
 .history-record header {
   display: flex;
@@ -866,7 +866,7 @@ export default {
   margin-bottom: 16px;
 }
 .history-record small {
-  color: #87927e;
+  color: #737b88;
   font-size: 12px;
 }
 .history-products {
@@ -875,7 +875,7 @@ export default {
 }
 .history-record details {
   font-size: 12px;
-  color: #74876b;
+  color: #737b88;
   margin-top: 14px;
 }
 .history-record li {

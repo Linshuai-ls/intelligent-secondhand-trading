@@ -25,6 +25,6 @@ export default {
   object-fit: cover;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #e7eee7;
+  background: #edf1f7;
 }
 </style>

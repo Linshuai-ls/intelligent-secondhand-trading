@@ -1,5 +1,5 @@
 <template>
-  <form class="product-filters" @submit.prevent="$emit('search')">
+  <form class="product-filters" :class="{ 'filters-expanded': expanded }" @submit.prevent="$emit('search')">
     <el-input
       :value="value.name"
       label="商品关键词"
@@ -42,6 +42,14 @@
         label="价格从低到高" /><el-option value="价格降序" label="价格从高到低"
     /></el-select>
     <div class="filter-actions">
+      <el-button
+        class="filter-toggle"
+        :aria-label="expanded ? '收起' : '筛选'"
+        :aria-expanded="String(expanded)"
+        @click="expanded = !expanded"
+        >{{ expanded ? '收起' : '筛选' }}
+        <i aria-hidden="true" :class="expanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"
+      /></el-button>
       <el-button type="primary" native-type="submit">搜索</el-button
       ><el-button @click="$emit('reset')">重置</el-button>
     </div>
@@ -49,6 +57,7 @@
 </template>
 <script>
 export default {
+  data: () => ({ expanded: false }),
   props: { value: { type: Object, required: true }, categories: { type: Array, default: () => [] } },
   methods: {
     set(key, value) {
@@ -82,6 +91,9 @@ export default {
 .filter-actions .el-button {
   margin: 0;
 }
+.filter-toggle {
+  display: none;
+}
 @media (max-width: 1000px) {
   .product-filters {
     grid-template-columns: 1fr 1fr;
@@ -91,6 +103,13 @@ export default {
   }
 }
 @media (max-width: 560px) {
+  .filter-toggle {
+    display: inline-block;
+  }
+  .product-filters:not(.filters-expanded) > .el-select,
+  .product-filters:not(.filters-expanded) > .price-filter {
+    display: none;
+  }
   .product-filters {
     grid-template-columns: 1fr 1fr;
     gap: 10px;

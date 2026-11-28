@@ -28,6 +28,7 @@ const server = http.createServer((req, res) => {
       '.html': 'text/html',
       '.png': 'image/png',
       '.jpg': 'image/jpeg',
+      '.svg': 'image/svg+xml',
     }[path.extname(p)] || 'application/octet-stream'
   )
   fs.createReadStream(p).pipe(res)

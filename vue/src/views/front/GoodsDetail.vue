@@ -215,8 +215,8 @@ export default {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   background: #fff;
-  border: 1px solid #e0e8e2;
-  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
   overflow: hidden;
 }
 .detail-gallery {
@@ -328,8 +328,8 @@ export default {
   white-space: normal;
   margin: 0;
   padding: 16px;
-  border: 1px solid #e0e8e2;
-  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
   display: flex;
 }
 .address-options /deep/ .el-radio__label {
@@ -351,7 +351,7 @@ export default {
 }
 .address-actions a {
   font-size: 13px;
-  color: #2d7153;
+  color: #2459a9;
 }
 @media (max-width: 850px) {
   .detail-summary {

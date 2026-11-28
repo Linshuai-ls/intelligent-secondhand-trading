@@ -1,7 +1,13 @@
 <template>
   <article class="product-card" :class="{ compact }">
     <router-link class="product-link" :to="'/front/goodsDetail?id=' + (product.id || product.fid)">
-      <el-image class="product-photo" :src="product.img || product.goodsImg" fit="cover" lazy>
+      <el-image
+        v-if="product.img || product.goodsImg"
+        class="product-photo"
+        :src="product.img || product.goodsImg"
+        fit="cover"
+        lazy
+      >
         <div slot="error" class="photo-empty"><i class="el-icon-picture-outline" /></div>
       </el-image>
       <div v-else class="product-photo photo-empty"><i class="el-icon-picture-outline" /></div>
@@ -33,14 +39,13 @@ export default {
 .product-card {
   min-width: 0;
   background: #fff;
-  border: 1px solid var(--market-line, #e4e9ec);
-  border-radius: 16px;
+  border: 1px solid var(--market-line, #e5e7eb);
+  border-radius: 6px;
   overflow: hidden;
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition: border-color 0.15s;
 }
 .product-card:hover {
-  box-shadow: 0 10px 30px #183b3410;
-  transform: translateY(-2px);
+  border-color: #aebcd0;
 }
 .product-link {
   display: block;
@@ -50,7 +55,7 @@ export default {
   width: 100%;
   aspect-ratio: 4/3;
   display: block;
-  background: #f1f4f3;
+  background: #f3f4f6;
 }
 .product-photo /deep/ img {
   object-position: center;
@@ -63,11 +68,11 @@ export default {
   font-size: 34px;
 }
 .product-copy {
-  padding: 16px;
+  padding: 14px;
 }
 .product-category {
   font-size: 12px;
-  color: #62766d;
+  color: #737b88;
 }
 h3 {
   font-size: 16px;
@@ -83,13 +88,13 @@ h3 {
 }
 .product-condition {
   font-size: 12px;
-  color: #416755;
+  color: #586879;
   margin-bottom: 8px;
 }
 .product-price {
   font-size: 23px;
   font-weight: 700;
-  color: #ba553d;
+  color: #d7462a;
   font-variant-numeric: tabular-nums;
 }
 .product-meta {
@@ -118,7 +123,7 @@ h3 {
   aspect-ratio: 1;
   flex-shrink: 0;
   margin: 16px 0 16px 16px;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 .compact .product-copy {
   flex: 1;

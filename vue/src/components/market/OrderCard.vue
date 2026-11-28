@@ -49,7 +49,7 @@ export default {
 .order-card {
   background: #fff;
   border: 1px solid #e1e8e4;
-  border-radius: 16px;
+  border-radius: 6px;
   overflow: hidden;
   margin-bottom: 16px;
 }
@@ -81,7 +81,7 @@ export default {
   width: 90px;
   height: 90px;
   flex-shrink: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #f0f4f1;
   display: grid;
   place-items: center;

@@ -53,7 +53,7 @@ export default {
 .inquiry-answer {
   background: #f2f6ef;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: #617b5d;
   font-size: 13px;
   line-height: 1.8;

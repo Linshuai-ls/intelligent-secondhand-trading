@@ -53,7 +53,7 @@
               <div style="max-width: 75%; width: fit-content; overflow-wrap: anywhere">
                 <div style="color: #666; margin-bottom: 5px">{{ item.userName }}</div>
                 <div
-                  style="background-color: #e9f1e6; padding: 10px; border-radius: 5px"
+                  style="background-color: #f1f3f6; padding: 10px; border-radius: 5px"
                   v-text="item.text"
                 ></div>
               </div>
@@ -65,7 +65,7 @@
               <div style="max-width: 75%; width: fit-content; overflow-wrap: anywhere">
                 <div style="color: #666; margin-bottom: 5px; text-align: right">{{ item.userName }}</div>
                 <div
-                  style="background-color: #a3eecb; padding: 10px; border-radius: 5px"
+                  style="background-color: #dce9fa; padding: 10px; border-radius: 5px"
                   v-text="item.text"
                 ></div>
               </div>
@@ -263,7 +263,7 @@ export default {
 .chat-card {
   background-color: #fff;
   border-radius: 5px;
-  box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
 }
 .chat-group {
   padding: 10px;
@@ -274,7 +274,7 @@ export default {
   border-bottom: 1px solid #ddd;
 }
 .chat-group-active {
-  background-color: #e9f1e6;
+  background-color: #f1f3f6;
 }
 .chat-text {
   padding: 20px;
@@ -284,7 +284,7 @@ export default {
 }
 .chat-text::-webkit-scrollbar-thumb {
   border-radius: 8px;
-  background-color: #e9f1e6;
+  background-color: #f1f3f6;
 }
 /deep/.el-badge__content.is-fixed {
   right: 2px;
