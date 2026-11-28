@@ -85,6 +85,14 @@ router.beforeEach((to ,from, next) => {
     } else {
       next('/login')
     }
+  } else if (to.matched.some(record => record.name === 'Manager')) {
+    if (!user.id) {
+      next('/login')
+    } else if (user.role !== 'ADMIN') {
+      next('/front/home')
+    } else {
+      next()
+    }
   } else {
     next()
   }
