@@ -27,7 +27,7 @@ public final class RecommendationChanges {
             Set<String> fields=new LinkedHashSet<>(); if(facts!=null) fields.addAll(facts.keySet()); if(oldFacts!=null) fields.addAll(oldFacts.keySet());
             for(String f:fields) if(!Objects.equals(facts==null?null:facts.get(f),oldFacts==null?null:oldFacts.get(f))) {
                 Object ov=oldFacts==null?null:oldFacts.get(f), nv=facts==null?null:facts.get(f);
-                changes.add(p.get("name") + " · " + GuideRules.FIELDS.get(f) + "：" + (ov==null?"未填写":((Map<?,?>)ov).get("value")) + " → " + (nv==null?"未填写":((Map<?,?>)nv).get("value")));
+                changes.add(p.get("name") + " · " + GuideRules.ALL_FIELDS.getOrDefault(f,f) + "：" + (ov==null?"未填写":((Map<?,?>)ov).get("value")) + " → " + (nv==null?"未填写":((Map<?,?>)nv).get("value")));
             }
             if(!Objects.equals(bp.get("price"),p.get("price"))) changes.add(p.get("name")+"：价格从"+bp.get("price")+"变为"+p.get("price"));
             if(!Objects.equals(b.get("score"),a.get("score"))) changes.add(p.get("name")+"：偏好得分从"+b.get("score")+"变为"+a.get("score"));

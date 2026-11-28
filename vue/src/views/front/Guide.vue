@@ -13,7 +13,7 @@
     <el-alert v-if="!modelAvailable" title="模型服务尚未配置，可以直接填写并确认选购条件。" type="info" :closable="false" show-icon />
     <div v-if="sessionId" class="guide-layout">
       <section class="panel conversation">
-        <h3>描述需求</h3>
+        <h3>描述需求</h3><p class="hint" v-if="modelBudget.DRAFT">本会话还可整理需求 {{ modelBudget.DRAFT.remaining }} 次；用完后仍可手动编辑。</p>
         <div class="messages">
           <div v-if="!messages.length" class="empty-copy">例如：预算3000元，想买学习用的笔记本，必须未维修，优先考虑16GB及以上内存。</div>
           <div v-for="(m, i) in messages" :key="i" :class="['bubble', m.role]">
@@ -22,7 +22,7 @@
           <div v-if="draftReply" class="bubble assistant"><small>需求草稿，确认后生效</small><div>{{ draftReply }}</div></div>
         </div>
         <el-input v-model="text" type="textarea" :rows="4" maxlength="2000" show-word-limit placeholder="描述用途、预算和偏好，或继续调整条件" />
-        <el-button class="send" type="primary" :disabled="!modelAvailable || !text.trim()" :loading="drafting" @click="makeDraft">整理需求</el-button>
+        <el-button class="send" type="primary" :disabled="!modelAvailable || !text.trim() || (modelBudget.DRAFT && !modelBudget.DRAFT.remaining)" :loading="drafting" @click="makeDraft">整理需求</el-button>
       </section>
       <section class="panel conditions">
         <h3>确认选购条件</h3><p class="hint">此处可以手动修改。确认后才会查询商品。</p>
@@ -75,7 +75,7 @@
 const emptyDemand = () => ({ keyword: '', category: '', purpose: '', maxPrice: undefined, criteria: [] })
 export default {
   name: 'Guide',
-  data: () => ({ numericFields: [], baseFields: {}, categoryFields: {}, explaining: null, pendingUpdate: false, suggestions: [], loadingQuestions: false, changes: [], sessions: [], sessionId: '', version: 0, messages: [], demand: emptyDemand(), text: '', draftReply: '', fields: {}, categories: [], modelAvailable: false, candidates: [], total: 0, checkedAt: '', drafting: false, confirming: false, refreshing: false, questionVisible: false, sending: false, question: {}, history: [], historyVisible: false, timer: null,
+  data: () => ({ modelBudget: {}, numericFields: [], baseFields: {}, categoryFields: {}, explaining: null, pendingUpdate: false, suggestions: [], loadingQuestions: false, changes: [], sessions: [], sessionId: '', version: 0, messages: [], demand: emptyDemand(), text: '', draftReply: '', fields: {}, categories: [], modelAvailable: false, candidates: [], total: 0, checkedAt: '', drafting: false, confirming: false, refreshing: false, questionVisible: false, sending: false, question: {}, history: [], historyVisible: false, timer: null,
     options: { condition: ['全新', '九成新', '八成新', '七成及以下'], repairHistory: ['未维修', '维修过'] }
   }),
   computed: { availableFields() { const keys = this.categoryFields[this.demand.category]; if (!keys) return this.fields; const out = { ...this.baseFields }; keys.forEach(k => { out[k] = this.fields[k] }); return out }, hasPreferences() { return this.demand.criteria.some(c => !c.required) } },
@@ -95,14 +95,14 @@ export default {
       try { const s = await this.api('post', '/guide/sessions', { text: '选购需求 ' + new Date().toLocaleString() }); this.sessions = await this.api('get', '/guide/sessions'); this.sessionId = s.id; await this.openSession() } catch (e) { this.error(e) }
     },
     async openSession() {
-      try { const id = this.sessionId; const s = await this.api('get', `/guide/sessions/${id}`); if (id !== this.sessionId) return; this.version = s.version; this.demand = s.demand; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.messages = s.messages; this.draftReply = ''; this.text = ''; this.candidates = []; this.changes = []; this.suggestions = []; this.total = 0; this.checkedAt = ''; if (this.version) await this.refresh(true) } catch (e) { this.error(e) }
+      try { const id = this.sessionId; const s = await this.api('get', `/guide/sessions/${id}`); if (id !== this.sessionId) return; this.modelBudget = s.modelBudget || {}; this.version = s.version; this.demand = s.demand; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.messages = s.messages; this.draftReply = ''; this.text = ''; this.candidates = []; this.changes = []; this.suggestions = []; this.total = 0; this.checkedAt = ''; if (this.version) await this.refresh(true) } catch (e) { this.error(e) }
     },
     operators(field) { return this.numericFields.includes(field) ? [{value:'GTE',label:'至少'}, {value:'LTE',label:'至多'}, {value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}] : [{value:'EQ',label:'等于'}, {value:'NEQ',label:'避开'}, {value:'CONTAINS',label:'包含'}] },
     resetCriterion(c) { c.op = this.operators(c.field)[0].value; c.value = '' },
     addCriterion() { this.demand.criteria.push({ field: 'repairHistory', op: 'EQ', value: '', required: false, weight: 1 }) },
     async makeDraft() {
       this.drafting = true
-      try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/draft`, {text: this.text}); if (id !== this.sessionId) return; this.demand = r.draft; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.draftReply = r.reply } catch (e) { this.error(e) } finally { this.drafting = false }
+      try { const id = this.sessionId; const r = await this.api('post', `/guide/sessions/${id}/draft`, {text: this.text}); if (id !== this.sessionId) return; this.demand = r.draft; if (this.demand.maxPrice == null) this.demand.maxPrice = undefined; this.draftReply = r.reply } catch (e) { this.error(e) } finally { this.drafting = false; try { const s = await this.api('get', `/guide/sessions/${this.sessionId}`); this.modelBudget = s.modelBudget || {} } catch (e) { /* 下次打开会话时重新核对额度 */ } }
     },
     applyResult(r) { this.pendingUpdate = false; if (r.changed) { this.changes = r.changes || []; this.suggestions = []; } this.candidates = r.candidates; this.total = r.total; this.checkedAt = r.checkedAt },
     async confirm() {

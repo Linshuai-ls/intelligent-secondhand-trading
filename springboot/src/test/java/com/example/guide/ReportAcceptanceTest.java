@@ -31,4 +31,10 @@ class ReportAcceptanceTest {
         assertTrue(RecommendationChanges.compare(before,after).stream().anyMatch(x->x.contains("未填写 → 未维修")));
         after.put("candidates",Collections.emptyList());assertTrue(RecommendationChanges.compare(before,after).get(0).contains("移出"));
     }
+    @Test void namesCategorySpecificFieldsInChangeHistory() throws Exception {
+        ObjectMapper json=new ObjectMapper();
+        Map<String,Object> before=json.readValue("{\"candidates\":[{\"product\":{\"id\":1,\"name\":\"图书\",\"facts\":{}}}]}",Map.class);
+        Map<String,Object> after=json.readValue("{\"candidates\":[{\"product\":{\"id\":1,\"name\":\"图书\",\"facts\":{\"missingPages\":{\"value\":\"无缺页\"}}}}]}",Map.class);
+        assertTrue(RecommendationChanges.compare(before,after).contains("图书 · 缺页情况：未填写 → 无缺页"));
+    }
 }

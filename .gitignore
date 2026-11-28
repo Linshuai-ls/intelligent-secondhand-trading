@@ -80,3 +80,14 @@ Desktop.ini
 # Python test runner caches
 __pycache__/
 *.pyc
+
+# Local toolchains, databases and private test environments
+.venv/
+venv/
+.m2/
+mysql-data/
+mysql-runtime/
+playwright-report/
+test-results/
+**/real-model.properties
+**/credentials.json

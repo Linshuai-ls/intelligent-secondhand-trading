@@ -21,6 +21,7 @@ public class GuideService {
     @Resource private MatchingEngine engine;
     @Resource private ModelGateway model;
     @Resource private ChatInfoService chat;
+    @Resource private GuideCallBudget budget;
 
     public String encode(Object o) {
         try { return json.writeValueAsString(o); } catch (Exception e) { throw new IllegalStateException(e); }
@@ -55,6 +56,7 @@ public class GuideService {
     }
     public Map<String,Object> detail(String id) {
         Map<String,Object> s = session(id, false);
+        s.put("modelBudget",budget.status(id));
         s.put("demand", decode(s.get("demand"), Demand.class));
         s.put("messages", db.queryForList("select role,content,created_at from (select id,role,content,created_at from guide_message where session_id=? order by id desc limit 100) m order by id", id));
         return s;
@@ -66,6 +68,7 @@ public class GuideService {
         if (text.isEmpty()) GuideRules.fail("请描述选购需求");
         List<Map<String,Object>> h = db.queryForList("select role,content from (select id,role,content from guide_message where session_id=? order by id desc limit 12) m order by id", id);
         if (!model.available()) throw new CustomException("503", "尚未配置模型服务，可先手动填写选购条件");
+        budget.acquire(Access.userId(),id,"DRAFT");
         return model.extract(decode(s.get("demand"), Demand.class), h, text, db.queryForList("select name from category order by id",String.class));
     }
     @Transactional
@@ -132,7 +135,7 @@ public class GuideService {
         Map<String,Object> result = recommend(id);
         @SuppressWarnings("unchecked") List<Candidate> candidates=(List<Candidate>)result.get("candidates");
         Candidate item=candidates.stream().filter(c -> c.product.id==goodsId).findFirst().orElseThrow(() -> new CustomException("409","商品已不在当前候选范围，请刷新"));
-        Map<String,Object> out=new LinkedHashMap<>();out.put("text",model.explain(item.product.name,item.reasons));out.put("evidence",item.reasons);out.put("productVersion",item.product.version);out.put("demandVersion",result.get("version"));return out;
+        Map<String,Object> out=new LinkedHashMap<>();if(model.available())budget.acquire(Access.userId(),id,"EXPLAIN");out.put("text",model.explain(item.product.name,item.reasons));out.put("evidence",item.reasons);out.put("productVersion",item.product.version);out.put("demandVersion",result.get("version"));return out;
     }
     public List<Map<String,Object>> questions(String id) {
         Map<String,Object> result = recommend(id);
@@ -152,6 +155,7 @@ public class GuideService {
             q.put("goodsId", item.product.id); q.put("goodsName", item.product.name); q.put("field", c.field); q.put("required", c.required); q.put("sessionId", id);
             String requirements = encode(demand.criteria.stream().filter(x -> x.field.equals(c.field)).collect(java.util.stream.Collectors.toList()));
             String fallback = "您好，请确认“" + item.product.name + "”的" + GuideRules.ALL_FIELDS.get(c.field) + "，我的要求为" + c.value + "，请说明实际情况。";
+            if(model.available())budget.acquire(Access.userId(),id,"QUESTION");
             q.put("question", model.question(item.product.name, c.field, requirements, fallback)); out.add(q);
             if (out.size() == 3) return out;
         }

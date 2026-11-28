@@ -29,12 +29,13 @@ class TradingFlowTest {
     @Autowired JdbcTemplate db;
     @Autowired ObjectMapper json;
     @Autowired com.example.service.OrdersService ordersService;
+    @Autowired GuideCallBudget callBudget;
     @org.springframework.boot.web.server.LocalServerPort int port;
     @MockBean PaymentGateway payment;
     private final Map<Integer,String> tokens=new HashMap<>();
     @BeforeEach void seed() {
         reset(payment); tokens.clear();
-        for(String t:Arrays.asList("local_refund_event","local_refund_request","local_payment","local_payment_intent","trade_payment_attempt","trade_refund","trade_reservation","guide_message","guide_recommendation","guide_demand_history","supplement_inquiry","guide_session","goods_fact_history","goods_profile","chat_info","chat_group","orders","address","goods","user")) db.update("delete from " + t);
+        for(String t:Arrays.asList("guide_model_budget","local_refund_event","local_refund_request","local_payment","local_payment_intent","trade_payment_attempt","trade_refund","trade_reservation","guide_message","guide_recommendation","guide_demand_history","supplement_inquiry","guide_session","goods_fact_history","goods_profile","chat_info","chat_group","orders","address","goods","user")) db.update("delete from " + t);
         for(int id=1;id<=3;id++) {
             db.update("insert into user(id,username,password,name,role) values(?,?,?,?,?)",id,"user"+id,"test1234","用户"+id,"USER");
             db.update("insert into address(id,name,address,phone,user_id) values(?,?,?,?,?)",id,"用户"+id,"测试地址","13000000000",id);
@@ -86,6 +87,29 @@ class TradingFlowTest {
         assertTrue(explanation.at("/data/text").asText().contains("未维修"));
         JsonNode invalid=call(1,"POST","/guide/sessions/"+id+"/confirm","{\"version\":1,\"demand\":{\"criteria\":[{\"field\":\"memoryGb\",\"op\":\"GTE\",\"value\":\"32\",\"required\":true},{\"field\":\"memoryGb\",\"op\":\"LTE\",\"value\":\"16\",\"required\":true}]}}");
         assertEquals("400",invalid.path("code").asText());assertEquals(1,call(1,"GET","/guide/sessions/"+id,null).at("/data/version").asInt());
+    }
+    @Test void concurrentModelCallsStopAtSessionLimitAndManualConfirmationStillWorks() throws Exception {
+        String sid=create();ExecutorService pool=Executors.newFixedThreadPool(12);
+        try {
+            List<Future<Boolean>> calls=new ArrayList<>();
+            for(int i=0;i<12;i++) calls.add(pool.submit(()->{try{callBudget.acquire(1,sid,"DRAFT");return true;}catch(CustomException e){assertEquals("429",e.getCode());return false;}}));
+            int accepted=0;for(Future<Boolean> f:calls)if(f.get())accepted++;
+            assertEquals(10,accepted);
+            assertEquals(10,db.queryForObject("select used from guide_model_budget where budget_key=?",Integer.class,"SESSION:"+sid+":DRAFT"));
+            assertEquals(0,call(1,"GET","/guide/sessions/"+sid,null).at("/data/modelBudget/DRAFT/remaining").asInt());
+            ok(call(1,"POST","/guide/sessions/"+sid+"/confirm","{\"version\":0,\"demand\":{\"maxPrice\":3000}}"));
+        } finally {pool.shutdownNow();}
+    }
+    @Test void userMinuteAndDayLimitsCannotBeBypassedWithNewSessions() {
+        String sid=create();
+        long minute=System.currentTimeMillis()/60000;
+        db.update("insert into guide_model_budget(budget_key,used) values(?,20)","MIN:1:"+minute);
+        assertThrows(CustomException.class,()->callBudget.acquire(1,sid,"QUESTION"));
+        db.update("delete from guide_model_budget");
+        String day=java.time.Instant.now().atZone(java.time.ZoneId.of("Asia/Shanghai")).toLocalDate().toString();
+        db.update("insert into guide_model_budget(budget_key,used) values(?,100)","DAY:1:"+day);
+        assertThrows(CustomException.class,()->callBudget.acquire(1,sid,"EXPLAIN"));
+        assertEquals(0,db.queryForObject("select count(*) from guide_model_budget where budget_key like 'SESSION:%'",Integer.class));
     }
     @Test void paymentApiValidatesOrderAndReturnsPageWithoutMerchantConfiguration() {
         ok(checkout(1));int id=orderId();

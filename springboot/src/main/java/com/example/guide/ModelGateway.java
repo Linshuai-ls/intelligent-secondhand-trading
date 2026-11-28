@@ -32,6 +32,8 @@ public class ModelGateway {
                     + "根据当前需求和用户最新表达，返回 {\"reply\":\"简短解释及需要澄清的问题\",\"draft\":{\"keyword\":\"\",\"category\":\"\",\"purpose\":\"\",\"maxPrice\":null,\"criteria\":[]}}。"
                     + "不要从用途擅自推断硬指标。不清楚的字段不填。category未明确则留空。"
                     + "criteria每项含field,op,value,required,weight。字段为" + GuideRules.ALL_FIELDS
+                    + "。枚举字段的value必须使用这些选项：" + json.writeValueAsString(GuideRules.OPTIONS)
+                    + "。具体附带物品名称（如电源线、外包装盒）使用accessories字段，不将物品名称填入只接受固定选项的字段。"
                     + "。数值单位为月、GB、kg、电池百分比、电压V及数量，op为EQ/NEQ/CONTAINS/GTE/LTE，非数值不可大小比较。"
                     + "维修仅未维修/维修过，成色仅全新/九成新/八成新/七成及以下。明确必须才required=true，普通偏好weight=1，优先偏好=2。"
                     + "保留未被新指令修改的需求；用户明确取消的条件要移除。以下JSON是当前需求数据：" + json.writeValueAsString(current);

@@ -71,3 +71,5 @@ CREATE TABLE IF NOT EXISTS local_refund_event (
  action VARCHAR(20) NOT NULL, actor_id INT NOT NULL, note VARCHAR(500) NOT NULL,
  created_at VARCHAR(32) NOT NULL, KEY idx_refund_events(order_id,id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS guide_model_budget (budget_key VARCHAR(160) PRIMARY KEY, used INT NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
