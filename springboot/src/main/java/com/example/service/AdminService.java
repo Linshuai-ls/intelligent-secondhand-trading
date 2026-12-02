@@ -45,6 +45,7 @@ public class AdminService {
             admin.setName(admin.getUsername());
         }
         admin.setRole(RoleEnum.ADMIN.name());
+        admin.setPassword(com.example.utils.Passwords.hash(admin.getPassword()));
         adminMapper.insert(admin);
     }
 
@@ -81,6 +82,7 @@ public class AdminService {
         if(!java.util.Objects.equals(current.getId(),admin.getId()))roleAccess.require("security");
         else {admin.setUsername(null);admin.setRole(null);admin.setPassword(null);}
         admin.setRole(null);
+        if(admin.getPassword()!=null)admin.setPassword(com.example.utils.Passwords.hash(admin.getPassword()));
         adminMapper.updateById(admin);
     }
 
@@ -115,10 +117,14 @@ public class AdminService {
         if (ObjectUtil.isNull(dbAdmin)) {
             throw new CustomException(ResultCodeEnum.USER_NOT_EXIST_ERROR);
         }
-        if (!account.getPassword().equals(dbAdmin.getPassword())) {
+        if (!com.example.utils.Passwords.matches(account.getPassword(),dbAdmin.getPassword())) {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
         roleAccess.enabled(dbAdmin);
+        if(!com.example.utils.Passwords.encoded(dbAdmin.getPassword())){
+            dbAdmin.setPassword(com.example.utils.Passwords.hash(account.getPassword()));
+            db.update("update admin set password=? where id=?",dbAdmin.getPassword(),dbAdmin.getId());
+        }
         // 生成token
         String tokenData = dbAdmin.getId() + "-" + RoleEnum.ADMIN.name();
         String token = TokenUtils.createToken(tokenData, dbAdmin.getPassword());
@@ -143,10 +149,10 @@ public class AdminService {
         if (ObjectUtil.isNull(dbAdmin)) {
             throw new CustomException(ResultCodeEnum.USER_NOT_EXIST_ERROR);
         }
-        if (!account.getPassword().equals(dbAdmin.getPassword())) {
+        if (!com.example.utils.Passwords.matches(account.getPassword(),dbAdmin.getPassword())) {
             throw new CustomException(ResultCodeEnum.PARAM_PASSWORD_ERROR);
         }
-        dbAdmin.setPassword(account.getNewPassword());
+        dbAdmin.setPassword(com.example.utils.Passwords.hash(account.getNewPassword()));
         adminMapper.updateById(dbAdmin);
     }
 

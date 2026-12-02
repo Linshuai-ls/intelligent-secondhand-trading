@@ -152,4 +152,20 @@ class AdminOperationsTest {
   assertEquals("403",call(1,"DELETE","/files/unowned.png",null).path("code").asText());
  }
 
+
+ @Test void passwordMigrationAndPasswordChangesKeepTheVerifiedIdentity(){
+  String stored=db.queryForObject("select password from user where id=1",String.class);
+  assertTrue(com.example.utils.Passwords.encoded(stored));assertTrue(com.example.utils.Passwords.matches("unit-password",stored));
+  String other=db.queryForObject("select password from user where id=2",String.class);
+  ok(call(1,"PUT","/updatePassword","{\"username\":\"person2\",\"role\":\"ADMIN\",\"password\":\"unit-password\",\"newPassword\":\"NewSecure@2026\"}"));
+  assertEquals(other,db.queryForObject("select password from user where id=2",String.class));
+  assertEquals("401",call(1,"GET","/address/selectAll",null).path("code").asText());
+  ok(call(-1,"POST","/login","{\"username\":\"person1\",\"password\":\"NewSecure@2026\",\"role\":\"USER\"}"));
+ }
+ @Test void postsStripUnsafeHtmlOnWriteAndOldContentOnRead(){
+  ok(call(2,"PUT","/posts/update","{\"id\":200,\"title\":\"更新内容\",\"content\":\"<p><strong>说明</strong></p><img src='/files/image.png' onerror='alert(1)'><script>alert(2)</script>\"}"));
+  String stored=db.queryForObject("select content from posts where id=200",String.class);assertFalse(stored.contains("onerror"));assertFalse(stored.contains("<script"));assertTrue(stored.contains("<strong>"));
+  db.update("update posts set content='<img src=x onerror=alert(1)>' where id=200");
+  JsonNode read=call(2,"GET","/posts/selectById/200",null);ok(read);assertFalse(read.at("/data/content").asText().contains("onerror"));
+ }
 }

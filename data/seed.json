@@ -24,7 +24,7 @@
       {
         "id": 1,
         "username": "admin",
-        "password": "DemoAdmin@2026",
+        "password": "{pbkdf2}600000$Zz1bWmhkbmDatSypndN0uA==$AjbIFSxPupJgm9OomgDSgeaFUCX1Cke5qUDqTC/8lQE=",
         "name": "平台管理员",
         "avatar": "",
         "role": "ADMIN",
@@ -7890,7 +7890,7 @@
       {
         "id": 1,
         "username": "buyer",
-        "password": "DemoBuyer@2026",
+        "password": "{pbkdf2}600000$NlRyFWUoM4QSE5j19TJRcw==$RuB/Xj+sHUtWbsnky2InIcunrHFnagBgSPiiXaGEQVs=",
         "name": "林晓",
         "avatar": "",
         "role": "USER",
@@ -7900,7 +7900,7 @@
       {
         "id": 2,
         "username": "seller",
-        "password": "DemoSeller@2026",
+        "password": "{pbkdf2}600000$11PjGZ8H1t0erWNxDRcZTw==$VIIvN3luI5WNLhSnnE/c7IxgMT6JHtbHzuyLiLqtVwk=",
         "name": "陈宇",
         "avatar": "",
         "role": "USER",
@@ -7910,7 +7910,7 @@
       {
         "id": 3,
         "username": "demo_member_01",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$QbVcmpHIpFaXNHqFdRRZDg==$SBSIQ4QIn7s5+JC3M8/FqNCJSh+ftPqvFx17099vkzw=",
         "name": "青禾闲置",
         "avatar": "",
         "role": "USER",
@@ -7920,7 +7920,7 @@
       {
         "id": 4,
         "username": "demo_member_02",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$MkG2LpsFIDuyyhvumPwTuQ==$IKIZTp01hLtBadMNWXrY19cn+cydbnXmOOXPBkU0J3o=",
         "name": "北辰数码",
         "avatar": "",
         "role": "USER",
@@ -7930,7 +7930,7 @@
       {
         "id": 5,
         "username": "demo_member_03",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$YFzbphoKS0Gk+7J8TMUF/A==$7JOHhjl0FNZALsw4K7L0wfim8V3jOFqAtZf96uJ3ZmU=",
         "name": "林间书屋",
         "avatar": "",
         "role": "USER",
@@ -7940,7 +7940,7 @@
       {
         "id": 6,
         "username": "demo_member_04",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$t0JJw71ncu3ePBViBdaWpw==$5q4neSRm8N/fK9mz0I/os/6JBM9Af5VO8hym5ddfMLA=",
         "name": "拾光生活",
         "avatar": "",
         "role": "USER",
@@ -7950,7 +7950,7 @@
       {
         "id": 7,
         "username": "demo_member_05",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$FAbQWGU/4EV6RtcddkcAPg==$mv6QbVBRl+YBOgQociXF0EIYLSbkPxhO10xztWi83rE=",
         "name": "星河好物",
         "avatar": "",
         "role": "USER",
@@ -7960,7 +7960,7 @@
       {
         "id": 8,
         "username": "demo_member_06",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$k09Lnp76tR2OzGE12iQ3lw==$PGgIwo2mYIY5qgtOFliVK6K3XJSH2KxkepSQ96P8ODc=",
         "name": "云杉小铺",
         "avatar": "",
         "role": "USER",
@@ -7970,7 +7970,7 @@
       {
         "id": 9,
         "username": "demo_member_07",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$aK++mRFrtNEv/wcAbvubzA==$jGtSKsVn7mMFyxlE/Nnq0J9FVtEezDMjWfroi9hPgUQ=",
         "name": "知行装备",
         "avatar": "",
         "role": "USER",
@@ -7980,7 +7980,7 @@
       {
         "id": 10,
         "username": "demo_member_08",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$dB2fH6a17AaqxbdTift0bA==$jP6GVZRjfsQwYhoCwY24JsbH6H2jiJjCMPpkqKRDWp0=",
         "name": "木棉集物",
         "avatar": "",
         "role": "USER",
@@ -7990,7 +7990,7 @@
       {
         "id": 11,
         "username": "demo_member_09",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$hp5b1K8Ig5gk5EJVOKrUNQ==$W6KGa2DkBtxiUkDhZsydS9g/HbBTfZJzx7o3QrLbcTo=",
         "name": "晴川闲置",
         "avatar": "",
         "role": "USER",
@@ -8000,7 +8000,7 @@
       {
         "id": 12,
         "username": "demo_member_10",
-        "password": "DemoMember@2026",
+        "password": "{pbkdf2}600000$yuuJ8D60CrUyhYftXUm2rA==$WW2R+kLj3itrauqU+M3X9hWaSk8/3D5iL5XEksUDKgo=",
         "name": "南风物集",
         "avatar": "",
         "role": "USER",

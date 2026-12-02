@@ -16,6 +16,10 @@ public class GlobalExceptionHandler {
 
 
     //统一异常处理@ExceptionHandler,主要用于Exception
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    @ResponseBody
+    public Result uploadTooLarge(){return Result.error("400","请上传10MB以内的图片");}
+
     @ExceptionHandler(Exception.class)
     @ResponseBody//返回json串
     public Result error(HttpServletRequest request, Exception e){

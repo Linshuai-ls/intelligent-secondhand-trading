@@ -36,7 +36,7 @@ public class Notice implements Serializable {
     }
 
     public String getContent() {
-        return content;
+        return com.example.utils.SafeHtml.clean(content);
     }
 
     public void setContent(String content) {

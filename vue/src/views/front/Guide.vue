@@ -550,6 +550,7 @@ export default {
         this.draftError =
           (e.response && e.response.data && e.response.data.msg) ||
           (e.code === 'ECONNABORTED' ? '整理超时，请重试或手动编辑条件' : e.message || '整理失败，请重试')
+        this.draftError += '。输入和已确认条件已保留，可点击“编辑选购条件”手动继续。'
         this.error(new Error(this.draftError))
       } finally {
         this.drafting = false

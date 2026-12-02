@@ -21,6 +21,7 @@
     </properties>
 
     <dependencies>
+        <dependency><groupId>org.jsoup</groupId><artifactId>jsoup</artifactId><version>1.24.1</version></dependency>
         <!-- 复用现有依赖树中的版本，支持模型域名多地址连接回退。 -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>

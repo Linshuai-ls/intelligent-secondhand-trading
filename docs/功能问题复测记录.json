@@ -1,0 +1,118 @@
+{
+  "before-结果.json": {
+    "stage": "before",
+    "browser": "158.0.8127.107",
+    "started": "2026-12-02T06:30:51.218Z",
+    "checks": [
+      {
+        "id": "G-009",
+        "chineseDirectoryAndFilenameUpload": true,
+        "imageRoundtrip": true
+      },
+      {
+        "id": "UPLOAD_TYPE",
+        "rejected": true,
+        "code": "400"
+      },
+      {
+        "id": "UPLOAD_CONTENT",
+        "rejected": true
+      },
+      {
+        "id": "UPLOAD_SIZE",
+        "rejected": true
+      },
+      {
+        "id": "M-005",
+        "eventHandlerExecuted": true,
+        "storedEventHandler": true,
+        "safeFormatting": true
+      },
+      {
+        "id": "R-005_UNCONFIGURED",
+        "manualHintVisible": true
+      },
+      {
+        "id": "R-005_FAILURE",
+        "inputPreserved": true,
+        "errorHint": [
+          "模型连接失败，请稍后重试",
+          "模型连接失败，请稍后重试"
+        ]
+      },
+      {
+        "id": "U-005",
+        "expiredTokenRejected": true,
+        "redirectedToLogin": true,
+        "cacheCleared": false,
+        "explicitMessage": "token验证失败，请重新登录"
+      }
+    ]
+  },
+  "after-结果.json": {
+    "stage": "after",
+    "browser": "158.0.8127.107",
+    "started": "2026-12-02T06:52:27.484Z",
+    "checks": [
+      {
+        "id": "G-009",
+        "chineseDirectoryAndFilenameUpload": true,
+        "imageRoundtrip": true
+      },
+      {
+        "id": "UPLOAD_TYPE",
+        "rejected": true,
+        "code": "400"
+      },
+      {
+        "id": "UPLOAD_CONTENT",
+        "rejected": true
+      },
+      {
+        "id": "UPLOAD_SIZE",
+        "rejected": true
+      },
+      {
+        "id": "M-005",
+        "eventHandlerExecuted": false,
+        "storedEventHandler": false,
+        "safeFormatting": true
+      },
+      {
+        "id": "R-005_UNCONFIGURED",
+        "manualHintVisible": true
+      },
+      {
+        "id": "R-005_FAILURE",
+        "inputPreserved": true,
+        "errorHint": [
+          "模型连接失败，请稍后重试。输入和已确认条件已保留，可点击“编辑选购条件”手动继续。",
+          "模型连接失败，请稍后重试。输入和已确认条件已保留，可点击“编辑选购条件”手动继续。"
+        ]
+      },
+      {
+        "id": "U-005",
+        "expiredTokenRejected": true,
+        "redirectedToLogin": true,
+        "cacheCleared": true,
+        "explicitMessage": "登录已失效，请重新登录"
+      }
+    ]
+  },
+  "密码迁移核验.json": {
+    "main": {
+      "plaintextPasswords": 0
+    },
+    "qa": {
+      "plaintextPasswords": 0
+    }
+  },
+  "scope": "只复测并修复软件代码；第三方报告原件未修改。原版a36bf11。中文路径原版和新版均成功；不推断第三方失败原因。未对第三方的46条手工用例、性能数值、Edge和Firefox结论重新背书。",
+  "regression": {
+    "backend": 58,
+    "frontend": 91,
+    "admin": 30,
+    "publicInstallation": 193,
+    "frontendBuild": "passed"
+  }
+}

@@ -29,6 +29,7 @@ public class PostsService {
         com.example.guide.Access.userId();
         posts.setId(null);
         validate(posts);
+        posts.setContent(com.example.utils.SafeHtml.clean(posts.getContent()));
         posts.setTime(DateUtil.now());  //当前的最新的时间
         Account currentUser = TokenUtils.getCurrentUser();
         posts.setUserId(currentUser.getId());
@@ -65,6 +66,7 @@ public class PostsService {
         if (RoleEnum.USER.name().equals(currentUser.getRole())) {
             posts.setStatus(StatusEnum.NOT_AUDIT.value);
         }
+        posts.setContent(com.example.utils.SafeHtml.clean(posts.getContent()));
         postsMapper.updateById(posts);
     }
 

@@ -46,7 +46,8 @@ class TradingFlowTest {
             ok(login); assertFalse(login.path("data").has("password"));
             String token=login.path("data").path("token").asText();
             assertFalse(token.isEmpty(),login.toString());
-            com.example.utils.TokenUtils.verify(token,"test1234");
+            com.example.utils.TokenUtils.verify(token,db.queryForObject("select password from user where id=?",String.class,id));
+            assertTrue(com.example.utils.Passwords.matches("test1234",db.queryForObject("select password from user where id=?",String.class,id)));
             tokens.put(id,token);
         }
     }

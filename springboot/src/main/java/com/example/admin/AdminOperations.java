@@ -30,6 +30,7 @@ public class AdminOperations {
         Long count=db.queryForObject("select count(*) from "+table+" t"+where,Long.class,args.toArray());
         args.add(size);args.add((page-1)*size);
         List<Map<String,Object>> rows=db.queryForList("select t.*,u.name as publisher from "+table+" t left join user u on u.id=t.user_id"+where+" order by t.id desc limit ? offset ?",args.toArray());
+        for(Map<String,Object> r:rows){if(r.get("content") instanceof String)r.put("content",com.example.utils.SafeHtml.clean((String)r.get("content")));}
         for(Map<String,Object> r:rows)r.put("review",db.queryForList("select l.*,a.name as operator from admin_review_log l left join admin a on a.id=l.operator_id where resource_type=? and resource_id=? order by l.id desc limit 1",type,r.get("id")));
         Map<String,Object> result=new LinkedHashMap<>(); result.put("list",rows);result.put("total",count);return result;
     }

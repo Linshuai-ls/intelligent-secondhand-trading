@@ -2,12 +2,16 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import { allowed, moduleForPath } from '@/utils/adminAccess'
 import axios from 'axios'
+import { Message } from 'element-ui'
 Vue.use(VueRouter)
 
 // 解决导航栏或者底部导航tabBar中的vue-router在3.0版本以上频繁点击菜单报错的问题。
 const originalPush = VueRouter.prototype.push
 VueRouter.prototype.push = function push(location) {
-  return originalPush.call(this, location).catch((err) => err)
+  return originalPush.call(this, location).catch((err) => {
+    if (VueRouter.isNavigationFailure(err, VueRouter.NavigationFailureType.duplicated)) return err
+    throw err
+  })
 }
 
 const routes = [
@@ -179,6 +183,29 @@ const router = new VueRouter({
 
 router.beforeEach(async (to, from, next) => {
   let user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+  const protectedRoute = to.matched.some((r) => r.name === 'Manager' || r.name === 'Front')
+  if (protectedRoute && user.id && !user.token) {
+    localStorage.removeItem('xm-user')
+    next('/login')
+    return
+  }
+  if (protectedRoute && user.token) {
+    const parts = user.token.split('.')
+    let expiry = 0
+    if (parts.length === 3) {
+      try {
+        expiry = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))).exp
+      } catch (e) {
+        if (!(e instanceof SyntaxError || e instanceof DOMException)) throw e
+      }
+    }
+    if (!Number.isFinite(expiry) || expiry * 1000 <= Date.now()) {
+      localStorage.removeItem('xm-user')
+      Message.warning('登录已失效，请重新登录')
+      next('/login')
+      return
+    }
+  }
   if (to.path.startsWith('/front/') && !user.id) {
     next('/login')
     return

@@ -59,6 +59,7 @@ public class UserService {
             user.setPassword("123");
         }
         user.setRole(RoleEnum.USER.name());
+        user.setPassword(com.example.utils.Passwords.hash(user.getPassword()));
         userMapper.insert(user);
         db.update("insert into app_account_role(account_type,account_id,role_id) select 'USER',?,id from app_role where code='MEMBER'",user.getId());
     }
@@ -99,6 +100,7 @@ public class UserService {
             user.setUsername(null); user.setPassword(null); user.setRole(null);
         }
         user.setRole(null); // 身份不通过资料编辑修改，管理权限统一由角色分配维护。
+        if(user.getPassword()!=null)user.setPassword(com.example.utils.Passwords.hash(user.getPassword()));
         userMapper.updateById(user);
     }
 
@@ -133,10 +135,14 @@ public class UserService {
         if (ObjectUtil.isNull(dbUser)) {
             throw new CustomException(ResultCodeEnum.USER_NOT_EXIST_ERROR);
         }
-        if (!account.getPassword().equals(dbUser.getPassword())) {
+        if (!com.example.utils.Passwords.matches(account.getPassword(),dbUser.getPassword())) {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
         roleAccess.enabled(dbUser);
+        if(!com.example.utils.Passwords.encoded(dbUser.getPassword())){
+            dbUser.setPassword(com.example.utils.Passwords.hash(account.getPassword()));
+            db.update("update user set password=? where id=?",dbUser.getPassword(),dbUser.getId());
+        }
         // 生成token
         String tokenData = dbUser.getId() + "-" + RoleEnum.USER.name();
         String token = TokenUtils.createToken(tokenData, dbUser.getPassword());
@@ -160,10 +166,10 @@ public class UserService {
         if (ObjectUtil.isNull(dbUser)) {
             throw new CustomException(ResultCodeEnum.USER_NOT_EXIST_ERROR);
         }
-        if (!account.getPassword().equals(dbUser.getPassword())) {
+        if (!com.example.utils.Passwords.matches(account.getPassword(),dbUser.getPassword())) {
             throw new CustomException(ResultCodeEnum.PARAM_PASSWORD_ERROR);
         }
-        dbUser.setPassword(account.getNewPassword());
+        dbUser.setPassword(com.example.utils.Passwords.hash(account.getNewPassword()));
         userMapper.updateById(dbUser);
     }
 }
