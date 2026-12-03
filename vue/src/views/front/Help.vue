@@ -69,6 +69,8 @@
 </template>
 
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import UserAvatar from '@/components/market/UserAvatar'
 import Comment from '@/components/Comment'
 export default {
@@ -76,7 +78,7 @@ export default {
   components: { UserAvatar, Comment },
   data() {
     return {
-      adminViewer: JSON.parse(localStorage.getItem('xm-user') || '{}').role === 'ADMIN',
+      adminViewer: getSession(frontScope()).role === 'ADMIN',
       loading: false,
       error: '',
       requestId: 0,

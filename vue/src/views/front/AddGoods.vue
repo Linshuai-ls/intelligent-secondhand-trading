@@ -83,13 +83,15 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import E from 'wangeditor'
 import GoodsAttributeForm from '@/components/market/GoodsAttributeForm'
 import { relevantFields } from '@/utils/goodsFields'
 export default {
   components: { GoodsAttributeForm },
   data: () => ({
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(frontScope()),
     form: { saleStatus: '上架', price: undefined, category: '', img: '' },
     attributes: {},
     categories: [],

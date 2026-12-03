@@ -11,11 +11,12 @@
 </template>
 
 <script>
+import { ADMIN_SESSION, FRONT_SESSION, getSession } from '@/utils/session'
 export default {
   name: "404",
   data() {
     return {
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+      user: (getSession(FRONT_SESSION).id ? getSession(FRONT_SESSION) : getSession(ADMIN_SESSION)),
     }
   },
   created() {

@@ -69,12 +69,14 @@
   </main>
 </template>
 <script>
+import { getSession, clearSession, setSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import UserAvatar from '@/components/market/UserAvatar'
 export default {
   components: { UserAvatar },
   props: { admin: { type: Boolean, default: false } },
   data: () => ({
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(frontScope()),
     loading: false,
     saving: false,
     changing: false,
@@ -149,7 +151,7 @@ export default {
           delete this.user.password
           delete this.user.newPassword
           delete this.user.confirmPassword
-          localStorage.setItem('xm-user', JSON.stringify(this.user))
+          setSession(frontScope(), this.user)
           this.$emit('update:user')
           this.$message.success('资料已保存')
         } catch (e) {
@@ -179,7 +181,7 @@ export default {
           newPassword: p.newPassword,
         })
         if (r.code !== '200') throw new Error(r.msg)
-        localStorage.removeItem('xm-user')
+        clearSession(frontScope())
         this.$message.success('密码已修改，请重新登录')
         this.$router.push('/login')
       } catch (e) {

@@ -103,6 +103,7 @@
   </section>
 </template>
 <script>
+import { ADMIN_SESSION, getSession } from '@/utils/session'
 export default {
   data: () => ({
     loading: false,
@@ -116,7 +117,7 @@ export default {
     visible: false,
     accountMode: false,
     form: { permissions: [] },
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(ADMIN_SESSION),
   }),
   computed: {
     filtered() {

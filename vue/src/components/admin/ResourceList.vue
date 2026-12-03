@@ -106,6 +106,7 @@
   </section>
 </template>
 <script>
+import { ADMIN_SESSION, getSession } from '@/utils/session'
 import UserAvatar from '@/components/market/UserAvatar'
 const identity = [
   { key: 'username', label: '登录账号', required: true },
@@ -245,7 +246,7 @@ export default {
     deleting: false,
     visible: false,
     form: {},
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(ADMIN_SESSION),
   }),
   computed: {
     config() {

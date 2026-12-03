@@ -91,6 +91,8 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import UserAvatar from '@/components/market/UserAvatar'
 import Comment from '@/components/Comment'
 import GoodsFacts from '@/components/GoodsFacts'
@@ -99,7 +101,7 @@ export default {
   components: { UserAvatar, Comment, GoodsFacts },
   data() {
     return {
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+      user: getSession(frontScope()),
       id: this.$route.query.id,
       fromVisible: false,
       form: {},

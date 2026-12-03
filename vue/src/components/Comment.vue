@@ -91,12 +91,14 @@
   </section>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import UserAvatar from '@/components/market/UserAvatar'
 export default {
   components: { UserAvatar },
   props: ['fid', 'module'],
   data: () => ({
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(frontScope()),
     commentCount: 0,
     commentList: [],
     content: '',

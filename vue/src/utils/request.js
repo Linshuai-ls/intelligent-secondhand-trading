@@ -1,9 +1,13 @@
 import axios from 'axios'
 import router from '@/router'
 import { Message } from 'element-ui'
+import { clearSession, getSession, sessionScopeForRoute } from '@/utils/session'
 let expiryNotified = false
-export function expireSession() {
-  localStorage.removeItem('xm-user')
+function expireSession(config) {
+  const scope = config && config.sessionScope
+  if (!scope || !config.headers.token || getSession(scope).token !== config.headers.token) return
+  clearSession(scope)
+  if (sessionScopeForRoute(router.currentRoute) !== scope) return
   if (!expiryNotified) {
     Message.warning('登录已失效，请重新登录')
     expiryNotified = true
@@ -26,8 +30,11 @@ const request = axios.create({
 request.interceptors.request.use(
   (config) => {
     config.headers['Content-Type'] = 'application/json;charset=utf-8' // 设置请求头格式
-    let user = JSON.parse(localStorage.getItem('xm-user') || '{}') // 获取缓存的用户信息
-    config.headers['token'] = user.token // 设置请求头
+    const scope = sessionScopeForRoute(router.currentRoute)
+    if (scope) {
+      config.sessionScope = scope
+      config.headers['token'] = getSession(scope).token
+    }
 
     return config
   },
@@ -47,14 +54,14 @@ request.interceptors.response.use(
     if (typeof res === 'string') {
       res = res ? JSON.parse(res) : res
     }
-    if (res.code === '401') {
-      expireSession()
+    if (res.code === '401' && response.config.sessionScope) {
+      expireSession(response.config)
       return Promise.reject(new Error('登录已失效，请重新登录'))
     }
     return res
   },
   (error) => {
-    if (error.response && error.response.status === 401) expireSession()
+    if (error.response && error.response.status === 401) expireSession(error.config)
     console.error('response error: ' + error) // for debug
     return Promise.reject(error)
   }

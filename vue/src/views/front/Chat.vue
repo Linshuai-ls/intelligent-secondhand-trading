@@ -93,6 +93,8 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import UserAvatar from '@/components/market/UserAvatar'
 let socket
 
@@ -101,7 +103,7 @@ export default {
   components: { UserAvatar },
   data() {
     return {
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+      user: getSession(frontScope()),
       chatGroupList: [],
       activeChatUserId: 0,
       sending: false,

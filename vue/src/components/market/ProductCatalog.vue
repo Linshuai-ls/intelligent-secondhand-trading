@@ -56,6 +56,8 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import ProductCard from './ProductCard'
 import ProductFilters from './ProductFilters'
 const blank = () => ({ name: '', category: '', sort: '最新', minPrice: undefined, maxPrice: undefined })
@@ -63,7 +65,7 @@ export default {
   components: { ProductCard, ProductFilters },
   props: { home: Boolean },
   data: () => ({
-    adminViewer: JSON.parse(localStorage.getItem('xm-user') || '{}').role === 'ADMIN',
+    adminViewer: getSession(frontScope()).role === 'ADMIN',
     filters: blank(),
     applied: blank(),
     categories: [],

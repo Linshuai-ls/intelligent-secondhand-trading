@@ -72,6 +72,8 @@
   </div>
 </template>
 <script>
+import { getSession, clearSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import UserAvatar from '@/components/market/UserAvatar'
 export default {
   name: 'FrontLayout',
@@ -79,7 +81,7 @@ export default {
   data: () => ({
     top: '',
     searchTerm: '',
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(frontScope()),
     menus: [
       { text: '发现', path: '/front/home' },
       { text: '智能导购', path: '/front/guide' },
@@ -124,10 +126,10 @@ export default {
       this.$router.push({ path: '/front/search', query: this.searchTerm ? { name: this.searchTerm } : {} })
     },
     updateUser() {
-      this.user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+      this.user = getSession(frontScope())
     },
     logout() {
-      localStorage.removeItem('xm-user')
+      clearSession(frontScope())
       this.$router.push('/login')
     },
   },

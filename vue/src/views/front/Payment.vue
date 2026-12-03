@@ -91,6 +91,8 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 export default {
   name: 'Payment',
   data: () => ({
@@ -175,7 +177,7 @@ export default {
       const id = String(this.$route.query.id || '')
       if (!/^[1-9]\d*$/.test(id)) throw new Error('请从我的订单进入支付页面')
       const o = await this.api('get', '/orders/selectById/' + id)
-      const user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+      const user = getSession(frontScope())
       if (!o || o.userId !== user.id || user.role !== 'USER') throw new Error('仅下单买家可以查看此支付页面')
       return o
     },

@@ -45,6 +45,7 @@
   </AuthLayout>
 </template>
 <script>
+import { ADMIN_SESSION, FRONT_SESSION, setSession } from '@/utils/session'
 import AuthLayout from '@/components/market/AuthLayout'
 import AuthPassword from '@/components/market/AuthPassword'
 export default {
@@ -72,7 +73,7 @@ export default {
           this.error = r.msg || '登录失败，请检查账号、密码和身份'
           return
         }
-        localStorage.setItem('xm-user', JSON.stringify(r.data))
+        setSession(r.data.role === 'ADMIN' ? ADMIN_SESSION : FRONT_SESSION, r.data)
         await this.$router.push(r.data.role === 'USER' ? '/front/home' : '/home')
       } catch (e) {
         this.error =

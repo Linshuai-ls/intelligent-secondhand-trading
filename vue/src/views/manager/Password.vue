@@ -15,6 +15,7 @@
   </section>
 </template>
 <script>
+import { ADMIN_SESSION, getSession, clearSession } from '@/utils/session'
 export default {
   data: () => ({ form: { password: '', newPassword: '', confirmPassword: '' }, saving: false }),
   methods: {
@@ -31,7 +32,7 @@ export default {
       }
       this.saving = true
       try {
-        const user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+        const user = getSession(ADMIN_SESSION)
         const r = await this.$request.put('/updatePassword', {
           username: user.username,
           role: user.role,
@@ -39,7 +40,7 @@ export default {
           newPassword: f.newPassword,
         })
         if (r.code !== '200') throw new Error(r.msg)
-        localStorage.removeItem('xm-user')
+        clearSession(ADMIN_SESSION)
         this.$message.success('密码已修改，请重新登录')
         this.$router.push('/login')
       } catch (e) {

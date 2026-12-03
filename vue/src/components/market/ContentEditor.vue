@@ -1,5 +1,7 @@
 <template><div class="content-editor" ref="root" /></template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import E from 'wangeditor'
 export default {
   props: ['value'],
@@ -22,7 +24,7 @@ export default {
     ]
     editor.config.uploadImgServer = this.$baseUrl + '/files/editor/upload'
     editor.config.uploadFileName = 'file'
-    editor.config.uploadImgHeaders = { token: JSON.parse(localStorage.getItem('xm-user') || '{}').token }
+    editor.config.uploadImgHeaders = { token: getSession(frontScope()).token }
     editor.config.uploadImgMaxSize = 5 * 1024 * 1024
     editor.config.onchange = (html) => this.$emit('input', html)
     editor.create()

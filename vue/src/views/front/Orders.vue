@@ -79,6 +79,8 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import OrderCard from '@/components/market/OrderCard'
 export default {
   name: 'Orders',
@@ -95,7 +97,7 @@ export default {
       total: 0,
       fromVisible: false,
       form: {},
-      user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+      user: getSession(frontScope()),
       rules: {},
       ids: [],
       goodsName: null,

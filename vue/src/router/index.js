@@ -2,6 +2,7 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import { allowed, moduleForPath } from '@/utils/adminAccess'
 import axios from 'axios'
+import { ADMIN_SESSION, FRONT_SESSION, clearSession, getSession, sessionScopeForRoute } from '@/utils/session'
 import { Message } from 'element-ui'
 Vue.use(VueRouter)
 
@@ -182,10 +183,17 @@ const router = new VueRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-  let user = JSON.parse(localStorage.getItem('xm-user') || '{}')
-  const protectedRoute = to.matched.some((r) => r.name === 'Manager' || r.name === 'Front')
+  const isFront = to.matched.some((record) => record.name === 'Front')
+  if (isFront && to.query.preview !== 'admin' && from.query.preview === 'admin' &&
+      sessionScopeForRoute(from) === ADMIN_SESSION && from.path.startsWith('/front')) {
+    next({ path: to.path, query: { ...to.query, preview: 'admin' }, hash: to.hash })
+    return
+  }
+  const scope = to.path === '/' && !getSession(ADMIN_SESSION).id ? FRONT_SESSION : sessionScopeForRoute(to)
+  const user = scope ? getSession(scope) : {}
+  const protectedRoute = Boolean(scope)
   if (protectedRoute && user.id && !user.token) {
-    localStorage.removeItem('xm-user')
+    clearSession(scope)
     next('/login')
     return
   }
@@ -200,13 +208,13 @@ router.beforeEach(async (to, from, next) => {
       }
     }
     if (!Number.isFinite(expiry) || expiry * 1000 <= Date.now()) {
-      localStorage.removeItem('xm-user')
+      clearSession(scope)
       Message.warning('登录已失效，请重新登录')
       next('/login')
       return
     }
   }
-  if (to.path.startsWith('/front/') && !user.id) {
+  if (isFront && !user.id) {
     next('/login')
     return
   }
@@ -238,9 +246,7 @@ router.beforeEach(async (to, from, next) => {
     }
   } else if (to.matched.some((record) => record.name === 'Manager')) {
     if (!user.id) {
-      next('/login')
-    } else if (user.role !== 'ADMIN') {
-      next('/front/home')
+      next(getSession(FRONT_SESSION).id ? '/front/home' : '/login')
     } else {
       try {
         const { data } = await axios.get((process.env.VUE_APP_BASEURL || '') + '/admin/access/me', {

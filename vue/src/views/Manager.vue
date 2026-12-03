@@ -38,7 +38,7 @@
           }}</el-breadcrumb-item></el-breadcrumb
         >
         <div class="admin-account">
-          <router-link to="/front/home">查看前台</router-link
+          <router-link to="/front/home?preview=admin">查看前台</router-link
           ><el-dropdown
             ><button class="admin-user">
               <UserAvatar :src="user.avatar" :name="user.name" :size="30" /><span>{{
@@ -67,6 +67,7 @@
   </div>
 </template>
 <script>
+import { ADMIN_SESSION, getSession, clearSession } from '@/utils/session'
 import UserAvatar from '@/components/market/UserAvatar'
 import { allowed } from '@/utils/adminAccess'
 export default {
@@ -75,7 +76,7 @@ export default {
     collapsed: window.innerWidth < 960,
     revision: 0,
     permissions: [],
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(ADMIN_SESSION),
     groups: [
       {
         key: 'trade',
@@ -150,10 +151,10 @@ export default {
       return allowed(path, this.permissions)
     },
     updateUser() {
-      this.user = JSON.parse(localStorage.getItem('xm-user') || '{}')
+      this.user = getSession(ADMIN_SESSION)
     },
     logout() {
-      localStorage.removeItem('xm-user')
+      clearSession(ADMIN_SESSION)
       this.$router.push('/login')
     },
     refreshPage() {

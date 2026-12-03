@@ -62,11 +62,13 @@
 </template>
 
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 export default {
   name: 'Posts',
   data() {
     return {
-      adminViewer: JSON.parse(localStorage.getItem('xm-user') || '{}').role === 'ADMIN',
+      adminViewer: getSession(frontScope()).role === 'ADMIN',
       circles: [],
       posts: [],
       circle: '全部',

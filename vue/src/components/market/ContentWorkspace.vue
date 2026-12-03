@@ -142,6 +142,8 @@
   </main>
 </template>
 <script>
+import { getSession } from '@/utils/session'
+import { frontScope } from '@/utils/frontSession'
 import ReviewHistory from '@/components/market/ReviewHistory'
 import ContentEditor from '@/components/market/ContentEditor'
 export default {
@@ -160,7 +162,7 @@ export default {
     form: {},
     circles: [],
     editorKey: 0,
-    user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
+    user: getSession(frontScope()),
   }),
   computed: {
     title() {
